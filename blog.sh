@@ -28,30 +28,29 @@ mkdir -p content temp/log public/log
 slug_basename() {
   basename $(echo $FILE \
       | awk -F'[0-9]{4}-[0-9]{2}-[0-9]{2}-' '{print $2}' \
-      | sed \
-        -e 's/ç/c/g' \
-        -e 's/ã/a/g' \
-        -e 's/â/a/g' \
-        -e 's/á/a/g' \
-        -e 's/à/a/g' \
-        -e 's/í/i/g' \
-        -e 's/é/e/g' \
-        -e 's/è/e/g' \
-        -e 's/ê/e/g' \
-        -e 's/ô/o/g' \
-        -e 's/ó/o/g' \
-        -e 's/ò/o/g' \
-        -e 's/ò/o/g' \
-        -e 's/õ/o/g' \
-        -e 's/://g' \
-        -e 's/@//g' \
-        -e 's/\$//g' \
-        -e 's/\%//g' \
-        -e 's/\///g' \
-        -e 's/\&//g' \
-        -e 's/\*//g' \
-        -e 's/!//g' \
-        -e 's/?//g') .gmi
+      | sed -e 's/ç/c/g' \
+            -e 's/ã/a/g' \
+            -e 's/â/a/g' \
+            -e 's/á/a/g' \
+            -e 's/à/a/g' \
+            -e 's/í/i/g' \
+            -e 's/é/e/g' \
+            -e 's/è/e/g' \
+            -e 's/ê/e/g' \
+            -e 's/ô/o/g' \
+            -e 's/ó/o/g' \
+            -e 's/ò/o/g' \
+            -e 's/ò/o/g' \
+            -e 's/õ/o/g' \
+            -e 's/://g' \
+            -e 's/@//g' \
+            -e 's/\$//g' \
+            -e 's/\%//g' \
+            -e 's/\///g' \
+            -e 's/\&//g' \
+            -e 's/\*//g' \
+            -e 's/!//g' \
+            -e 's/?//g') .gmi
 }
 
 post_dates() {
@@ -309,6 +308,7 @@ EOF
 
   for FILE in $(ls ./content)
   do
+    echo "Compilando: $FILE"
     post_dates
     OUT_DIR_BASENAME=$(slug_basename)
     OUT_DIR="temp/log/posts/$POST_YEAR/$POST_MONTH/$POST_DAY/$OUT_DIR_BASENAME"
@@ -331,6 +331,7 @@ EOF
 
   for FILE in $(ls temp/*.gmi)
   do
+    echo "Compilando: $FILE"
     create_html $FILE > ./public/$(basename $FILE .gmi).temp
     cat ./public/$(basename $FILE .gmi).temp | sed 's/\.gmi/\.html/g' > ./public/$(basename $FILE .gmi).html
     rm ./public/$(basename $FILE .gmi).temp
@@ -355,6 +356,7 @@ EOF
 
   for FILE in $(ls ./content | sort -r)
   do
+    echo "Criando link para: $FILE"
     post_dates
     POST_BASENAME=$(slug_basename)
     POST_URL="/log/posts/$POST_YEAR/$POST_MONTH/$POST_DAY/$POST_BASENAME/"
@@ -377,7 +379,7 @@ EOF
 
   [ "$SITE_FEED" = "true" ] && printf "\n---------\n\n=> /feed.xml RSS\n" >> temp/log/index.gmi
 
-  create_html temp/log/index.gmi | sed -e 's/\t/<spam style="display: inline-block; width: 20px"><\/spam>/g' > public/log/index.html
+  create_html temp/log/index.gmi > public/log/index.html
 
   if [ "$SITE_FEED" = "true" ]; then
 cat << EOF >> ./public/feed.xml
