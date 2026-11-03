@@ -196,6 +196,7 @@ main {
   margin-right: auto;
   padding: 1em;
   font-size: x-large;
+  text-align: justify;
 }
 
 @view-transition {
