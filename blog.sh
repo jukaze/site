@@ -63,9 +63,9 @@ post_dates() {
 cat << EOF > temp/styles.css
 :root {
   --accent:     #FBB829;
-  --background: #000000;
+  --background: #1c1b19;
   --foreground: #FCE8C3;
-  --grey:       #1C1B19;
+  --grey:       #282828;
   --border: solid .2em var(--grey);
 }
 
