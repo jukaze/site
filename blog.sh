@@ -1,0 +1,416 @@
+#!/bin/sh
+INPUT=$1 # DON'T CHANGE THIS
+set -e
+
+################################################################################
+
+SITE_NAME="Caderno do tukain"
+SITE_URL="https://tukain.win"
+SITE_FEED="true"
+SITE_LANG="pt-br"
+SITE_AUTHOR="tukain"
+SITE_NOTE="Usuário Linux / Nerdola / Humor quebrado"
+SITE_DESCRIPTION="Este é o meu pequeno espaço no gingantesco mundo da internet."
+SITE_FAVICON_NAME="fav"
+SITE_FAVICON_TYPE="png"
+USE_DEFAULT_CSS="true"
+LATEST_POSTS_TEXT="Últimos posts:"
+VIEW_MORE_TEXT="Ver mais..."
+SOCIAL_LINKS_TEXT="Redes sociais:"
+SOCIAL_LINKS="https://neocities.org/site/tukainpng Neocities \
+              https://codeberg.org/tukain          Codeberg"
+
+################################################################################
+
+mkdir -p content temp/log public/log
+
+slug_basename() {
+  basename $(echo $FILE \
+      | awk -F'[0-9]{4}-[0-9]{2}-[0-9]{2}-' '{print $2}' \
+      | sed \
+        -e 's/ç/c/g' \
+        -e 's/ã/a/g' \
+        -e 's/â/a/g' \
+        -e 's/á/a/g' \
+        -e 's/à/a/g' \
+        -e 's/í/i/g' \
+        -e 's/é/e/g' \
+        -e 's/è/e/g' \
+        -e 's/ê/e/g' \
+        -e 's/ô/o/g' \
+        -e 's/ó/o/g' \
+        -e 's/ò/o/g' \
+        -e 's/ò/o/g' \
+        -e 's/õ/o/g') .gmi
+}
+
+post_dates() {
+  POST_YEAR=$(echo $FILE  | awk -F'-' '{print $1}')
+  POST_MONTH=$(echo $FILE | awk -F'-' '{print $2}')
+  POST_DAY=$(echo $FILE   | awk -F'-' '{print $3}')
+}
+
+if [ "$USE_DEFAULT_CSS" = "true" ]; then
+  cat << EOF > temp/styles.css
+:root {
+  --border: solid .2em var(--grey);
+  --accent:     #458588;
+}
+
+@media only screen and (prefers-color-scheme: dark) {
+  :root {
+    --background: #1d2021;
+    --foreground: #ebdbb2;
+    --grey:       #282828;
+  }
+}
+
+@media only screen and (prefers-color-scheme: light) {
+  :root {
+    --background: #fbf1c7;
+    --foreground: #3c3836;
+    --grey:       #eae0b6;
+  }
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+@font-face {
+  src: url('/assets/8bit.woff2');
+  font-family: '8bit';
+}
+
+html {
+  position: relative;
+  font-family: "8bit", "Sans Serif", sans, system-ui;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  max-width: 120ch;
+  display: block;
+  margin: auto;
+}
+
+li {
+  line-height: 2.0;
+  list-style-position: inside;
+}
+
+p {
+  line-height: 1.5;
+  padding-bottom: .5em;
+}
+
+a {
+  text-decoration: none;
+  color: var(--accent);
+
+  &:hover {
+    opacity: 80%;
+  }
+
+  &[href^="http"] {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+
+    &::after {
+      content: "\2197";
+    }
+  }
+}
+
+hr {
+  border: var(--border);
+  border-bottom: none;
+}
+
+pre {
+  padding: 3px;
+  margin-bottom: 1em;
+  background-color: var(--grey);
+  font-family: inherit;
+}
+
+li + br,
+li + br + br,
+br:has(+ li),
+h1 + br,
+h1 + br + br,
+h2 + br,
+h2 + br + br,
+h3 + br,
+h3 + br + br,
+pre > br {
+  display: none !important;
+}
+
+q::before, q::after {
+  content: "";
+}
+
+blockquote, q {
+  background-color: var(--grey);
+  color: var(--foreground);
+  border-left: solid 5px var(--accent);
+  padding: 10px 20px;
+  display: block;
+}
+
+p, hr, ul, ol {
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+  list-style-position: inside;
+}
+
+h1, h2, h3, h4 {
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+h4:has(i) {
+  margin-bottom: 2em;
+}
+
+h1 + p, h1 + h4 {
+  margin-top: -1em;
+}
+
+time {
+  color: var(--accent);
+  font-size: x-large;
+}
+
+main {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1em;
+  font-size: x-large;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+EOF
+fi
+
+create_html() {
+
+local OLD_IFS="$IFS"
+local IFS="
+"
+local INSIDE_PRE=0
+
+cat << EOF
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content="blog.sh" />
+    <meta name="author" content="$SITE_AUTHOR" />
+    <link
+      rel="icon"
+      href="/assets/$SITE_FAVICON_NAME.$SITE_FAVICON_TYPE"
+      type="image/$SITE_FAVICON_TYPE" />
+    <title>$SITE_NAME</title>
+  </head>
+  <main>
+EOF
+
+for LINE in $(cat $1)
+do
+  if [ $LINE = '```' ]; then
+    if [ "$INSIDE_PRE" -eq 0 ]; then
+      printf '<pre>'
+      INSIDE_PRE=1
+    else
+      printf '</pre>'
+      INSIDE_PRE=0
+    fi
+    else
+      echo $LINE | sed \
+        -e 's#=> \([^ ]*\) \(.*\)#<a href="\1">\2</a>#' \
+        -e 's#=> \(.*\)#<a href="\1">\1</a>#' \
+        -e 's/^### \(.*\)/<h3>\1<\/h3>/' \
+        -e 's/^## \(.*\)/<h2>\1<\/h2>/' \
+        -e 's/^# \(.*\)/<h1>\1<\/h1>/' \
+        -e 's#^\* \(.*\)#<li>\1</li>#' \
+        -e 's#^> \(.*\)#<blockquote><p>\1</p></blockquote>#' \
+        -e 's#^---------.*$#<hr>#' \
+        -e 's/$/<br><br>/g'
+  fi
+done
+
+cat << EOF
+      <style>
+$(cat ./temp/styles.css)
+      </style>
+    </main>
+  </body>
+</html>
+EOF
+
+local IFS="OLD_IFS"
+}
+
+create_capsule() {
+  [ -d "assets" ] && cp -r assets public
+
+set -- $SOCIAL_LINKS
+[ -z "$1" ] || [ -z "$2" ]    && SITE_LINK_1_DISPLAY="display: none"
+[ -z "$3" ] || [ -z "$4" ]    && SITE_LINK_2_DISPLAY="display: none"
+[ -z "$5" ] || [ -z "$6" ]    && SITE_LINK_3_DISPLAY="display: none"
+[ -z "$7" ] || [ -z "$8" ]    && SITE_LINK_4_DISPLAY="display: none"
+[ -z "$9" ] || [ -z "${10}" ] && SITE_LINK_5_DISPLAY="display: none"
+
+  cat << EOF > temp/index.gmi
+# $SITE_NAME
+### $SITE_NOTE
+$SITE_DESCRIPTION
+
+$([ "$LATEST_POSTS_TEXT" ] && echo "### $LATEST_POSTS_TEXT")
+```
+if [ "$LATEST_POSTS_TEXT" ]; then
+  for FILE in $(ls -1 content | sort -r | head -n5);
+  do
+    post_dates
+    printf "=> /log/posts/$POST_YEAR/$POST_MONTH/$POST_DAY/$(slug_basename) "
+    printf "($POST_DAY/$POST_MONTH/$POST_YEAR)\t"
+    printf "$(basename "$(echo $FILE | awk -F'[0-9]{4}-[0-9]{2}-[0-9]{2}-' '{print $2}' | tr '-' ' ')" .gmi)\n"
+  done
+fi
+```
+
+=> /log $VIEW_MORE_TEXT
+
+$([ "$SOCIAL_LINKS" ] && echo "### $SOCIAL_LINKS_TEXT")
+=> $1 $2
+=> $3 $4
+=> $5 $6
+=> $7 $8
+=> $9 ${10}
+EOF
+
+  for FILE in $(ls ./content)
+  do
+    post_dates
+    OUT_DIR_BASENAME=$(slug_basename)
+    OUT_DIR="temp/log/posts/$POST_YEAR/$POST_MONTH/$POST_DAY/$OUT_DIR_BASENAME"
+    OUT_FILE="$OUT_DIR/index.gmi"
+    OUT_DIR_HTML="public/log/posts/$POST_YEAR/$POST_MONTH/$POST_DAY/$OUT_DIR_BASENAME"
+    OUT_FILE_HTML="$OUT_DIR_HTML/index.html"
+    mkdir -p $OUT_DIR $OUT_DIR_HTML
+
+    cat << EOF > $OUT_FILE
+=> /log &uarr;
+### $POST_DAY/$POST_MONTH/$POST_YEAR
+# $(echo $FILE | awk -F '[0-9]{4}-[0-9]{2}-[0-9]{2}-' '{print $2}' | tr '-' ' ' | sed -e 's/\.gmi//g')
+
+$(cat ./content/$FILE)
+EOF
+
+  create_html $OUT_FILE > $OUT_FILE_HTML
+  done
+
+  for FILE in $(ls temp/*.gmi)
+  do
+    create_html $FILE > ./public/$(basename $FILE .gmi).temp
+    cat ./public/$(basename $FILE .gmi).temp | sed 's/\.gmi/\.html/g' > ./public/$(basename $FILE .gmi).html
+    rm ./public/$(basename $FILE .gmi).temp
+  done
+
+if [ "$SITE_FEED" = "true" ]; then
+cat << EOF > ./public/rss.xml
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+  <channel>
+    <title>$SITE_NAME</title>
+    <link>$SITE_URL</link>
+    <description>RSS Feed of: $SITE_NAME</description>
+EOF
+fi
+
+  cat << EOF > temp/log/index.gmi
+=> / &uarr;
+# Blog
+
+EOF
+
+  for FILE in $(ls ./content | sort -r)
+  do
+    post_dates
+    POST_BASENAME=$(slug_basename)
+    POST_URL="/log/posts/$POST_YEAR/$POST_MONTH/$POST_DAY/$POST_BASENAME/"
+    POST_TITLE="($POST_DAY/$POST_MONTH/$POST_YEAR)\t$(basename "$(echo $FILE \
+      | awk -F'[0-9]{4}-[0-9]{2}-[0-9]{2}-' '{print $2}' \
+      | tr '-' ' ')" .gmi)"
+    printf "=> $POST_URL $POST_TITLE\n" >> temp/log/index.gmi
+
+    if [ "$SITE_FEED" = "true" ]; then
+      cat << EOF >> ./public/rss.xml
+    <item>
+      <title>$(echo $POST_TITLE | sed 's/\\t/\t/g')</title>
+      <link>$SITE_URL$POST_URL</link>
+      <guid>$SITE_URL$POST_URL</guid>
+      <pubDate>$(date '+%a, %d %b %Y %T GMT' --date=$POST_YEAR-$POST_MONTH-$POST_DAY)</pubDate>
+    </item>
+EOF
+    fi
+
+    done
+
+  [ "$SITE_FEED" = "true" ] && printf "\n \n=> /rss.xml RSS\n" >> temp/log/index.gmi
+
+  create_html temp/log/index.gmi | sed \
+    -e 's/\t/<spam style="display: inline-block; width: 20px"><\/spam>/g' > public/log/index.html
+
+  if [ "$SITE_FEED" = "true" ]; then
+cat << EOF >> ./public/rss.xml
+  </channel>
+</rss>
+EOF
+fi
+
+rm -rf temp
+
+}
+
+new_post() {
+  [ -z "$EDITOR" ] && EDITOR=vim
+  printf "Título do post: "
+  read TITLE
+  TITLE="$(echo $TITLE | tr ' ' '-')"
+  $EDITOR content/"$(date '+%Y-%m-%d')-$TITLE"
+}
+
+version() {
+  printf "\033[32mblog.sh \033[34m(v0.0.5R2)\033[0m\n"
+}
+
+case "$INPUT" in
+  "create") create_capsule;;
+  "version") version;;
+  "new") new_post;;
+  *) cat << EOF
+
+Usage: blog.sh <command>
+
+version - shows version number
+create  - create the website
+new     - new post
+
+EOF
+;;
+esac
