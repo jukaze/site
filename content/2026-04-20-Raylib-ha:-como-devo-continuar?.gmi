@@ -37,7 +37,7 @@ Da seção de gerenciamento de arquivos, a única função que possui uma <i>bin
 
 Essas <i>bindings</i> são como um quebra-cabeças enorme que ao mesmo tempo me dá entusiasmo de tentar resolver e também me dá preguiça de trabalhar encima.  Sempre aparece algo mais "atrativo" para se fazer no meio do desenvolvimento disso, ou então, eu estou exausto demais para tocar no computador.
 
-Me pergunto como irei continuar esse projeto - *se* eu continuar ele. O que é um desejo meu, porém, se eu não tiver o empenho (e o ânimo) para continuar, ele vai novamente para a geladeira, e vai ficar cada vez mais no fundo dela.
+Me pergunto como irei continuar esse projeto - <b>se</b> eu continuar ele. O que é um desejo meu, porém, se eu não tiver o empenho (e o ânimo) para continuar, ele vai novamente para a geladeira, e vai ficar cada vez mais no fundo dela.
 
 Uma coisa que eu tenho certeza: eu ainda tenho muito trabalho a fazer, pois eu nem comecei a fazer as <i>bindings</i> da <a target="_blank" href="https://www.raylib.com/cheatsheet/raymath_cheatsheet.html">Raymath</a>, a biblioteca de cálculos usada na Raylib.
 

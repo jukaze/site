@@ -1,4 +1,4 @@
-O Github é um serviço que é *muito* utilizado pelos mais diversos tipos de projetos/desenvolvedores. Isso é um fato. Porém, também é fato que ele foi <a target="_blank" href="https://news.microsoft.com/announcement/microsoft-acquires-github/">comprado pela Microsoft</a>, e desde então o serviço vem sofrendo um lento (mas contante) processo de <a target="_blank" href="https://pt.wikipedia.org/wiki/Merdifica%C3%A7%C3%A3o">merdificação</a>.
+O Github é um serviço que é <b>muito</b> utilizado pelos mais diversos tipos de projetos/desenvolvedores. Isso é um fato. Porém, também é fato que ele foi <a target="_blank" href="https://news.microsoft.com/announcement/microsoft-acquires-github/">comprado pela Microsoft</a>, e desde então o serviço vem sofrendo um lento (mas contante) processo de <a target="_blank" href="https://pt.wikipedia.org/wiki/Merdifica%C3%A7%C3%A3o">merdificação</a>.
 
 * Quedas de serviços
 * Encarecimento de preços

@@ -117,7 +117,7 @@ Como eu estou tentando diminuir o meu uso no celular, isso pode ser o tipo de co
 
 # Workflow de programação
 
-O Emacs é primariamente um editor de código (por mais incrível que pareça).  Sendo assim, ele possui *várias* funções e configurações para deixar a usabilidade na hora de programar melhor.
+O Emacs é primariamente um editor de código (por mais incrível que pareça).  Sendo assim, ele possui <b>várias</b> funções e configurações para deixar a usabilidade na hora de programar melhor.
 
 Uma das coisas mais maneiras do Emacs é a Elisp, a linguagem que ele é configurado, interpreta e é em boa parte escrito nela também. A parte de "interpretar" é que é a mais interessante, porquê isso permite que você teste um "plugin" sem a necessidade de instalar ele! Você só precisa criar um buffer ou abrir o "scratch buffer" e apertar ''Ctrl c'' ''Ctrl e''. Isso vai fazer o Emacs interpretar o buffer inteiro, e dessa forma, você pode testar o "plugin" à vontade enquanto o Emacs estiver aberto!
 

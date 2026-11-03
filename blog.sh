@@ -1,5 +1,7 @@
 #!/bin/sh
 INPUT=$1 # DON'T CHANGE THIS
+
+[ "$2" = "-v" ] && set -x
 set -e
 
 ################################################################################
@@ -13,7 +15,6 @@ SITE_NOTE="Usuário Linux / Nerdola / Humor quebrado"
 SITE_DESCRIPTION="Este é o meu pequeno espaço no gingantesco mundo da internet."
 SITE_FAVICON_NAME="fav"
 SITE_FAVICON_TYPE="png"
-USE_DEFAULT_CSS="true"
 LATEST_POSTS_TEXT="Últimos posts:"
 VIEW_MORE_TEXT="Ver mais..."
 SOCIAL_LINKS_TEXT="Redes sociais:"
@@ -41,7 +42,16 @@ slug_basename() {
         -e 's/ó/o/g' \
         -e 's/ò/o/g' \
         -e 's/ò/o/g' \
-        -e 's/õ/o/g') .gmi
+        -e 's/õ/o/g' \
+        -e 's/://g' \
+        -e 's/@//g' \
+        -e 's/\$//g' \
+        -e 's/\%//g' \
+        -e 's/\///g' \
+        -e 's/\&//g' \
+        -e 's/\*//g' \
+        -e 's/!//g' \
+        -e 's/?//g') .gmi
 }
 
 post_dates() {
@@ -50,27 +60,13 @@ post_dates() {
   POST_DAY=$(echo $FILE   | awk -F'-' '{print $3}')
 }
 
-if [ "$USE_DEFAULT_CSS" = "true" ]; then
-  cat << EOF > temp/styles.css
+cat << EOF > temp/styles.css
 :root {
+  --accent:     #FBB829;
+  --background: #000000;
+  --foreground: #FCE8C3;
+  --grey:       #1C1B19;
   --border: solid .2em var(--grey);
-  --accent:     #458588;
-}
-
-@media only screen and (prefers-color-scheme: dark) {
-  :root {
-    --background: #1d2021;
-    --foreground: #ebdbb2;
-    --grey:       #282828;
-  }
-}
-
-@media only screen and (prefers-color-scheme: light) {
-  :root {
-    --background: #fbf1c7;
-    --foreground: #3c3836;
-    --grey:       #eae0b6;
-  }
 }
 
 *::-webkit-scrollbar {
@@ -102,13 +98,13 @@ body {
 }
 
 li {
-  line-height: 2.0;
-  list-style-position: inside;
-}
-
-p {
   line-height: 1.5;
-  padding-bottom: .5em;
+  list-style-position: inside;
+  margin-top: .5em;
+
+  & + &, &:has(+ br:has(+ br:has(+ li))) {
+    margin-top: 0;
+  }
 }
 
 a {
@@ -132,6 +128,9 @@ a {
 hr {
   border: var(--border);
   border-bottom: none;
+  & + br, & + br + br {
+    display: none;
+  }
 }
 
 pre {
@@ -154,11 +153,7 @@ pre > br {
   display: none !important;
 }
 
-q::before, q::after {
-  content: "";
-}
-
-blockquote, q {
+blockquote {
   background-color: var(--grey);
   color: var(--foreground);
   border-left: solid 5px var(--accent);
@@ -166,23 +161,14 @@ blockquote, q {
   display: block;
 }
 
-p, hr, ul, ol {
-  margin-top: 0.5em;
-  margin-bottom: 0.5em;
-  list-style-position: inside;
-}
-
-h1, h2, h3, h4 {
+hr {
   margin-top: 0.5em;
   margin-bottom: 0.5em;
 }
 
-h4:has(i) {
-  margin-bottom: 2em;
-}
-
-h1 + p, h1 + h4 {
-  margin-top: -1em;
+h1, h2, h3 {
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
 }
 
 time {
@@ -196,14 +182,31 @@ main {
   margin-right: auto;
   padding: 1em;
   font-size: x-large;
+  line-height: 1.2;
 }
 
 @view-transition {
   navigation: auto;
 }
 
+@media only screen and (orientation: portrait) {
+  main {
+    font-size: large;
+
+    h1 {
+      font-size: x-large;
+    }
+
+    h2 {
+      font-size: larger;
+    }
+
+    h3 {
+      font-size: large;
+    }
+  }
+}
 EOF
-fi
 
 create_html() {
 
@@ -266,6 +269,7 @@ local IFS="OLD_IFS"
 }
 
 create_capsule() {
+  [ -d "public" ] && rm -rf public && mkdir -p public
   [ -d "assets" ] && cp -r assets public
 
 set -- $SOCIAL_LINKS
@@ -287,7 +291,7 @@ if [ "$LATEST_POSTS_TEXT" ]; then
   do
     post_dates
     printf "=> /log/posts/$POST_YEAR/$POST_MONTH/$POST_DAY/$(slug_basename) "
-    printf "($POST_DAY/$POST_MONTH/$POST_YEAR)\t"
+    printf "$POST_DAY/$POST_MONTH/$POST_YEAR | "
     printf "$(basename "$(echo $FILE | awk -F'[0-9]{4}-[0-9]{2}-[0-9]{2}-' '{print $2}' | tr '-' ' ')" .gmi)\n"
   done
 fi
@@ -314,9 +318,10 @@ EOF
     mkdir -p $OUT_DIR $OUT_DIR_HTML
 
     cat << EOF > $OUT_FILE
-=> /log &uarr;
+=> /log &uarr; Voltar
 ### $POST_DAY/$POST_MONTH/$POST_YEAR
 # $(echo $FILE | awk -F '[0-9]{4}-[0-9]{2}-[0-9]{2}-' '{print $2}' | tr '-' ' ' | sed -e 's/\.gmi//g')
+---------
 
 $(cat ./content/$FILE)
 EOF
@@ -331,8 +336,8 @@ EOF
     rm ./public/$(basename $FILE .gmi).temp
   done
 
-if [ "$SITE_FEED" = "true" ]; then
-cat << EOF > ./public/rss.xml
+  if [ "$SITE_FEED" = "true" ]; then
+  cat << EOF > ./public/feed.xml
 <?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0">
   <channel>
@@ -340,12 +345,12 @@ cat << EOF > ./public/rss.xml
     <link>$SITE_URL</link>
     <description>RSS Feed of: $SITE_NAME</description>
 EOF
-fi
+  fi
 
   cat << EOF > temp/log/index.gmi
-=> / &uarr;
-# Blog
-
+=> / &uarr; Voltar
+# Blog | $(ls ./content | wc -l) posts
+---------
 EOF
 
   for FILE in $(ls ./content | sort -r)
@@ -353,13 +358,13 @@ EOF
     post_dates
     POST_BASENAME=$(slug_basename)
     POST_URL="/log/posts/$POST_YEAR/$POST_MONTH/$POST_DAY/$POST_BASENAME/"
-    POST_TITLE="($POST_DAY/$POST_MONTH/$POST_YEAR)\t$(basename "$(echo $FILE \
+    POST_TITLE="$POST_DAY/$POST_MONTH/$POST_YEAR | $(basename "$(echo $FILE \
       | awk -F'[0-9]{4}-[0-9]{2}-[0-9]{2}-' '{print $2}' \
       | tr '-' ' ')" .gmi)"
     printf "=> $POST_URL $POST_TITLE\n" >> temp/log/index.gmi
 
     if [ "$SITE_FEED" = "true" ]; then
-      cat << EOF >> ./public/rss.xml
+      cat << EOF >> ./public/feed.xml
     <item>
       <title>$(echo $POST_TITLE | sed 's/\\t/\t/g')</title>
       <link>$SITE_URL$POST_URL</link>
@@ -368,16 +373,14 @@ EOF
     </item>
 EOF
     fi
+  done
 
-    done
+  [ "$SITE_FEED" = "true" ] && printf "\n---------\n\n=> /feed.xml RSS\n" >> temp/log/index.gmi
 
-  [ "$SITE_FEED" = "true" ] && printf "\n \n=> /rss.xml RSS\n" >> temp/log/index.gmi
-
-  create_html temp/log/index.gmi | sed \
-    -e 's/\t/<spam style="display: inline-block; width: 20px"><\/spam>/g' > public/log/index.html
+  create_html temp/log/index.gmi | sed -e 's/\t/<spam style="display: inline-block; width: 20px"><\/spam>/g' > public/log/index.html
 
   if [ "$SITE_FEED" = "true" ]; then
-cat << EOF >> ./public/rss.xml
+cat << EOF >> ./public/feed.xml
   </channel>
 </rss>
 EOF
@@ -391,7 +394,7 @@ new_post() {
   [ -z "$EDITOR" ] && EDITOR=vim
   printf "Título do post: "
   read TITLE
-  TITLE="$(echo $TITLE | tr ' ' '-')"
+  TITLE="$(echo $TITLE | tr ' $@%/' '-')"
   $EDITOR content/"$(date '+%Y-%m-%d')-$TITLE"
 }
 
