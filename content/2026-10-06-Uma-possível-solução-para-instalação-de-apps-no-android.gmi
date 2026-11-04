@@ -10,7 +10,7 @@ Se você costuma customizar o seu Android, provavelmente você já ouviu falar d
 
 O segundo App é o <a target="_blank" href="https://play.google.com/store/apps/details?id=com.eightybee.app&hl=pt_BR">80bee</a> (sim, é um trocadilho com ADB). Com o 80bee podemos executar qualquer commando do ADB sem precisar de um computador, tudo o que você precisa é do Shizuku operando no seu celular. Ele inclusive tem uma ferramenta extremamente conveniente: um instalador de Apps via ADB!
 
-Com esse instalador, você <i>provavelmente</i> vai conseguir fazer um bypass na restrição imposta pelo Google Play Services e instalar qualquer <code>.apk</code> que quiser. Pelo menos eu consegui instalar um App dessa maneira mesmo com o <a target="_blank" href="https://developer.android.com › privacy-and-security">Modo de Proteção Avançada</a> habilitado.
+Com esse instalador, você <i>provavelmente</i> vai conseguir fazer um bypass na restrição imposta pelo Google Play Services e instalar qualquer <code>.apk</code> que quiser. Pelo menos eu consegui instalar um App dessa maneira mesmo com o <a target="_blank" href="https://developer.android.com/privacy-and-security/advanced-protection-mode">Modo de Proteção Avançada</a> habilitado.
 
 Um detalhe importante é que eu deixei ambos os links dos Apps direcionados à Play Store. No momento é possível fazer tudo isso que eu falei somente com um celular, desde que ele tenha acesso à Play Store. Mas é basicamente critério do Google se essa solução que não precisa de computador vai continuar existindo ou não.
 

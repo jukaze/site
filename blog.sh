@@ -178,6 +178,11 @@ blockquote {
   &:active {
     background-color: var(--accent);
     color: var(--background);
+
+    a {
+      color: var(--background);
+      background-color: var(--red);
+    }
   }
 }
 
