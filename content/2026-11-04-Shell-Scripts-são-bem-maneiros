@@ -26,6 +26,7 @@ SEGUNDO_ARGUMENTO=$2
 
 if [ -z "$SEGUNDO_ARGUMENTO" ]; then
   echo "Faltou o segundo argumento mané!"
+  exit 1
 fi
 ```
 
