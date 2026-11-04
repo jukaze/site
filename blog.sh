@@ -181,7 +181,7 @@ blockquote {
 
     a {
       color: var(--background);
-      background-color: var(--red);
+      background-color: var(--active);
     }
   }
 }
