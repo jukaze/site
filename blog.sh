@@ -23,7 +23,7 @@ SOCIAL_LINKS="https://neocities.org/site/tukainpng Neocities \
 
 ################################################################################
 
-mkdir -p content temp/log public/log
+mkdir -p content assets temp/log public/log
 
 slug_basename() {
   basename $(echo $FILE \
@@ -59,7 +59,7 @@ post_dates() {
   POST_DAY=$(echo $FILE   | awk -F'-' '{print $3}')
 }
 
-cat << EOF > temp/styles.css
+cat << EOF > assets/styles.css
 :root {
   --accent:     #73c936;
   --background: #181818;
@@ -235,6 +235,7 @@ cat << EOF
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content="blog.sh" />
     <meta name="author" content="$SITE_AUTHOR" />
+    <link rel="stylesheet" href="/assets/styles.css">
     <link
       rel="icon"
       href="/assets/$SITE_FAVICON_NAME.$SITE_FAVICON_TYPE"
@@ -269,9 +270,6 @@ do
 done
 
 cat << EOF
-      <style>
-$(cat ./temp/styles.css)
-      </style>
     </main>
   </body>
 </html>
@@ -282,7 +280,7 @@ local IFS="OLD_IFS"
 
 create_capsule() {
   [ -d "public" ] && rm -rf public && mkdir -p public
-  [ -d "assets" ] && cp -r assets public
+  cp -r assets public
 
 set -- $SOCIAL_LINKS
 [ -z "$1" ] || [ -z "$2" ]    && SITE_LINK_1_DISPLAY="display: none"
