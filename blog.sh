@@ -61,9 +61,9 @@ post_dates() {
 
 cat << EOF > temp/styles.css
 :root {
-  --accent:     #96a6c8;
+  --accent:     #73c936;
   --background: #181818;
-  --foreground: #e4e4ef;
+  --foreground: #eeeeee;
   --grey:       #282828;
   --border: solid .2em var(--grey);
 }
@@ -109,9 +109,11 @@ li {
 a {
   text-decoration: none;
   color: var(--accent);
+  padding: 3px 5px;
 
   &:hover {
-    opacity: 80%;
+    background-color: var(--accent);
+    color: var(--background);
   }
 
   &[href^="http"] {
@@ -121,6 +123,10 @@ a {
     &::after {
       content: "\2197";
     }
+  }
+
+  &.link + br + br {
+    display: none;
   }
 }
 
@@ -194,15 +200,21 @@ main {
     font-size: large;
 
     h1 {
-      font-size: x-large;
+      font-size: xx-large;
     }
 
     h2 {
-      font-size: larger;
+      font-size: xx-large;
     }
 
     h3 {
-      font-size: large;
+      font-size: larger;
+    }
+
+    .link {
+      font-size: larger;
+      display: flex;
+      flex-direction: row;
     }
   }
 }
@@ -334,7 +346,7 @@ EOF
   do
     echo "Compilando: $FILE"
     create_html $FILE > ./public/$(basename $FILE .gmi).temp
-    cat ./public/$(basename $FILE .gmi).temp | sed 's/\.gmi/\.html/g' > ./public/$(basename $FILE .gmi).html
+    cat ./public/$(basename $FILE .gmi).temp | sed 's/\.gmi/\.html/g' | sed -e 's/<a/<a class="link"/g' > ./public/$(basename $FILE .gmi).html
     rm ./public/$(basename $FILE .gmi).temp
   done
 
@@ -381,6 +393,8 @@ EOF
   [ "$SITE_FEED" = "true" ] && printf "\n---------\n\n=> /feed.xml RSS\n" >> temp/log/index.gmi
 
   create_html temp/log/index.gmi > public/log/index.html
+  cat public/log/index.html | sed -e 's/<a/<a class="link"/g' > temp/log/index.html
+  mv temp/log/index.html public/log/index.html
 
   if [ "$SITE_FEED" = "true" ]; then
 cat << EOF >> ./public/feed.xml
