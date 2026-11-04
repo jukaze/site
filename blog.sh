@@ -115,6 +115,7 @@ a {
   &:hover {
     background-color: var(--accent);
     color: var(--background);
+    text-decoration: none;
   }
 
   &:active {
