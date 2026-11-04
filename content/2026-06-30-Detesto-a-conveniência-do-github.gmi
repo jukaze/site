@@ -6,7 +6,7 @@ O Github é um serviço que é <b>muito</b> utilizado pelos mais diversos tipos 
 
 Tudo isso são coisas que se tornaram o padrão no Github. Ah, e tem também os bots de IA que enchem o saco nas issues de projetos populares, como o Curl, mas nesse caso a culpa não é do Github em si, mas sim da indústria de IA.
 
-Porém, apesar disso tudo (e de outros problemas também), ele é útil.
+Porém, apesar disso tudo (e de outros problemas também), ele é conveniente.
 
 Isso não é crédito da Microsoft, até porquê ela comprou um serviço que estava em ascenção.
 
@@ -26,5 +26,5 @@ O meu sentimento em relação ao Github é pior até que o que eu sinto com IA. 
 
 No caso do Github, ele tem algumas poucas features que são muito úteis para mim, e todo o resto do serviço é uma bosta, mas não tem (ou pelo menos eu não conheço) nenhuma alternativa que ofereça uma transição 1:1 dessas features, e por conta disso, eu preciso ter uma conta nele.
 
-E por isso, eu detesto a utilidade do Github.
+E por isso, eu detesto a conveniência do Github.
 

@@ -6,13 +6,13 @@ set -e
 
 ################################################################################
 
-SITE_NAME="Caderno do tukain"
+SITE_NAME="C:/Tukain/"
 SITE_URL="https://tukain.win"
 SITE_FEED="true"
 SITE_LANG="pt-br"
 SITE_AUTHOR="tukain"
-SITE_NOTE="Usuário Linux / Nerdola / Humor quebrado"
-SITE_DESCRIPTION="Este é o meu pequeno espaço no gingantesco mundo da internet."
+SITE_NOTE="Linux / Nerdices / Pitacos / Humor quebrado"
+SITE_DESCRIPTION="Este é o meu pequeno espaço no gingantesco mundo da internet &#9786;"
 SITE_FAVICON_NAME="fav"
 SITE_FAVICON_TYPE="png"
 LATEST_POSTS_TEXT="Últimos posts:"
@@ -62,6 +62,7 @@ post_dates() {
 cat << EOF > assets/styles.css
 :root {
   --accent:     #73c936;
+  --active:     #f43841;
   --background: #181818;
   --foreground: #eeeeee;
   --grey:       #282828;
@@ -116,6 +117,10 @@ a {
     color: var(--background);
   }
 
+  &:active {
+    background-color: var(--active);
+  }
+
   &[href^="http"] {
     text-decoration: underline;
     text-underline-offset: .2em;
@@ -165,6 +170,11 @@ blockquote {
   border-left: solid 5px var(--accent);
   padding: 10px 20px;
   display: block;
+
+  &:active {
+    background-color: var(--accent);
+    color: var(--background);
+  }
 }
 
 hr {
@@ -189,6 +199,7 @@ main {
   padding: 1em;
   font-size: x-large;
   line-height: 1.2;
+  min-height: 80vh;
 }
 
 @view-transition {
