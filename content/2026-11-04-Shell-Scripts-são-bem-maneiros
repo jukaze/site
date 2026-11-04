@@ -54,7 +54,7 @@ set -- $LISTA
 
 E somente aí, e a partir daí, tudo o que vier abaixo dessa linha que tiver $1, $2 ou ${10} vai estar se referindo à variável $LISTA. Sim, isso é uma alteração a nível global.
 
-Ah! Tem também o $@ e $*. Um você tem uma lista separada de cada argumento, o outro só junta a porra toda em uma string e dane-se 👍
+Ah! Tem também o $@ e $*. Um você tem uma string separada para cada elemento da lista (ou argumentos), o outro só junta a porra toda em uma string única e dane-se 👍
 
 Enfim, acho que já disse o que eu tinha em mente por hoje.
 
