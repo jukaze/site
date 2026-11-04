@@ -61,9 +61,9 @@ post_dates() {
 
 cat << EOF > temp/styles.css
 :root {
-  --accent:     #FBB829;
-  --background: #1c1b19;
-  --foreground: #FCE8C3;
+  --accent:     #96a6c8;
+  --background: #181818;
+  --foreground: #e4e4ef;
   --grey:       #282828;
   --border: solid .2em var(--grey);
 }
@@ -99,9 +99,9 @@ body {
 li {
   line-height: 1.5;
   list-style-position: inside;
-  margin-top: .5em;
+  margin: .7em 0;
 
-  & + &, &:has(+ br:has(+ br:has(+ li))) {
+  & + & {
     margin-top: 0;
   }
 }
@@ -137,6 +137,7 @@ pre {
   margin-bottom: 1em;
   background-color: var(--grey);
   font-family: inherit;
+  overflow-x: scroll;
 }
 
 li + br,

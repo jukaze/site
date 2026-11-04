@@ -10,7 +10,7 @@ Ainda estou me adaptando a ele, mas o que eu já posso dizer é que ele me lembr
 
 Os meus melhores amigos no uso desse sistema estão sendo os <a target="_blank" href="https://appimage.org">AppImages</a>, <a target="_blank" href="https://suckless.org">Softwares Suckless</a> (ou <a target="_blank" href="https://suckless.org/rocks">endossados por eles</a>) e o <a target="_blank" href="https://github.com/xplshn/dbin">dbin</a> (um gerenciador de pacotes estáticos agnóstico). Com os AppImages e o dbin eu consigo lidar com a falta de softwares disponíveis nos repositórios do Slackware (basicamente só tem algumas coisas relacionadas ao X.org, KDE e XFCE) e os Softwares Suckless são simples por natureza e extremamente fáceis de serem compilados em diversos sistemas.
 
-O Frankenstein resultante disso é um sistema Linux com uma base relativamente estática, já que eu faço questão de instalar os meus apps no diretório =~/.local/bin= para mexer o mínimo com a raíz do sistema, tanto por questão de segurança, quanto por conveniência, afinal, sem um gerenciador de pacotes convencional, seria um saco saber o que foi que eu instalei e o que já veio com o sistema.
+O Frankenstein resultante disso é um sistema Linux com uma base relativamente estática, já que eu faço questão de instalar os meus apps no diretório ~/.local/bin para mexer o mínimo com a raíz do sistema, tanto por questão de segurança, quanto por conveniência, afinal, sem um gerenciador de pacotes convencional, seria um saco saber o que foi que eu instalei e o que já veio com o sistema.
 
 # Coisas que estou gostando
 
