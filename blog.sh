@@ -119,11 +119,6 @@ EOF
 
 create_home() {
     set -- $SOCIAL_LINKS
-    [ -z "$1" ] || [ -z "$2" ]    && SITE_LINK_1_DISPLAY="display: none"
-    [ -z "$3" ] || [ -z "$4" ]    && SITE_LINK_2_DISPLAY="display: none"
-    [ -z "$5" ] || [ -z "$6" ]    && SITE_LINK_3_DISPLAY="display: none"
-    [ -z "$7" ] || [ -z "$8" ]    && SITE_LINK_4_DISPLAY="display: none"
-    [ -z "$9" ] || [ -z "${10}" ] && SITE_LINK_5_DISPLAY="display: none"
 
     cat << EOF > temp/index.gmi
 # $SITE_NAME
@@ -154,11 +149,11 @@ done
 ```
 
 $([ "$SOCIAL_LINKS" ] && echo "### $SOCIAL_LINKS_TEXT")
-=> $1 $2
-=> $3 $4
-=> $5 $6
-=> $7 $8
-=> $9 ${10}
+$([ "$1" ] && echo "=> $1 $2")
+$([ "$3" ] && echo "=> $3 $4")
+$([ "$5" ] && echo "=> $5 $6")
+$([ "$7" ] && echo "=> $7 $8")
+$([ "$9" ] && echo "=> $9 ${10}")
 
 EOF
 }
@@ -195,6 +190,7 @@ create_blog() {
     echo "-------------------------"
     echo "Criando lista de posts"
     echo "-------------------------"
+
     cat << EOF > ./public/feed.xml
 <?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0">
@@ -251,17 +247,18 @@ create_capsule() {
     create_home
     create_posts
     create_blog
-    
+
     echo "-------------------------"
     echo "Compilando demais páginas"
     echo "-------------------------"
-    for FILE in $(ls temp/*.gmi)
-    do
-	echo "Compilando página: $FILE"
-	create_html $FILE > ./public/$(basename $FILE .gmi).temp
-	cat ./public/$(basename $FILE .gmi).temp | sed 's/\.gmi/\.html/g' | sed -e 's/<a/<a class="link"/g' > ./public/$(basename $FILE .gmi).html
-	rm ./public/$(basename $FILE .gmi).temp
-    done
+
+	echo "Compilando homepage"
+	create_html temp/index.gmi > ./public/$(basename temp/index.gmi .gmi).temp
+	cat ./public/$(basename temp/index.gmi .gmi).temp | \
+		sed 's/\.gmi/\.html/g' | \
+		sed -e 's/<a/<a class="link"/g' > ./public/$(basename temp/index.gmi .gmi).html
+	rm ./public/$(basename temp/index.gmi .gmi).temp
+
     for FILE in $(ls pages)
     do
 	echo "Compilando página: $FILE"
@@ -269,7 +266,7 @@ create_capsule() {
 	cat pages/$FILE >> temp/$FILE
         create_html temp/$FILE > public/$(basename $FILE .gmi).html
     done
-    
+
     rm -rf temp
 }
 
