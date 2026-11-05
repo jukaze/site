@@ -5,7 +5,7 @@ Ele se trata de <i>bindings</i> feitas à mão da linguagem <a target="_blank" h
 Eu não consigo seguir tutoriais de "como aprender a programar" a bastante tempo, mesmo antes de eu iniciar esse projeto. As impressões que eu tenho até hoje sempre que assisto um conteúdo do gênero são as seguintes:
 * Esse cara quer me vender um curso de R$600,00 não é?
 * Se fosse para usar Copilot eu nem sequer estaria assistindo um vídeo
-* Eu não vou ficar 2 horas assistindo um cara explicando como funciona um ''if'' ''else''
+* Eu não vou ficar 2 horas assistindo um cara explicando como funciona um "if" "else"
 * Eu vim procurar saber como funciona o gerenciamento de memória manual, não ouvir uma palestra dos perigos de fazer isso e que <a target="_blank" href="https://rust-lang.org/pt-BR/">Rust</a> é uma linguagem melhor
 
 Enfim. Eu aprendo muito mais assistindo um programador fazendo algo como um jogo simples ou testando alguma linguagem mais obscura do que assistindo esses tutoriais desnecessáriamente longos e com uma linguagem que se não te tratar feito um analfabeto funcional, te trata como um engenheiro de software com 30 anos de experiência e que já trabalhou no CERN.
@@ -33,7 +33,7 @@ Mas ainda faltam muitas coisas. Como forma de visualizar melhor isso, eu deixei 
 export fn save_file_text(filename: str, text: str) bool = SaveFileText(c::fromstr(filename: str)!, c::fromstr(text: str)!);
 ```
 
-Da seção de gerenciamento de arquivos, a única função que possui uma <i>binding</i> é a ''SaveFileText''. Existem outros casos como este dentro do código das <i>bindings</i>, mas aos poucos eu vou preencher essas lacunas. O problema é quanto tempo isso vai levar.
+Da seção de gerenciamento de arquivos, a única função que possui uma <i>binding</i> é a "SaveFileText". Existem outros casos como este dentro do código das <i>bindings</i>, mas aos poucos eu vou preencher essas lacunas. O problema é quanto tempo isso vai levar.
 
 Essas <i>bindings</i> são como um quebra-cabeças enorme que ao mesmo tempo me dá entusiasmo de tentar resolver e também me dá preguiça de trabalhar encima.  Sempre aparece algo mais "atrativo" para se fazer no meio do desenvolvimento disso, ou então, eu estou exausto demais para tocar no computador.
 

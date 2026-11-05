@@ -73,6 +73,7 @@ create_html() {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content="blog.sh" />
+    <meta name="description" content="$SITE_DESCRIPTION" />
     <meta name="author" content="$SITE_AUTHOR" />
     <link rel="stylesheet" href="/assets/styles.css">
     <link

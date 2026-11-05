@@ -8,7 +8,7 @@ Enfim, <b>muita</b> coisa.
 
 Depois de um tempo em hiato, eu voltei a desenvolver a minha configuração do Emacs. Agora ela além de estar mais robusta, configurei até mesmo o cliente de e-mail <a target="_blank" href="https://www.gnu.org/software/emacs/manual/html_node/emacs/Rmail.html">"Rmail"</a> (o "cliente de e-mail padrão do Emacs") e o <a target="_blank" href="https://www.gnu.org/software/emacs/erc.html">Erc</a> (o cliente IRC pré-instalado do Emacs).
 
-Além disso, usei um snippet do pessoal do <a target="_blank" href="https://systemcrafters.net">System Crafters</a> para conseguir usar com mais facilidade a funcionalidade de leitura de arquivos ''gpg'', o nome da função é meio estranho, mas basicamente, eu só preciso chamar ela e dar como um argumento uma chave presente no arquivo ''.authinfo'' e ela me retornará a senha correspondente à essa chave.
+Além disso, usei um snippet do pessoal do <a target="_blank" href="https://systemcrafters.net">System Crafters</a> para conseguir usar com mais facilidade a funcionalidade de leitura de arquivos "gpg", o nome da função é meio estranho, mas basicamente, eu só preciso chamar ela e dar como um argumento uma chave presente no arquivo ".authinfo" e ela me retornará a senha correspondente à essa chave.
 
 Como por exemplo:
 
@@ -44,7 +44,7 @@ Sendo assim, eu consigo fazer esse tipo de coisa aqui:
 
 # Meu novo site
 
-Também reescrevi meu site usando o ''ox-publish'', a funcionalidade de publicação de documentos nativa do Emacs! Quando configurado de uma certa forma, ele não fica muito diferente de um <a target="_blank" href="https://jekyllrb.com">SSG</a> ou <a target="_blank" href="https://codeberg.org/tukain/blog.sh">algo do gênero</a>.
+Também reescrevi meu site usando o "ox-publish", a funcionalidade de publicação de documentos nativa do Emacs! Quando configurado de uma certa forma, ele não fica muito diferente de um <a target="_blank" href="https://jekyllrb.com">SSG</a> ou <a target="_blank" href="https://codeberg.org/tukain/blog.sh">algo do gênero</a>.
 
 Dentre vários facilitadores dados pelo <a target="_blank" href="https://orgmode.org/">org-mode</a>, acho que a que eu mais gosto é o <i>syntax highlighting</i>. Ele usa as cores do tema que você está usando no Emacs! Além disso, você também consegue executar os blocos de códigos presentes no documento e exibir o resultado desses blocos!
 
@@ -57,9 +57,9 @@ Maneiro, né?
 
 Não tenho ainda muitas ideias do que eu posso fazer com essa coisinha, mas pode ser que seja útil para demonstrar algo que aprendi a fazer na <a target="_blank" href="https://harelang.org">Hare</a> (desde que o output seja em texto, claro).
 
-O que eu sei é que o desenvolvimento do site passa a ser algo centralizado no Emacs. Algo que tem seus lados positivos, mas também tem seus negativos. O que eu posso fazer é tirar proveito dos ''git submodules'' para conseguir gerenciar um repositório com o "código-fonte" do site e o site "compilado" de forma facilitada (o que eu <a target="_blank" href="https://codeberg.org/tukain/site">já</a> <a target="_blank" href="https://codeberg.org/tukain/pages">fazia</a> na realidade).
+O que eu sei é que o desenvolvimento do site passa a ser algo centralizado no Emacs. Algo que tem seus lados positivos, mas também tem seus negativos. O que eu posso fazer é tirar proveito dos "git submodules" para conseguir gerenciar um repositório com o "código-fonte" do site e o site "compilado" de forma facilitada (o que eu <a target="_blank" href="https://codeberg.org/tukain/site">já</a> <a target="_blank" href="https://codeberg.org/tukain/pages">fazia</a> na realidade).
 
-Ah, mais uma coisa que eu lembrei agora: cada página desse site funciona de forma "independente" das outras. Basicamente, todas as páginas já incluem toda a estilização necessária para ter a aparência do site (todas elas incluem uma <i>tag</i> ''&lt;style&gt;''com o CSS do site :P).
+Ah, mais uma coisa que eu lembrei agora: cada página desse site funciona de forma "independente" das outras. Basicamente, todas as páginas já incluem toda a estilização necessária para ter a aparência do site (todas elas incluem uma <i>tag</i> "&lt;style&gt;"com o CSS do site :P).
 
 Além disso, eu também consigo integrar a paleta de cor do tema que eu estou usando no Emacs e aplicar ela no CSS do site!
 
@@ -82,7 +82,7 @@ Ou seja, as cores que o site tem, são as mesmas que a do meu Emacs, sem que eu 
 
 # Organização financeira
 
-O ''org-mode'' também tem a funcionalidade de gerir planilhas, com fórmulas e tudo!
+O "org-mode" também tem a funcionalidade de gerir planilhas, com fórmulas e tudo!
 
 Por exemplo, digamos que eu esteja gerendo uma planilha contendo os meus gastos mensais com planos de assinatura/contas recorrentes. Eu poderia fazer isso aqui:
 
@@ -96,9 +96,9 @@ Por exemplo, digamos que eu esteja gerendo uma planilha contendo os meus gastos 
 #+TBLFM: @>$3=string("R$")vsum(@I$3..@II$3)
 ```
 
-É, a sintáxe não é lá aquelas coisas... mas é funcional. Para coisas simples ela é relativamente intuitiva (+/- né). O maneiro mesmo é escrever essas tabelas, por quê? Porque o Emacs formata automagicamente elas! É só começar uma tabela com ''| nome'' e apertar ''tab''!
+É, a sintáxe não é lá aquelas coisas... mas é funcional. Para coisas simples ela é relativamente intuitiva (+/- né). O maneiro mesmo é escrever essas tabelas, por quê? Porque o Emacs formata automagicamente elas! É só começar uma tabela com "| nome" e apertar "tab"!
 
-Além disso, também existe a tecla de atalho ''Ctrl c }'' que exibe alguns marcadores na tabela para poder facilitar o processo de escrever as fórmulas.
+Além disso, também existe a tecla de atalho "Ctrl c }" que exibe alguns marcadores na tabela para poder facilitar o processo de escrever as fórmulas.
 
 Ficando +/- assim:
 ```
@@ -111,21 +111,21 @@ I*2 |-------------+-----------------+------------|
    5| Média       |                 | 17.945 R$  |
 #+TBLFM: @4$3=string("R$")vsum(@I$3..@II$3)::@5$3=string("R$")vmean(@I$3..@II$3)
 ```
-Como eu estou tentando diminuir o meu uso no celular, isso pode ser o tipo de coisa que pode me ajudar. Dessa forma eu vou ter um jeito de gerenciar as minhas finanças sem depender de aplicativos no meu celular. Até porque eu posso criar <i>deadlines</i> no ''org-mode'' e visualizar meus afazeres usando a agenda integrada dele!
+Como eu estou tentando diminuir o meu uso no celular, isso pode ser o tipo de coisa que pode me ajudar. Dessa forma eu vou ter um jeito de gerenciar as minhas finanças sem depender de aplicativos no meu celular. Até porque eu posso criar <i>deadlines</i> no "org-mode" e visualizar meus afazeres usando a agenda integrada dele!
 
-> Devo que admitir que não sei ainda como se usa o ''org-agenda'', mas pelo o que eu li no <a target="_blank" href="https://orgmode.org/features.html#agendas">site oficial</a> parece ser muito bacana!
+> Devo que admitir que não sei ainda como se usa o "org-agenda", mas pelo o que eu li no <a target="_blank" href="https://orgmode.org/features.html#agendas">site oficial</a> parece ser muito bacana!
 
 # Workflow de programação
 
 O Emacs é primariamente um editor de código (por mais incrível que pareça).  Sendo assim, ele possui <b>várias</b> funções e configurações para deixar a usabilidade na hora de programar melhor.
 
-Uma das coisas mais maneiras do Emacs é a Elisp, a linguagem que ele é configurado, interpreta e é em boa parte escrito nela também. A parte de "interpretar" é que é a mais interessante, porquê isso permite que você teste um "plugin" sem a necessidade de instalar ele! Você só precisa criar um buffer ou abrir o "scratch buffer" e apertar ''Ctrl c'' ''Ctrl e''. Isso vai fazer o Emacs interpretar o buffer inteiro, e dessa forma, você pode testar o "plugin" à vontade enquanto o Emacs estiver aberto!
+Uma das coisas mais maneiras do Emacs é a Elisp, a linguagem que ele é configurado, interpreta e é em boa parte escrito nela também. A parte de "interpretar" é que é a mais interessante, porquê isso permite que você teste um "plugin" sem a necessidade de instalar ele! Você só precisa criar um buffer ou abrir o "scratch buffer" e apertar "Ctrl c" "Ctrl e". Isso vai fazer o Emacs interpretar o buffer inteiro, e dessa forma, você pode testar o "plugin" à vontade enquanto o Emacs estiver aberto!
 
 Então você pode, por exemplo, testar um "plugin" que dá <i>syntax highlighting</i> (colorização de código) para alguma linguagem de programação que não é suportada por padrão pelo Emacs, como a <a target="_blank" href="https://harelang.org">Hare</a>, por exemplo.
 
-Também tem o ''compile-mode''... Meu Deus, por que isso não é um padrão de indústria?
+Também tem o "compile-mode"... Meu Deus, por que isso não é um padrão de indústria?
 
-Basicamente, o ''compile-mode'' serve para executar um comando especificado por você no diretório em que você estava e, caso aconteça erros, ele cria "links" com base nas linhas/colunas especificadas pela mensagem de erro.
+Basicamente, o "compile-mode" serve para executar um comando especificado por você no diretório em que você estava e, caso aconteça erros, ele cria "links" com base nas linhas/colunas especificadas pela mensagem de erro.
 
 Por exemplo...
 
@@ -146,7 +146,7 @@ teste.ha:2:16: error: Unknown object 'println'
 harec for /tmp/teste.ha exited with status 4
 ```
 
-A parte escrita com ''teste.ha:2:16:'' viraria um link, onde se eu clicar, o Emacs abriria o arquivo onde o erro ocorreu e deixaria o ponteiro do editor na linha e na coluna especificada pelo erro.
+A parte escrita com "teste.ha:2:16:" viraria um link, onde se eu clicar, o Emacs abriria o arquivo onde o erro ocorreu e deixaria o ponteiro do editor na linha e na coluna especificada pelo erro.
 
 Depois de corrigir o erro, eu só preciso apertar uma tecla de atalho para que o comando usado para compilar o programa seja re-executado. Sem a necessidade de ir até onde o arquivo do programa está!
 

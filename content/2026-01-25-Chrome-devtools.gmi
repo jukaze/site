@@ -2,7 +2,7 @@ Vem cá, desde quando os navegadores que a gente usa todo santo dia se tornaram 
 
 Eu não tô brincando, se você tem um site escrito à mão (HTML, CSS e JS sem um processo de build, como em um SSG) você pode fazer esse teste:
 * Abrir o site no navegador
-* Apertar a tecla ''F12''
+* Apertar a tecla "F12"
 * Clicar em "Sources", depois Workspace
 * "Add folder manually"
 * Colocar a pasta do site, e... pronto, você tem uma IDE para editar o seu site. Sem precisar instalar mais nenhum programa externo.
