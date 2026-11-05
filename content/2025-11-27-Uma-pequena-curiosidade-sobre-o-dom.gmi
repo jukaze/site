@@ -10,9 +10,9 @@ Você pode, por exemplo, criar um elemento &lt;p&gt;, dar o ''ID'' "paragrafo" e
 +/- assim:
 
 ```
-<p id="paragrafo"></p>
-<script>
-  paragrafo.innerText = "Adicionando texto!"
-</script>
+&lt;p id="paragrafo"&gt;&lt;/p&gt;
+&lt;script&gt;
+ paragrafo.innerText = "Adicionando texto!"
+&lt;/script&gt;
 ```
 
