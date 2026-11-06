@@ -20,7 +20,8 @@ VIEW_MORE_TEXT="Ver mais..."
 SOCIAL_LINKS_TEXT="Redes sociais:"
 OTHER_PAGES_TEXT="Outras páginas:"
 SOCIAL_LINKS="https://neocities.org/site/tukainpng Neocities \
-              https://codeberg.org/tukain          Codeberg"
+              https://codeberg.org/tukain          Codeberg \
+              https://codefloe.com/tukain          Codefloe"
 
 ################################################################################
 
