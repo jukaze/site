@@ -50,6 +50,10 @@ slug_basename() {
 			 -e 's/\%//g' \
 			 -e 's/\///g' \
 			 -e 's/\&//g' \
+			 -e 's/\://g' \
+			 -e 's/\,//g' \
+			 -e 's/\[//g' \
+			 -e 's/\]//g' \
 			 -e 's/\*//g' \
 			 -e 's/!//g' \
 			 -e 's/?//g') .gmi
@@ -165,7 +169,7 @@ create_posts() {
     echo "-------------------------"
     for FILE in $(ls ./content)
     do
-	echo "Compilando post: $FILE"
+	echo "Gerando post: $FILE"
 	post_dates
 	OUT_DIR_BASENAME=$(slug_basename)
 	OUT_DIR="temp/log/posts/$POST_YEAR/$POST_MONTH/$POST_DAY/$OUT_DIR_BASENAME"
@@ -250,10 +254,10 @@ create_capsule() {
     create_blog
 
     echo "-------------------------"
-    echo "Compilando demais páginas"
+    echo "Gerando demais páginas"
     echo "-------------------------"
 
-	echo "Compilando homepage"
+	echo "Gerando página: index.gmi"
 	create_html temp/index.gmi > ./public/$(basename temp/index.gmi .gmi).temp
 	cat ./public/$(basename temp/index.gmi .gmi).temp | \
 		sed 's/\.gmi/\.html/g' | \
@@ -262,7 +266,7 @@ create_capsule() {
 
     for FILE in $(ls pages)
     do
-	echo "Compilando página: $FILE"
+	echo "Gerando página: $FILE"
 	echo "=> / &uarr; Voltar" > temp/$FILE
 	cat pages/$FILE >> temp/$FILE
         create_html temp/$FILE > public/$(basename $FILE .gmi).html
