@@ -47,7 +47,7 @@ li {
     margin: .7em 0;
 
     & + & {
-	margin-top: 0;
+        margin-top: 0;
     }
 }
 
@@ -57,29 +57,29 @@ a {
     padding: 3px 5px;
 
     &:hover {
-	background-color: var(--accent);
-	color: var(--background);
+        background-color: var(--accent);
+        color: var(--background);
     }
 
     &:active {
-	background-color: var(--active);
+        background-color: var(--active);
     }
 
     &[href^="http"] {
-	text-decoration: underline;
-	text-underline-offset: .2em;
+        text-decoration: underline;
+        text-underline-offset: .2em;
 
-	&::after {
-	    content: "\2197";
-	}
+        &::after {
+            content: "\2197";
+        }
 
-	&:hover {
-	    text-decoration: none;
-	}
+        &:hover {
+            text-decoration: none;
+        }
     }
 
     &.link + br + br {
-	display: none;
+        display: none;
     }
 }
 
@@ -87,7 +87,7 @@ hr {
     border: var(--border);
     border-bottom: none;
     & + br, & + br + br {
-	display: none;
+        display: none;
     }
 }
 
@@ -120,17 +120,17 @@ blockquote {
     display: block;
 
     &:active {
-	background-color: var(--accent);
-	color: var(--background);
+        background-color: var(--accent);
+        color: var(--background);
 
-	a {
-	    color: var(--background);
-	    background-color: var(--active);
-	}
+        a {
+            color: var(--background);
+            background-color: var(--active);
+        }
     }
 
     & + br + br {
-	display: none;
+        display: none;
     }
 }
 
@@ -163,8 +163,8 @@ time {
 }
 
 b, strong {
-  font-weight: normal;
-  color: var(--bold);
+    font-weight: normal;
+    color: var(--bold);
 }
 
 main {
@@ -183,24 +183,24 @@ main {
 
 @media only screen and (orientation: portrait) {
     main {
-	font-size: large;
+        font-size: large;
 
-	h1 {
-	    font-size: xx-large;
-	}
+        h1 {
+            font-size: xx-large;
+        }
 
-	h2 {
-	    font-size: xx-large;
-	}
+        h2 {
+            font-size: xx-large;
+        }
 
-	h3 {
-	    font-size: larger;
-	}
+        h3 {
+            font-size: larger;
+        }
 
-	.link {
-	    font-size: larger;
-	    display: flex;
-	    flex-direction: row;
-	}
+        .link {
+            font-size: larger;
+            display: flex;
+            flex-direction: row;
+        }
     }
 }
