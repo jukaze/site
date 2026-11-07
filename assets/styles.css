@@ -1,16 +1,17 @@
 :root {
-    --accent:     #73c936;
-    --active:     #f43841;
-    --background: #181818;
-    --foreground: #eeeeee;
-    --grey:       #282828;
+    --accent:       #73c936;
+    --active:       #f43841;
+    --background:   #181818;
+    --foreground:   #eeeeee;
+    --grey:         #282828;
+
+    --h1:           #ffdd33;
+    --h2:           #cc8c3c;
+    --h3:           #96a6c8;
+
+    --bold:         #f33841;
+
     --border: solid .2em var(--grey);
-
-    --h1:         #ffdd33;
-    --h2:         #cc8c3c;
-    --h3:         #96a6c8;
-
-    --bold: #f33841;
 }
 
 *::-webkit-scrollbar {
