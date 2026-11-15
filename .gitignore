@@ -1,1 +1,7 @@
-public
+*
+!.git*
+!Makefile
+!/blog
+!/blog/**
+!/src
+!/src/**
