@@ -64,7 +64,7 @@ export fn convert_gmi(filename: str) []str = {
 	const quote = regex::compile(`^> (.*)`)!;
 	const title = regex::compile(`blog/([0-9]{4})-([0-9]{2})-([0-9]{2})-(.*)`)!;
 
-	append(converted_lines, strings::concat("<h1 style='font-weight:normal;font-size:medium;margin:0'><a href='/blog'>&uarr; Voltar</a></h1><h1 style='word-break:break-all'>", regex::replace(&title, filename, `\4`)!, "</h1>")!)!;
+	append(converted_lines, strings::concat("<h1 style='font-weight:normal;font-size:inherit;margin:0'><a href='/blog'>&uarr; Voltar</a></h1><h1 style='word-break:break-all'>", strings::replace(regex::replace(&title, filename, `\4`)!, "_", " ")!, "</h1>")!)!;
 
 	let inside_pre = false;
 	for (let line .. lines) {

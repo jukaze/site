@@ -19,7 +19,7 @@ export fn blog_page(src_posts: []fs::dirent, out_posts: []str) void = {
 	for (let p = 0z; p < len(out_posts); p += 1) {
 		append(buffer, strings::toutf8(strings::concat(
 					regex::replace(&blog_regex, out_posts[p], `<a href='/blog/\1/\2/\3/\4'>`)!,
-					regex::replace(&post_regex, src_posts[p].name, `\3/\2/\1 | \4</a><br>`)!
+					strings::replace(regex::replace(&post_regex, src_posts[p].name, `\3/\2/\1 | \4</a><br>`)!, "_", " ")!
 		)!))!;
 	};
 
