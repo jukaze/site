@@ -11,26 +11,24 @@ export type file = struct {
 	content: str
 };
 
-export fn write_file(filename: str, content: str) void = {
+export fn write_file(filename: str, content: str, with_template: bool = false) void = {
 	const buffer: [][]u8 = [];
 	const file = os::create(filename, fs::mode::USER_RW)!;
 	defer io::close(file)!;
 
-	append(buffer, strings::toutf8(content))!;
+	if (with_template) {
+		append(buffer, strings::toutf8(header))!;
+		append(buffer, strings::toutf8(content))!;
+		append(buffer, strings::toutf8(footer))!;
+	} else {
+		append(buffer, strings::toutf8(content))!;
+	};
 
-	for (let b .. buffer) io::writeall(file, b)!;
+	for (let b .. buffer) fmt::printfln("Escrevendo {}: {} bytes", filename, io::writeall(file, b)!)!;
 };
 
 export fn write_page(filename: str, content: str) void = {
-	const buffer: [][]u8 = [];
-	const file = os::create(filename, fs::mode::USER_RW)!;
-	defer io::close(file)!;
-
-	append(buffer, strings::toutf8(header))!;
-	append(buffer, strings::toutf8(content))!;
-	append(buffer, strings::toutf8(footer))!;
-
-	for (let b .. buffer) fmt::printfln("Escrevendo {}: {} bytes", filename, io::writeall(file, b)!)!;
+	return write_file(filename, content, true);
 };
 
 export fn convert_gmi(filename: str) []str = {
