@@ -8,7 +8,7 @@ use fmt;
 use sort::cmp;
 
 const title = `<a class='link' href='/'>&uarr; Voltar</a>
-<h1>Blog</h1>
+<h1>Blog | {} posts</h1>
 `;
 
 export fn blog_page(src_posts: []fs::dirent, out_posts: []str) void = {
@@ -34,7 +34,7 @@ export fn blog_page(src_posts: []fs::dirent, out_posts: []str) void = {
 	buffer[0] = strings::toutf8(strings::dup(strings::fromutf8(buffer[1])!)!);
 	buffer[1] = strings::toutf8(strings::dup(strings::fromutf8(buffer[1])!)!);
 	buffer[0] = strings::toutf8(header);
-	buffer[1] = strings::toutf8(title);
+	buffer[1] = strings::toutf8(fmt::asprintf(title, len(buffer))!);
 	io::write(blog_index, buffer[0])!;
 	io::write(blog_index, buffer[1])!;
 

@@ -37,9 +37,9 @@ export fn main() void = {
 
 		let bytes: size = 0;
 
+		fmt::printf("Escrevendo public/{}.html: ", p.name)!;
 		const file = os::create(strings::concat("public/", p.name, ".html")!, fs::mode::USER_RW)!;
 		bytes = bytes + io::write(file, strings::toutf8(header))!;
-		fmt::printf("Escrevendo public/{}: ", p.name)!;
 		for (let l .. gmi) {
 			bytes = bytes + io::write(file, strings::toutf8(l))!;
 		};
