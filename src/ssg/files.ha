@@ -1,14 +1,3 @@
-// TODO: Usar o `convert_gmi` para converter cada `file` e usar o resultado
-// dele para criar as demais páginas.
-
-export const teste = file {
-	path = "public/teste.html",
-	content = `# teste
-Isso é só um teste  
-
-=> https://harelang.org`,
-};
-
 export const homepage = file {
 	path = "public/index.html",
 	content = `# C:/Tukain/

@@ -20,7 +20,6 @@ export fn main() void = {
 	const pages: []file = [
 		homepage,
 		aboutme,
-		teste,
 	];
 
 	const assets: []file = [
