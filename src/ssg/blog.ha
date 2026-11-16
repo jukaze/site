@@ -21,29 +21,24 @@ export fn blog_page(src_posts: []fs::dirent, out_posts: []str) void = {
 	for (let p = 0z; p < len(out_posts); p += 1) {
 		append(buffer, strings::toutf8(strings::concat(
 					regex::replace(&blog_regex, out_posts[p], `<a class='link' href='/blog/\1/\2/\3/\4'>`)!,
-					strings::replace(regex::replace(&post_regex, src_posts[p].name, `\3/\2/\1 | \4</a>`)!, "_", " ")!
-		)!))!;
+					strings::replace(regex::replace(&post_regex, src_posts[p].name, `\3/\2/\1 | \4</a>`)!, "_", " ")!,
+					"\n"
+					)!))!;
 	};
 
 	sort::sort(buffer, size(str), &cmp::strs)!;
 
-	const buffer_size = len(buffer);
+	// bug: os 2 últimos posts não aparecem
 
-	// Duplicando strings em alguns locais específicos para poder altera-las
-	// sem interferir na ordem após 'sort::sort'
-	buffer[0] = strings::toutf8(strings::dup(strings::fromutf8(buffer[1])!)!);
-	buffer[1] = strings::toutf8(strings::dup(strings::fromutf8(buffer[1])!)!);
-	buffer[0] = strings::toutf8(header);
-	buffer[1] = strings::toutf8(fmt::asprintf(title, len(buffer))!);
-	io::write(blog_index, buffer[0])!;
-	io::write(blog_index, buffer[1])!;
+	const buffer_size = len(buffer) - 1;
+	io::write(blog_index, strings::toutf8(header))!;
+	io::write(blog_index, strings::toutf8(fmt::asprintf(title, len(buffer))!))!;
 
 	// Escrevendo lista de posts em ordem invertida
-	for (let b = len(buffer) - 1; b != 1; b -= 1) io::write(blog_index, buffer[b])!;
+	for (let b = buffer_size; b != 1; b -= 1) io::write(blog_index, buffer[b])!;
 
-	buffer[buffer_size - 1] = strings::toutf8(strings::dup(strings::fromutf8(buffer[buffer_size - 1])!)!);
-	buffer[buffer_size - 1] = strings::toutf8(footer);
-	io::write(blog_index, buffer[buffer_size - 1])!;
+	io::write(blog_index, strings::toutf8("\n"))!;
+	io::write(blog_index, strings::toutf8(footer))!;
 
 	fmt::println("Pronto!")!;
 };
