@@ -31,7 +31,7 @@ export fn write_page(filename: str, content: str) void = {
 	return write_file(filename, content, true);
 };
 
-export fn convert_gmi(filename: str) []str = {
+export fn convert_gmi(filename: str, include_title: bool = true, homepage: bool = false, go_back_to_blog: bool = true) []str = {
 	const file = match (os::open(filename)) {
 	case let file: io::file =>
 		yield file;
@@ -62,7 +62,7 @@ export fn convert_gmi(filename: str) []str = {
 	const quote = regex::compile(`^> (.*)`)!;
 	const title = regex::compile(`blog/([0-9]{4})-([0-9]{2})-([0-9]{2})-(.*)`)!;
 
-	const top_of_title = `
+	const back_to_blog = `
 	<h1 style='font-weight: normal; font-size: inherit; margin: 0'>
 	  <a class='link' href='/blog'>&uarr; Voltar</a>
 	</h1>
@@ -70,9 +70,13 @@ export fn convert_gmi(filename: str) []str = {
 	`;
 	const middle_of_title = regex::replace(&title, filename, `\4`)!;
 
-	append(converted_lines, strings::concat(top_of_title,
+	if (include_title && go_back_to_blog && !homepage) {
+		append(converted_lines, strings::concat(back_to_blog,
 			strings::replace(middle_of_title, "_", " ")!,
 			"</h1>")!)!;
+	} else if (!homepage) {
+		append(converted_lines, "<h1 style='font-weight: normal; font-size: inherit; margin: 0'><a class='link' href='/'>&uarr; Voltar</a></h1>")!;
+	};
 
 	let inside_pre = false;
 	for (let line .. lines) {
@@ -85,11 +89,10 @@ export fn convert_gmi(filename: str) []str = {
 		} else if (inside_pre) {
 			append(converted_lines, line)!;
 		} else if (regex::test(&link_with_title, line)! && !inside_pre) {
-			const result = regex::replace(&link_with_title, line, `<a href="\1">\2</a><br>`)!;
-			defer free(result);
+			const result = regex::replace(&link_with_title, line, `<a href="\1">\2</a>`)!;
 			append(converted_lines, result)!;
 		} else if (regex::test(&link_without_title, line)! && !inside_pre) {
-			const result = regex::replace(&link_without_title, line, `<a href="\1">\1</a><br>`)!;
+			const result = regex::replace(&link_without_title, line, `<a href="\1">\1</a>`)!;
 			append(converted_lines, result)!;
 		} else if (regex::test(&heading_level_3, line)! && !inside_pre) {
 			const result = regex::replace(&heading_level_3, line, `<h3>\1</h3>`)!;
@@ -107,7 +110,7 @@ export fn convert_gmi(filename: str) []str = {
 			const result = regex::replace(&quote, line, `<blockquote>\1</blockquote>`)!;
 			append(converted_lines, result)!;
 		} else {
-			append(converted_lines, strings::concat(line, "<br>")!)!;
+			append(converted_lines, strings::concat("<p>", line, "</p>")!)!;
 		};
 	};
 

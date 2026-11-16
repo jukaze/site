@@ -7,11 +7,7 @@ use sort;
 use fmt;
 use sort::cmp;
 
-const title = `
-<h1 style='font-weight: normal; font-size: inherit; margin: 0'>
-  <a class='link' href='/'>&uarr; Voltar</a>
-</h1>
-<br>
+const title = `<a class='link' href='/'>&uarr; Voltar</a>
 <h1>Blog</h1>
 `;
 
@@ -25,7 +21,7 @@ export fn blog_page(src_posts: []fs::dirent, out_posts: []str) void = {
 	for (let p = 0z; p < len(out_posts); p += 1) {
 		append(buffer, strings::toutf8(strings::concat(
 					regex::replace(&blog_regex, out_posts[p], `<a class='link' href='/blog/\1/\2/\3/\4'>`)!,
-					strings::replace(regex::replace(&post_regex, src_posts[p].name, `\3/\2/\1 | \4</a><br>`)!, "_", " ")!
+					strings::replace(regex::replace(&post_regex, src_posts[p].name, `\3/\2/\1 | \4</a>`)!, "_", " ")!
 		)!))!;
 	};
 
