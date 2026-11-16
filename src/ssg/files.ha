@@ -150,6 +150,10 @@ pre {
 p {
     line-height: 1.4;
     margin-bottom: 1em;
+
+    a {
+        display: initial;
+    }
 }
 
 blockquote {
