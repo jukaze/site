@@ -1,6 +1,8 @@
 *
 !.git*
 !Makefile
+!/pages
+!/pages/**
 !/assets
 !/assets/**
 !/blog

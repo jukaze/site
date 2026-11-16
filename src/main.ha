@@ -1,4 +1,5 @@
 use ssg::*;
+use fmt;
 use os;
 use io;
 use fs;
@@ -17,35 +18,32 @@ export fn main() void = {
 
 	blog_page(src_posts, out_posts);
 
-	const pages: []file = [
-		homepage,
-		aboutme,
-	];
-
 	const assets: []file = [
 		styles,
 	];
 
+	for (let a .. assets) write_file(a.path, a.content);
+
+	const pages = os::readdir("pages")!;
+
 	for (let p .. pages) {
-		if (os::exists("/tmp/temp_gmi_file")) os::remove("/tmp/temp_gmi_file")!;
-
-		write_file("/tmp/temp_gmi_file", p.content);
-
 		let gmi: []str = [];
 
-		if (p.path == "public/index.html") {
-			gmi = convert_gmi("/tmp/temp_gmi_file", false, true);
+		if (p.name == "index") {
+			gmi = convert_gmi(strings::concat("pages/", p.name)!, false, true);
 		} else {
-			gmi = convert_gmi("/tmp/temp_gmi_file", false);
+			gmi = convert_gmi(strings::concat("pages/", p.name)!, false);
 		};
 
-		const file = os::create(p.path, fs::mode::USER_RW)!;
-		io::write(file, strings::toutf8(header))!;
+		let bytes: size = 0;
+
+		const file = os::create(strings::concat("public/", p.name, ".html")!, fs::mode::USER_RW)!;
+		bytes = bytes + io::write(file, strings::toutf8(header))!;
+		fmt::printf("Escrevendo public/{}: ", p.name)!;
 		for (let l .. gmi) {
-			io::write(file, strings::toutf8(l))!;
+			bytes = bytes + io::write(file, strings::toutf8(l))!;
 		};
-		io::write(file, strings::toutf8(footer))!;
+		bytes = bytes + io::write(file, strings::toutf8(footer))!;
+		fmt::printfln("{} bytes", bytes)!;
 	};
-
-	for (let a .. assets) write_file(a.path, a.content);
 };
