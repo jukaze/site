@@ -30,7 +30,7 @@ export fn write_page(filename: str, content: str) void = {
 	append(buffer, strings::toutf8(content))!;
 	append(buffer, strings::toutf8(footer))!;
 
-	for (let b .. buffer) io::writeall(file, b)!;
+	for (let b .. buffer) fmt::printfln("Escrevendo {}: {} bytes", filename, io::writeall(file, b)!)!;
 };
 
 export fn convert_gmi(filename: str) []str = {
@@ -38,7 +38,7 @@ export fn convert_gmi(filename: str) []str = {
 	case let file: io::file =>
 		yield file;
 	case let err: fs::error =>
-		fmt::fatal("Error opening file:", filename, fs::strerror(err));
+		fmt::fatalf("Error opening file: {}: {}", filename, fs::strerror(err));
 	};
 	defer io::close(file)!;
 

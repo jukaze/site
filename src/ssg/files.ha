@@ -8,7 +8,7 @@ export const homepage = file {
 		<h3>Linux / Nerdices / Pitacos / Humor quebrado</h3>
 		Este é o meu pequeno espaço no gingantesco mundo da internet ☺
 
-		<h3>Páginas</h3>
+		<h3>Páginas:</h3>
 		<a class='link' href='/blog'>Blog</a><br>
 		<a class='link' href='/aboutme.html'>Sobre mim</a>
 

@@ -17,14 +17,14 @@ export fn generate_file(filename: str) void = {
 	case let file: io::file =>
 		yield file;
 	case errors::noaccess =>
-		fmt::fatalf("Error opening {}: Access denied.", filename);
+		fmt::fatalf("Erro ao abrir {}: Acesso negado.", filename);
 	case let err: fs::error =>
-		fmt::fatalf("Error opening {}: {}", out, fs::strerror(err));
+		fmt::fatalf("Erro ao abrir {}: {}", out, fs::strerror(err));
 	};
 
 	defer io::close(file)!;
 
-	fmt::println("Converting: ", filename)!;
+	fmt::println("Convertendo: ", filename)!;
 	append(buffer, strings::toutf8(header))!;
 	for (let l .. lines) {
 		append(buffer, strings::toutf8(l))!;
