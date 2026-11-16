@@ -68,7 +68,7 @@ export fn convert_gmi(filename: str) []str = {
 	<h1 style='font-weight: normal; font-size: inherit; margin: 0'>
 	  <a class='link' href='/blog'>&uarr; Voltar</a>
 	</h1>
-	<h1 style='word-break: break-all'>
+	<h1>
 	`;
 	const middle_of_title = regex::replace(&title, filename, `\4`)!;
 
