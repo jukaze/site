@@ -179,6 +179,30 @@ main {
     min-height: 80vh;
 }
 
+.text {
+    color: #b8bb26;
+}
+
+.keyword {
+    color: #fb4934;
+}
+
+.builtin {
+    color: #8ec07c;
+}
+
+.bool {
+    color: #d3869b;
+}
+
+.type {
+    color: #fabd2f;
+}
+
+.operator {
+    color: #fe8019;
+}
+
 @view-transition {
     navigation: auto;
 }
