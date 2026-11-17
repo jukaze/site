@@ -1,3 +1,5 @@
+use fmt::{asprintf};
+
 export const header = `
 <!DOCTYPE html>
 <html lang='pt-br'>
@@ -13,11 +15,22 @@ export const header = `
       type='image/png' />
     <title>C:/Tukain</title>
   </head>
-  <main>
+  <body>
+    <main>
 `;
 
 export const footer = `
-  </main>
-</body>
+    </main>
+  </body>
+</html>
 `;
 
+export const button = "<a href='{}'>{}</a>";
+
+export fn nav_button(template: str, url: str, title: str) str = {
+	return asprintf(template, url, title)!;
+};
+
+export fn home_button() str = {
+	return nav_button(button, "/", "&uarr; Início");
+};

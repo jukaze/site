@@ -73,22 +73,18 @@ export fn convert_gmi(filename: str,
 	const quote = regex::compile(`^> (.*)`)!;
 	const title = regex::compile(`blog/([0-9]{4})-([0-9]{2})-([0-9]{2})-(.*)`)!;
 
-	const link = `
-	<h1 style='font-weight: normal; font-size: inherit; margin: 0'>
-	  <a class='link' href='{}'>&uarr; {}</a>
-	</h1>
-	<h1>
-	`;
+	const back_button = "<a class='link' href='{}'>&uarr; {}</a>";
 
-	const middle_of_title = regex::replace(&title, filename, `\4`)!;
+	const title_of_post = regex::replace(&title, filename, `\4`)!;
 
 	if (include_title && go_back_to_blog && !homepage) {
 		append(converted_lines,
-			strings::concat(fmt::asprintf(link, "/blog", "Voltar para blog")!,
-				strings::replace(middle_of_title, "_", " ")!,
-			"</h1>")!)!;
+			strings::concat(nav_button(back_button, "/blog", "Voltar ao blog"),
+				"<h1>",
+				strings::replace(title_of_post, "_", " ")!,
+				"</h1>")!)!;
 	} else if (!homepage) {
-		append(converted_lines, fmt::asprintf(link, "/", "Voltar para home")!)!;
+		append(converted_lines, home_button())!;
 	};
 
 	let inside_pre = false;

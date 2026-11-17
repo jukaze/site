@@ -7,9 +7,7 @@ use sort;
 use fmt;
 use sort::cmp;
 
-const title = `<a class='link' href='/'>&uarr; Voltar</a>
-<h1>Blog | {} posts</h1>
-`;
+const title = "<h1>Blog | {} posts</h1>";
 
 export fn blog_page(src_posts: []fs::dirent, out_posts: []str) void = {
 	fmt::print("Criando lista de posts...")!;
@@ -30,6 +28,7 @@ export fn blog_page(src_posts: []fs::dirent, out_posts: []str) void = {
 
 	const buffer_size = len(buffer) - 1;
 	io::write(blog_index, strings::toutf8(header))!;
+	io::write(blog_index, strings::toutf8(home_button()))!;
 	io::write(blog_index, strings::toutf8(fmt::asprintf(title, len(buffer))!))!;
 
 	// Escrevendo lista de posts em ordem invertida
