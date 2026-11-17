@@ -11,7 +11,10 @@ export type file = struct {
 	content: str
 };
 
-export fn write_file(filename: str, content: str, with_template: bool = false) void = {
+export fn write_file(filename: str,
+	content: str,
+	with_template: bool = false) void = {
+
 	const buffer: [][]u8 = [];
 	const file = os::create(filename, fs::mode::USER_RW)!;
 	defer io::close(file)!;
@@ -24,19 +27,27 @@ export fn write_file(filename: str, content: str, with_template: bool = false) v
 		append(buffer, strings::toutf8(content))!;
 	};
 
-	for (let b .. buffer) fmt::printfln("Escrevendo {}: {} bytes", filename, io::writeall(file, b)!)!;
+	for (let b .. buffer)
+		fmt::printfln("Escrevendo {}: {} bytes",
+			filename, io::writeall(file, b)!)!;
 };
 
 export fn write_page(filename: str, content: str) void = {
 	return write_file(filename, content, true);
 };
 
-export fn convert_gmi(filename: str, include_title: bool = true, homepage: bool = false, go_back_to_blog: bool = true) []str = {
+export fn convert_gmi(filename: str,
+	include_title: bool = true,
+	homepage: bool = false,
+	go_back_to_blog: bool = true
+	) []str = {
+
 	const file = match (os::open(filename)) {
 	case let file: io::file =>
 		yield file;
 	case let err: fs::error =>
-		fmt::fatalf("Error opening file: {}: {}", filename, fs::strerror(err));
+		fmt::fatalf("Error opening file: {}: {}",
+			filename, fs::strerror(err));
 	};
 	defer io::close(file)!;
 
@@ -62,20 +73,22 @@ export fn convert_gmi(filename: str, include_title: bool = true, homepage: bool 
 	const quote = regex::compile(`^> (.*)`)!;
 	const title = regex::compile(`blog/([0-9]{4})-([0-9]{2})-([0-9]{2})-(.*)`)!;
 
-	const back_to_blog = `
+	const link = `
 	<h1 style='font-weight: normal; font-size: inherit; margin: 0'>
-	  <a class='link' href='/blog'>&uarr; Voltar</a>
+	  <a class='link' href='{}'>&uarr; {}</a>
 	</h1>
 	<h1>
 	`;
+
 	const middle_of_title = regex::replace(&title, filename, `\4`)!;
 
 	if (include_title && go_back_to_blog && !homepage) {
-		append(converted_lines, strings::concat(back_to_blog,
-			strings::replace(middle_of_title, "_", " ")!,
+		append(converted_lines,
+			strings::concat(fmt::asprintf(link, "/blog", "Voltar para blog")!,
+				strings::replace(middle_of_title, "_", " ")!,
 			"</h1>")!)!;
 	} else if (!homepage) {
-		append(converted_lines, "<h1 style='font-weight: normal; font-size: inherit; margin: 0'><a class='link' href='/'>&uarr; Voltar</a></h1>")!;
+		append(converted_lines, fmt::asprintf(link, "/", "Voltar para home")!)!;
 	};
 
 	let inside_pre = false;
