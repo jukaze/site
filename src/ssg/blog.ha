@@ -28,16 +28,18 @@ export fn blog_page(src_posts: []fs::dirent, out_posts: []str) void = {
 
 	sort::sort(buffer, size(str), &cmp::strs)!;
 
-	// bug: os 2 últimos posts não aparecem
-
 	const buffer_size = len(buffer) - 1;
 	io::write(blog_index, strings::toutf8(header))!;
 	io::write(blog_index, strings::toutf8(fmt::asprintf(title, len(buffer))!))!;
 
 	// Escrevendo lista de posts em ordem invertida
-	for (let b = buffer_size; b != 1; b -= 1) io::write(blog_index, buffer[b])!;
+	for (let b = buffer_size; b != 1; b -= 1) {
+		io::write(blog_index, buffer[b])!;
+	};
 
-	io::write(blog_index, strings::toutf8("\n"))!;
+	// bug: os 2 últimos posts não são escritos por alguma razão...
+	io::write(blog_index, buffer[1])!;
+	io::write(blog_index, buffer[0])!;
 	io::write(blog_index, strings::toutf8(footer))!;
 
 	fmt::println("Pronto!")!;
