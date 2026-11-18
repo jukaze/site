@@ -68,8 +68,8 @@ Ou seja, as cores que o site tem, são as mesmas que a do meu Emacs, sem que eu 
 ```
 (setq org-html-head-extra
       (concat
-       "<head><link rel='icon' href='/assets/fav.png'></head>"
-       "<style>"
+       "&lt;head&gt;&lt;link rel='icon' href='/assets/fav.png'&gt;&lt;/head&gt;"
+       "&lt;style&gt;"
        (with-temp-buffer (insert-file-contents "src/assets/styles.css") (buffer-string))
        ":root {"
            "--bg-1:"    (face-attribute 'default :background)			";"
@@ -77,7 +77,7 @@ Ou seja, as cores que o site tem, são as mesmas que a do meu Emacs, sem que eu 
            "--fg:"	(face-attribute 'default :foreground)			";"
            "--ac:"	(face-attribute 'cursor  :background nil 'default)	";"
        "}"
-       "</style>"))
+       "&lt;/style&gt;"))
 ```
 
 # Organização financeira

@@ -83,18 +83,11 @@ a {
             text-decoration: none;
         }
     }
-
-    &.link + br + br {
-        display: none;
-    }
 }
 
 hr {
     border: var(--border);
     border-bottom: none;
-    & + br, & + br + br {
-        display: none;
-    }
 }
 
 pre {
@@ -131,8 +124,8 @@ blockquote {
         }
     }
 
-    & + br + br {
-        display: none;
+    a {
+        display: initial;
     }
 }
 
@@ -181,6 +174,13 @@ main {
 
 .text {
     color: #b8bb26;
+    .keyword,
+    .builtin,
+    .bool,
+    .type,
+    .operator {
+        color: inherit;
+    }
 }
 
 .keyword {

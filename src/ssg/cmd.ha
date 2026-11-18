@@ -97,6 +97,7 @@ export fn convert_gmi(filename: str,
 		} else if (inside_pre) {
 			let code: str = "";
 
+			// Strings
 			const tokens = strings::torunes(line) as []rune;
 			for (let t .. tokens) {
 				if (t == '"' && !inside_string) {
@@ -105,16 +106,13 @@ export fn convert_gmi(filename: str,
 				} else if (t == '"' && inside_string) {
 					inside_string = false;
 					code = strings::concat(code, "\"</span>")!;
-				} else if (inside_string) {
-					let runes: []rune = [t];
-					code = strings::concat(code, strings::fromrunes(runes)!)!;
-				} else if (t != '`' && !inside_string) {
+				} else {
 					let runes: []rune = [t];
 					code = strings::concat(code, strings::fromrunes(runes)!)!;
 				};
 			};
 
-			const keywords = strings::tokenize(line, "[](){};.:&*,/=+- \t");
+			const keywords = strings::tokenize(line, "<>[](){};.:&*,/=+- \t\"\'");
 			for (true) {
 				const current_keyword = strings::next_token(&keywords);
 				if (current_keyword is str) {
@@ -137,9 +135,9 @@ export fn convert_gmi(filename: str,
 					// Built-ins
 					if (current_keyword as str == "use") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
 					if (current_keyword as str == "len") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "as") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "is") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
+					if (current_keyword as str == "free") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
 					if (current_keyword as str == "assert") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
+					if (current_keyword as str == "offset") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
 					if (current_keyword as str == "struct") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
 					if (current_keyword as str == "insert") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
 					if (current_keyword as str == "append") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
@@ -161,22 +159,25 @@ export fn convert_gmi(filename: str,
 					if (current_keyword as str == "u64") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
 					if (current_keyword as str == "f32") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
 					if (current_keyword as str == "f64") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
+					if (current_keyword as str == "rune") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
+					if (current_keyword as str == "opaque") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
+					if (current_keyword as str == "never") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
+					if (current_keyword as str == "bool") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
 					// Booleans
 					if (current_keyword as str == "true") code = strings::replace(code, current_keyword as str, strings::concat("<span class='bool'>", current_keyword as str, "</span>")!)!;
 					if (current_keyword as str == "false") code = strings::replace(code, current_keyword as str, strings::concat("<span class='bool'>", current_keyword as str, "</span>")!)!;
 					// Operators
 					if (current_keyword as str == "!") code = strings::replace(code, current_keyword as str, strings::concat("<span class='operator'>", current_keyword as str, "</span>")!)!;
 					if (current_keyword as str == "?") code = strings::replace(code, current_keyword as str, strings::concat("<span class='operator'>", current_keyword as str, "</span>")!)!;
+					if (current_keyword as str == "```" && inside_pre) {
+						code = "";
+						inside_pre = false;
+						append(converted_lines, "</pre>")!;
+					};
 				};
 				if (current_keyword is done) break;
 			};
-
 			append(converted_lines, code)!;
-		} else if (strings::contains(line, "```") && inside_pre) {
-			inside_pre = false;
-			append(converted_lines, "</pre>")!;
-		} else if (inside_pre) {
-			append(converted_lines, line)!;
 		} else if (regex::test(&link_with_title, line)! && !inside_pre) {
 			const result = regex::replace(&link_with_title, line, `<a href="\1">\2</a>`)!;
 			append(converted_lines, result)!;
