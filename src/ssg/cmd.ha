@@ -87,7 +87,30 @@ export fn convert_gmi(filename: str,
 		append(converted_lines, home_button())!;
 	};
 
-	let current_line = 0;
+	const keywords: []str = [
+		"export", "fn", "function", "fun", "defun", "defmacro", "const",
+		"let", "setq", "for", "while", "if", "fi", "not", "and", "else",
+		"switch", "match", "case", "esac", "break", "yield", "type",
+		"defer", "return", "with", "then", "end", "in", "do", "done",
+		"typedef",
+	];
+
+	const builtins: []str = [
+		"use", "len", "free", "assert", "offset", "struct", "insert",
+		"append", "@test", "@init", "@fini", "@symbol", "#include",
+		"#define", "#ifndef", "#else", "#ifdef", "#endif",
+	];
+
+	const types: []str = [
+		"void", "float", "long", "double", "char", "str", "int", "i8",
+		"i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64",
+		"rune", "opaque", "never", "bool",
+	];
+
+	const booleans: []str = [ "true", "false" ];
+
+	const operators: []str = [ "&optional", "&rest", "!", "?" ];
+
 	let inside_pre = false;
 	let inside_string = false;
 	for (let line .. lines) {
@@ -96,6 +119,9 @@ export fn convert_gmi(filename: str,
 			append(converted_lines, "<pre>")!;
 		} else if (inside_pre) {
 			let code: str = "";
+
+			line = strings::replace(line, "<", "&lt;")!;
+			line = strings::replace(line, ">", "&gt;")!;
 
 			// Strings
 			const tokens = strings::torunes(line) as []rune;
@@ -112,70 +138,23 @@ export fn convert_gmi(filename: str,
 				};
 			};
 
-			const keywords = strings::tokenize(line, "<>[](){};.:&*,/=+- \t\"\'");
+			const lexim = strings::tokenize(line, "<>[](){};.:*,/=+ \t\"\'");
 			for (true) {
-				const current_keyword = strings::next_token(&keywords);
-				if (current_keyword is str) {
-					// Keywords
-					if (current_keyword as str == "export") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "fn") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "const") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "let") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "for") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "if") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "else") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "switch") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "match") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "case") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "break") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "yield") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "type") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "defer") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "return") code = strings::replace(code, current_keyword as str, strings::concat("<span class='keyword'>", current_keyword as str, "</span>")!)!;
-					// Built-ins
-					if (current_keyword as str == "use") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "len") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "free") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "assert") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "offset") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "struct") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "insert") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "append") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "@test") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "@init") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "@fini") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "@symbol") code = strings::replace(code, current_keyword as str, strings::concat("<span class='builtin'>", current_keyword as str, "</span>")!)!;
-					// Types
-					if (current_keyword as str == "void") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "str") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "int") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "i8") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "i16") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "i32") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "i64") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "u8") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "u16") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "u32") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "u64") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "f32") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "f64") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "rune") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "opaque") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "never") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "bool") code = strings::replace(code, current_keyword as str, strings::concat("<span class='type'>", current_keyword as str, "</span>")!)!;
-					// Booleans
-					if (current_keyword as str == "true") code = strings::replace(code, current_keyword as str, strings::concat("<span class='bool'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "false") code = strings::replace(code, current_keyword as str, strings::concat("<span class='bool'>", current_keyword as str, "</span>")!)!;
-					// Operators
-					if (current_keyword as str == "!") code = strings::replace(code, current_keyword as str, strings::concat("<span class='operator'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "?") code = strings::replace(code, current_keyword as str, strings::concat("<span class='operator'>", current_keyword as str, "</span>")!)!;
-					if (current_keyword as str == "```" && inside_pre) {
+				const current_lexim = strings::next_token(&lexim);
+				if (current_lexim is str) {
+					for (let l .. keywords)  if (current_lexim as str == l) code = strings::replace(code, current_lexim as str, strings::concat("<span class='keyword'>", current_lexim as str, "</span>")!)!;
+					for (let l .. builtins)  if (current_lexim as str == l) code = strings::replace(code, current_lexim as str, strings::concat("<span class='builtin'>", current_lexim as str, "</span>")!)!;
+					for (let l .. types)     if (current_lexim as str == l) code = strings::replace(code, current_lexim as str, strings::concat("<span class='type'>", current_lexim as str, "</span>")!)!;
+					for (let l .. booleans)  if (current_lexim as str == l) code = strings::replace(code, current_lexim as str, strings::concat("<span class='bool'>", current_lexim as str, "</span>")!)!;
+					for (let l .. operators) if (current_lexim as str == l) code = strings::replace(code, current_lexim as str, strings::concat("<span class='operator'>", current_lexim as str, "</span>")!)!;
+
+					if (current_lexim as str == "```" && inside_pre) {
 						code = "";
 						inside_pre = false;
 						append(converted_lines, "</pre>")!;
 					};
 				};
-				if (current_keyword is done) break;
+				if (current_lexim is done) break;
 			};
 			append(converted_lines, code)!;
 		} else if (regex::test(&link_with_title, line)! && !inside_pre) {
@@ -202,7 +181,6 @@ export fn convert_gmi(filename: str,
 		} else {
 			append(converted_lines, strings::concat("<p>", line, "</p>")!)!;
 		};
-		current_line += 1;
 	};
 
 	return converted_lines;
