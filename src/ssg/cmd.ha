@@ -109,7 +109,7 @@ export fn convert_gmi(filename: str,
 
 	const booleans: []str = [ "true", "false" ];
 
-	const operators: []str = [ "&optional", "&rest", "!", "?" ];
+	const operators: []str = [ "&optional", "&rest", "!", "?", "&&", "|", "||" ];
 
 	let inside_pre = false;
 	let inside_string = false;
