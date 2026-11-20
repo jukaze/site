@@ -6,7 +6,7 @@ export const styles = file {
     --active:       #f43841;
     --background:   #181818;
     --foreground:   #eeeeee;
-    --grey:         #282828;
+    --grey:         #262626;
 
     --h1:           #ffdd33;
     --h2:           #cc8c3c;
@@ -173,35 +173,31 @@ main {
     min-height: 80vh;
 }
 
-.text {
-    color: #b8bb26;
-    .keyword,
-    .builtin,
-    .bool,
-    .type,
-    .operator {
-        color: inherit;
-    }
-}
-
 .keyword {
-    color: #fb4934;
+    color: #ffdd33;
 }
 
 .builtin {
-    color: #8ec07c;
+    color: #95a99f;
 }
 
 .bool {
-    color: #d3869b;
+    color: #f43841;
 }
 
 .type {
-    color: #fabd2f;
+    color: #9e95c7;
 }
 
 .operator {
-    color: #fe8019;
+    color: #cc8c3c;
+}
+
+.text {
+    color: #73c936;
+    .keyword, .builtin, .bool, .type, .operator {
+        color: inherit;
+    }
 }
 
 @view-transition {
