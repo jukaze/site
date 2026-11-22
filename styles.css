@@ -1,20 +1,17 @@
-export const styles = file {
-	path = "public/styles.css",
-	content = `
 :root {
-    --accent:       #73c936;
-    --active:       #f43841;
-    --background:   #181818;
-    --foreground:   #eeeeee;
-    --grey:         #262626;
+    --accent: #73c936;
+    --active: #f43841;
+    --background: #181818;
+    --foreground: #eeeeee;
+    --grey: #282828;
 
-    --h1:           #ffdd33;
-    --h2:           #cc8c3c;
-    --h3:           #96a6c8;
+    --h1: #ffdd33;
+    --h2: #cc8c3c;
+    --h3: #95a99f;
 
-    --bold:         #f33841;
+    --bold: #f33841;
 
-    --border: solid .2em var(--grey);
+    --border: solid 0.2em var(--grey);
 }
 
 *::-webkit-scrollbar {
@@ -27,14 +24,19 @@ export const styles = file {
 }
 
 @font-face {
-    src: url('/8bit.woff2');
-    font-family: '8bit';
+    src: url("/assets/8bit.woff2");
+    font-family: "8bit";
 }
 
 html {
     position: relative;
     font-family: "8bit", "Sans Serif", sans, system-ui;
     scroll-behavior: smooth;
+    &:has(section:target) {
+        main {
+            display: none;
+        }
+    }
 }
 
 body {
@@ -43,24 +45,50 @@ body {
     max-width: 120ch;
     display: block;
     margin: auto;
+    padding: 10px;
+}
+
+main {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 1em;
+    font-size: x-large;
+    line-height: 1.2;
+    min-height: 80vh;
+}
+
+section {
+    display: none;
+    background-color: var(--background);
+    font-size: x-large;
+
+    &:target {
+        display: block;
+    }
+}
+
+.back_button {
+    display: block;
+}
+
+time {
+    display: block;
+    font-size: xx-large;
+    color: var(--h2);
 }
 
 li {
     line-height: 1.5;
     list-style-position: inside;
     list-style-type: square;
-    margin: .7em 0;
-
-    & + & {
-        margin-top: 0;
-    }
+    margin: 0.7em 0;
 }
 
 a {
     text-decoration: none;
     color: var(--accent);
     padding: 3px 5px;
-    display: block;
 
     &:hover, &:focus-visible {
         background-color: var(--accent);
@@ -74,7 +102,7 @@ a {
 
     &[href^="http"] {
         text-decoration: underline;
-        text-underline-offset: .2em;
+        text-underline-offset: 0.2em;
 
         &::after {
             content: "\2197";
@@ -84,11 +112,6 @@ a {
             text-decoration: none;
         }
     }
-}
-
-hr {
-    border: var(--border);
-    border-bottom: none;
 }
 
 pre {
@@ -101,10 +124,11 @@ pre {
 
 p {
     line-height: 1.4;
-    margin-bottom: 1em;
-
-    a {
-        display: initial;
+    margin: .75em auto;
+    code {
+        padding: 3px 5px;
+        background-color: var(--grey);
+        font-family: inherit;
     }
 }
 
@@ -124,15 +148,6 @@ blockquote {
             background-color: var(--active);
         }
     }
-
-    a {
-        display: initial;
-    }
-}
-
-hr {
-    margin-top: 0.5em;
-    margin-bottom: 0.5em;
 }
 
 h1, h2, h3 {
@@ -153,57 +168,6 @@ h3 {
     color: var(--h3);
 }
 
-time {
-    color: var(--accent);
-    font-size: x-large;
-}
-
-b, strong {
-    font-weight: normal;
-    color: var(--bold);
-}
-
-main {
-    display: block;
-    margin-left: auto;
-    margin-right: auto;
-    padding: 1em;
-    font-size: x-large;
-    line-height: 1.2;
-    min-height: 80vh;
-}
-
-.keyword {
-    color: #ffdd33;
-}
-
-.builtin {
-    color: #95a99f;
-}
-
-.bool {
-    color: #f43841;
-}
-
-.type {
-    color: #9e95c7;
-}
-
-.operator {
-    color: #cc8c3c;
-}
-
-.text {
-    color: #73c936;
-    .keyword, .builtin, .bool, .type, .operator {
-        color: inherit;
-    }
-}
-
-@view-transition {
-    navigation: auto;
-}
-
 @media only screen and (orientation: portrait) {
     main {
         font-size: large;
@@ -222,9 +186,7 @@ main {
 
         .link {
             font-size: larger;
-            margin: .5em auto;
+            margin: 0.5em auto;
         }
     }
 }
-`
-};

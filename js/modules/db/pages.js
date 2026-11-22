@@ -1,5 +1,80 @@
-# Lista de leitura
+"use strict";
 
+export const pages = [
+  {
+    title: "Sobre mim",
+    content: `
+Olá! Tudo bem com você? Espero que sim! Meu nickname é Tukain, mas meu nome
+verdadeiro é Diogo Fernandes. Sou brasileiro e gosto deste vasto mundo chamado
+internet (algumas partes dele pelo menos, não vamos comentar muito sobre as
+demais).
+
+Atualmente tenho 21 anos, e desde meus 14 anos eu fico mexendo com Linux. Já
+cheguei a sonhar em ser programador, mas com o passar dos anos isso foi
+esfriando, até que chegou o Boom das IAs e tacou nitrogênio líquido encima dele.
+
+Mas essa fase minha fez com que eu obtivesse conhecimento de várias coisas
+envolvendo computadores, o que vira e mexe é uma grande mão na roda.
+
+Foi por conta dela que aprendi a usar Shell Scripts, criar sites, brincar um
+pouco com Docker, customizar a distro Linux que está instalada na minha máquina
+(atualmente é o Alpine) entre outras coisas.
+
+Não sou muito de ler, mas tenho alguns mangás físicos e alguns livros digitais
+(quem sabe um dia eu leio).
+`,
+  },
+  {
+    title: "Minha coleção de jogos",
+    content: `
+Desde de pequeno eu tenho contato com jogos, é seguro dizer que eles tiveram
+influência na minha personalidade e também me deram diversos ensinamentos, fora,
+obviamente, a diversão proporcionada por eles.
+
+Essa é a minha atual coleção de jogos do meu Nintendo Switch:
+
+* Alan Wake: Remastered
+* Batman Arkham City
+* Bioshock 2: Remastered
+* Bioshock Infinite
+* Bioshock: Remastered
+* Blasphemous
+* Broforce
+* Burnout Paradise: Remastered
+* Dead Cells
+* Devil May Cry 3: Special Edition
+* Doom (2016)
+* Doom 1+2
+* Dragon Ball Fighterz
+* Hades
+* Hotline Miami Collection
+* Human Fall Flat
+* Mario Kart 8: Deluxe
+* Metal Gear Solid 3: Snake Eater
+* Outlast
+* Portal
+* Portal 2
+* Quake
+* Quake 2
+* Rain World
+* Resident Evil 4
+* Resident Evil 6
+* Resident Evil: Revelations 2
+* Saints Row IV: Re-Elected
+* Saints Row: The Third
+* Sonic Mania
+* Super Chicken Jumper
+* Super Smash Bros: Ultimate
+* Superhot
+* The Legend of Zelda: Breath of the Wild
+* Undertale
+* Untitled Goose Game
+* Warhammer 40,000: Boltgun
+`,
+  },
+  {
+    title: "Lista de leitura",
+    content: `
 Eu não sou o tipo de pessoa que curte muito ler, porém tem certas obras que me atraem (boa parte são mangás).
 
 ## Jujutsu Kaisen, Vol. 1
@@ -81,3 +156,7 @@ Páginas lidas: 0/274
 ## A Divina Comédia
 > “Diante de mim as coisas não foram criadas Pois são eternas, e eterno, duro Deixai toda esperança vós que entrais.  Estas palavras eu as vi escritas em tinta escuríssima no alto de uma porta, o que me levou a dizer: – Mestre, o sentido dessas palavras me angustia. E ele me respondeu, lucidamente: – Aqui convém perder todo o medo, toda covardia deve morrer aqui. Estamos no sítio de que lhe falei, onde tu verás as almas punidas que perderam a noção da verdade.”
 Páginas lidas: 15/404
+`,
+  },
+];
+export default pages;
