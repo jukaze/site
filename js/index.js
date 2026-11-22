@@ -40,9 +40,10 @@ function home() {
             tag(
                 "a",
                 {
+                    "class":"blog_entry",
                     "style": "display: block",
                     "href": `#/blog/${slug(posts[p].title)}`
-                }, `${posts[p].date} | ${posts[p].title}`,
+                }, `<span class="post_date">${posts[p].date} | </span>${posts[p].title}`,
             ),
         );
     }

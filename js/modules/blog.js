@@ -24,9 +24,10 @@ export function blog() {
         );
         document.getElementById("post_list").appendChild(
             tag("a", {
+                "class":"blog_entry",
                 "style": "display: block",
                 "href": `#/blog/${slug(post.title)}`,
-            }, `${post.date} | ${post.title}`),
+            }, `<span class="post_date">${post.date} | </span>${post.title}`),
         );
     }
 }

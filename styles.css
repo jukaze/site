@@ -169,24 +169,27 @@ h3 {
 }
 
 @media only screen and (orientation: portrait) {
-    main {
+    main, section {
         font-size: large;
+    }
 
-        h1 {
-            font-size: xx-large;
-        }
+    h1 {
+        font-size: xx-large;
+    }
 
-        h2 {
-            font-size: xx-large;
-        }
+    h2 {
+        font-size: xx-large;
+    }
 
-        h3 {
-            font-size: larger;
-        }
+    h3 {
+        font-size: larger;
+    }
 
-        .link {
-            font-size: larger;
-            margin: 0.5em auto;
-        }
+    .blog_entry {
+        margin-bottom: .5em;
+        border: solid 1px var(--accent);
+    }
+    .post_date {
+        display: none;
     }
 }
