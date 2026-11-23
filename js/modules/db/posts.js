@@ -7,7 +7,7 @@ export const posts = [
         content: `
 Eu fiz uma coias da qual provavelmente eu vou me arrempender no futuro: Eu
 excluí posts antigos ou que eu julguei irrelevantes do meu site. Fazendo o total
-de posts cair de 32 para 6 (contando com este). Uma verdadeira limpeza.
+de posts cair de 32 para 9 (contando com este). Uma verdadeira limpeza.
 
 A razão disso se dá pela minha insatisfação com como aqueles posts ficavam em
 relação aos que eu decidi manter.
