@@ -3,7 +3,7 @@
 export const posts = [
     {
         title: "Limpeza de ideias",
-        date: "22.11.2026",
+        date: "23.11.2026",
         content: `
 Eu fiz uma coias da qual provavelmente eu vou me arrempender no futuro: Eu
 excluí posts antigos ou que eu julguei irrelevantes do meu site. Fazendo o total
