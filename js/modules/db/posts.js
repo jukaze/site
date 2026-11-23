@@ -93,10 +93,10 @@ exemplo (o que você mais vai fazer no fim do dia), mas se você precisar por
 exemplo de uma função que dependa de algo ser "verdadeiro" (true ou false),
 então você só consegue depender de:
 
-* Qual o valor de saída de um programa (bem sucedido: 0, algo deu errado: 1 ou
-* mais) Uma string com o texto "true", "verdadeiro", "pode crê"
+* Qual o valor de saída de um programa (bem sucedido: 0, algo deu errado: 1 ou main) ou,
+* Uma string com o texto "true", "verdadeiro", "pode crê"...
 
-Ou seja: você depende de gambiarra para ter algo como curto-circuito
+Ou seja: você depende de gambiarra para ter algo básico como curto-circuito
 funcionando 💀
 
 Eu ligo para isso? Não, porquê acaba que por conta de limitações como essas que
@@ -138,7 +138,7 @@ LISTA="linux windows macos freebsd"
 '''
 
 E se por um acaso essa lista tiver 10 ou mais nomes, você pode se referir ao
-décimo nome com ${10}. É, já não bastava ser algo numérico e com um $ na
+décimo nome com \${10}. É, já não bastava ser algo numérico e com um $ na
 frente, agora tem que ter {}.
 
 Ah, e não é só usar esse número e acabou, porquê se não você vai estar se
@@ -150,7 +150,7 @@ set -- $LISTA
 '''
 
 E somente aí, e a partir daí, tudo o que vier abaixo dessa linha que tiver $1,
-$2 ou ${10} vai estar se referindo à variável $LISTA. Sim, isso é uma alteração
+$2 ou \${10} vai estar se referindo à variável $LISTA. Sim, isso é uma alteração
 a nível global.
 
 Ah! Tem também o $@ e $*. Um você tem uma string separada para cada elemento da
