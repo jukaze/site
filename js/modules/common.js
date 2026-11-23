@@ -46,7 +46,7 @@ export function colorize(text) {
         "return", "class", "then", "as", "is", "case", "esac", "switch",
         "match", "yield", "defer", "break", "continue", "append", "insert",
         "delete", "assert", "static", "abort", "def", "free", "offset", "len",
-        "sizeof", "struct", "typedef", "type", "import", "use", "from"
+        "sizeof", "struct", "typedef", "type", "import", "use", "from",
     ];
 
     const types_list = [
@@ -58,7 +58,7 @@ export function colorize(text) {
         "uint16_t", "uint32_t", "uint64_t", "wchar_t", "char8_t", "char16_t", 
         "char32_t", "struct", "union", "enum", "str", "f32", "f64", "i16",
         "i32", "i64", "i8", "never", "nomem", "null", "nullable", "rune",
-        "size", "opaque", "u16", "u32", "u64", "u8", "uint", "uintptr"
+        "size", "opaque", "u16", "u32", "u64", "u8", "uint", "uintptr",
     ];
 
     const booleans_list = [
@@ -66,7 +66,10 @@ export function colorize(text) {
     ];
 
     // Strings
-    text = text.replace(/(["'])(?:\\.|(?!\1)[^\\\r\n])*\1|`(?:\\[\s\S]|[^\\`])*`/g, "<span style='color:#73c936 !important'>$&</span>");
+    text = text.replace(
+            /(["'])(?:\\.|(?!\1)[^\\\r\n])*\1|`(?:\\[\s\S]|[^\\`])*`/g,
+            "<span style='color:#73c936 !important'>$&</span>"
+        );
 
     for (let k of keywords_list) {
         const keyword = new RegExp(`\\b${k}\\b`, "g");
