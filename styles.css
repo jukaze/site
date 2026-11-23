@@ -26,11 +26,12 @@
 @font-face {
     src: url("/assets/8bit.woff2");
     font-family: "8bit";
+    font-display: swap;
 }
 
 html {
     position: relative;
-    font-family: "8bit", "Sans Serif", sans, system-ui;
+    font-family: "8bit", monospace, system-ui;
     scroll-behavior: smooth;
     &:has(section:target) {
         main {
