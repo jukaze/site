@@ -158,21 +158,14 @@ export function link(url, name) {
     }
 }
 
-export function create_page(
-    name,
-    title,
-    content,
-    priv = false,
-    back_url = "#/",
-    _class,
-) {
+export function create_page(name, title, content, priv = false) {
     const id = slug(name);
 
     tag(
         "section",
-        { "id": `/${id}`, "class": _class },
+        { "id": `/${id}` },
         tag("br"),
-        tag("a", { "class": "back_button", "href": back_url }, "&uarr; Voltar"),
+        tag("a", { "style": "display: block", "href": `#/${id}`, "onclick":"navigation.back()" }, "&uarr; Voltar"),
         tag("h1", { "id": `${id}_title` }, title),
         tag("div", { "id": `${id}_content` }, content),
     );
@@ -187,6 +180,6 @@ export function create_page(
     }
 }
 
-export function create_priv_page(name, title, content, back_url = "#/", _class) {
-    create_page(name, title, content, true, back_url, _class);
+export function create_priv_page(name, title, content) {
+    create_page(name, title, content, true);
 }

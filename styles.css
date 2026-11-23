@@ -14,63 +14,51 @@
     --border: solid 0.2em var(--grey);
 }
 
-*::-webkit-scrollbar {
-    display: none;
-}
-
-* {
-    margin: 0;
-    padding: 0;
-}
-
 @font-face {
     src: url("/assets/8bit.woff2");
     font-family: "8bit";
     font-display: swap;
 }
 
+* {
+    scrollbar-width: none;
+    margin: 0;
+    padding: 0;
+}
+
 html {
-    position: relative;
-    font-family: "8bit", monospace, system-ui;
     scroll-behavior: smooth;
+    position: relative;
+}
+
+body {
+    display: block;
+    margin: auto;
+    background-color: var(--background);
+    color: var(--foreground);
+    padding: 1em;
+    font-family: "8bit", monospace, system-ui;
+    font-size: x-large;
+    line-height: 1.2;
+    max-width: 80ch;
+
+    section {
+        display: none;
+    }
+
+    main {
+        display: block;
+    }
+
     &:has(section:target) {
         main {
             display: none;
         }
+
+        section:target {
+            display: block;
+        }
     }
-}
-
-body {
-    background-color: var(--background);
-    color: var(--foreground);
-    max-width: 120ch;
-    display: block;
-    margin: auto;
-    padding: 10px;
-}
-
-main {
-    display: block;
-    margin-left: auto;
-    margin-right: auto;
-    padding: 1em;
-    font-size: x-large;
-    line-height: 1.2;
-    min-height: 80vh;
-}
-
-section {
-    display: none;
-    background-color: var(--background);
-    font-size: x-large;
-
-    &:target {
-        display: block;
-    }
-}
-
-.back_button {
-    display: block;
 }
 
 span {
@@ -201,6 +189,7 @@ h3 {
         margin-bottom: .5em;
         border: solid 1px var(--accent);
     }
+
     .post_date {
         display: none;
     }

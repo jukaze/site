@@ -19,7 +19,6 @@ export function blog() {
             `blog/${slug(post.title)}`,
             `<time>${post.date.replaceAll(".", "/")} | ~${Math.ceil(post.content.split(" ").length / 238)} minutos de leitura</time>` + post.title,
             markup(post.content),
-            "#/blog",
             "post",
         );
         document.getElementById("post_list").appendChild(
