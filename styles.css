@@ -72,6 +72,12 @@ section {
     display: block;
 }
 
+span {
+    span {
+        color: inherit !important;
+    }
+}
+
 time {
     display: block;
     font-size: xx-large;

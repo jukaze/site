@@ -38,6 +38,13 @@ export function slug(text) {
 export function markup(text) {
     let inside_pre = false;
     let result = [""];
+    const keywords = [
+        "exit",
+        "for",
+        "while",
+        "do",
+        "done"
+    ];
 
     const lines = text.split("\n");
 
@@ -49,7 +56,10 @@ export function markup(text) {
             inside_pre = false;
             result.push("</pre>\n");
         } else if (inside_pre) {
-            result.push(line + "\n");
+            line = line.replace(/(["'])(?:\\.|(?!\1)[^\\\r\n])*\1/g, "<span style='color:#73c936 !important'>$&</span>");
+            for (let k of keywords) if (line.includes(k)) line = line.replace(k, "<span style='color: #ffdd33'>" + k + "</span>")
+            result.push(line);
+            result.push("\n");
         } else if (!inside_pre) {
             line = line.replaceAll(/^$/gm, "<p>");
             line = line.replaceAll(/^# (.*)/gm, "<h1>$1</h1>");
