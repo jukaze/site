@@ -35,17 +35,61 @@ export function slug(text) {
         .replaceAll("ç", "c");
 }
 
+export function colorize(text) {
+    text = text.replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll("&q", "&amp;q")
+
+    const keywords_list = [
+        "exit", "for", "while", "do", "done", "fn", "function", "const", "let",
+        "while", "export", "if", "fi","of", "in", "else", "elif", "with",
+        "return", "class", "then", "as", "is", "case", "esac", "switch",
+        "match", "yield", "defer", "break", "continue", "append", "insert",
+        "delete", "assert", "static", "abort", "def", "free", "offset", "len",
+        "sizeof", "struct", "typedef", "type", "import", "use", "from"
+    ];
+
+    const types_list = [
+        "void", "char", "short", "int", "signed", "unsigned",
+        "long", "float", "double", "_Bool", "bool", "_Complex",
+        "_Decimal32", "_Decimal64", "_Decimal128", "_BitInt",
+        "nullptr_t", "size_t", "ptrdiff_t", "intptr_t", 
+        "uintptr_t", "int8_t", "int16_t", "int32_t", "int64_t", "uint8_t", 
+        "uint16_t", "uint32_t", "uint64_t", "wchar_t", "char8_t", "char16_t", 
+        "char32_t", "struct", "union", "enum", "str", "f32", "f64", "i16",
+        "i32", "i64", "i8", "never", "nomem", "null", "nullable", "rune",
+        "size", "opaque", "u16", "u32", "u64", "u8", "uint", "uintptr"
+    ];
+
+    const booleans_list = [
+        "true", "false",
+    ];
+
+    // Strings
+    text = text.replace(/(["'])(?:\\.|(?!\1)[^\\\r\n])*\1|`(?:\\[\s\S]|[^\\`])*`/g, "<span style='color:#73c936 !important'>$&</span>");
+
+    for (let k of keywords_list) {
+        const keyword = new RegExp(`\\b${k}\\b`, "g");
+        text = text.replace(keyword, "<span style='color: #ffdd33'>" + k + "</span>");
+    }
+
+    for (let t of types_list) {
+        const type = new RegExp(`\\b${t}\\b`, "g");
+        text = text.replace(type, "<span style='color: #95a99f'>" + t + "</span>");
+    }
+
+    for (let b of booleans_list) {
+        const bool = new RegExp(`\\b${b}\\b`, "g");
+        text = text.replace(bool, "<span style='color: #9e95c7'>" + b + "</span>");
+    }
+
+
+    return text;
+}
+
 export function markup(text) {
     let inside_pre = false;
     let result = [""];
-    const keywords = [
-        "exit",
-        "for",
-        "while",
-        "do",
-        "done"
-    ];
-
     const lines = text.split("\n");
 
     for (let line of lines) {
@@ -56,10 +100,8 @@ export function markup(text) {
             inside_pre = false;
             result.push("</pre>\n");
         } else if (inside_pre) {
-            line = line.replace(/(["'])(?:\\.|(?!\1)[^\\\r\n])*\1/g, "<span style='color:#73c936 !important'>$&</span>");
-            for (let k of keywords) if (line.includes(k)) line = line.replace(k, "<span style='color: #ffdd33'>" + k + "</span>")
-            result.push(line);
-            result.push("\n");
+            line = colorize(line);
+            result.push(line + "\n");
         } else if (!inside_pre) {
             line = line.replaceAll(/^$/gm, "<p>");
             line = line.replaceAll(/^# (.*)/gm, "<h1>$1</h1>");
