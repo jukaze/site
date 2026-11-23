@@ -85,7 +85,7 @@ simples.
 Este site por exemplo é gerado a partir de um shell script. Um bem gordinho e
 meio feito nas cochas, mas funcional 😛.
 
-=> https://codeberg.org/tukain/site/src/branch/master/blog.sh Se você quiser dar uma olhada, é só clicar aqui.
+=> https://codefloe.com/tukain/site/src/commit/aba9ee6dad503f099df306ba921802c69c0f9ab4/blog.sh Se você quiser dar uma olhada, é só clicar aqui.
 
 Eles tem suas limitações, tipo o lance de que você só consegue trabalhar com
 strings. Isso não é lá um problema quando você está manipulando texto por
@@ -453,6 +453,141 @@ inexistente? Ou isso seria obra da minha paranóia?
 Difícil dizer.
         `
     },
+    {
+        title: "Lei Felca",
+        date: "17.03.2026",
+        content: `
+Hoje entra em vigor a "Lei Felca" o "ECA Digital".
+
+Essa merda vai servir basicamente para censura e vigilância em massa. É só ver
+o estado que a Inglaterra está em relação a essas leis de "proteção da criança
+e do adolescente na internet".
+
+* Aumentar pena para pedófilos/aliciadores? Fiscalizar contas suspeitas? Tomar medidas de conscientização na internet para os pais a fim de que eles mesmo tomem conta dos seus próprios filhos? Não. Pra quê isso? 0 nececidade.
+* Fazer todo mundo que não tem nada haver com isso enviar uma foto da cara com o RG do lado para poder usar o próprio instagram, mesmo que a pessoa não tenha nenhum antecedente criminal relacionado com violações dos direitos de criaças/adolescentes? Com toda certeza. Quem se opõe a isso com toda certeza é um pedófilo.
+
+Pelo amor de Deus, essa porra não é, nunca foi e jamais será posta em prática
+para benefício da população. Literalmente serve apenas para limitar a
+privacidade de cidadãos inocentes a troco de porra nenhuma, porque isso não põe
+nenhum criminoso na cadeia, não faz com que punições para esse tipo de crime
+sejam mais duras e muito menos põe a polícia para trabalhar de forma eficiente.
+
+Além de tudo essa porra põe em cheque até mesmo sistemas operacionais, pelo
+simples motivo de possibilitar que a "criança" acesse algo que não seja
+apropriado para ela, e por isso o sistema operacional tem que ter uma medida
+que impeça menores de idade de acessar conteúdo impróprio. Eu tenho uma medida
+muito eficiente para isso, se chama: <b>PAIS PRESENTES</b>.
+
+Sistemas Linux já vão para a casa do caralho de imediato. Como caralhos o Arch
+Linux, Debian, Void, e etc, vai implementar algo que sirva para verificar a
+idade de alguém no nível requisitado pela Lei Felca?  <b>A PORRA DO SISTEMA É
+DE CÓDIGO ABERTO CACETE</b>! Literalmente se a mizera do muleque quiser ver
+<b>UM FURRY DANDO UM BACKFLIP NUMA ROLA</b>, ele <b>VAI DAR UM JEITO</b> e não
+tem como impedir ele, porquê o código é aberto para <b>QUALQUER UM MODIFICAR</b>,
+ou seja, ele pode pegar o sistema de verificação de idade e tacar no limbo. 
+E aí? Os programadores do sistema vão ser responsabilizados por isso?
+
+Não é atoa que já tem distro que tá bloqueando o download no Brasil, quem é
+doido de arriscar uma multa de <b>MILHÕES DE REAIS POR INFRAÇÃO</b>?
+
+Cara, a solução do Brasil realmente é o aeroporto, puta que pariu.
+        `
+    },
+    {
+        title: "Patinete elétrico",
+        date: "10.03.2026",
+        content: `
+A um certo tempo, eu estive pesquisando e procurando algum tipo de mobilidade
+elétrica da qual eu poderia utilizar para poder ir e vir do meu trabalho de
+forma mais tranquila (antes disso, eu ia pedalando, 10km indo e depois mais
+10km voltando). Vi diversas opções, desde scooters elétricas que mais pareciam
+mobiletes tiradas dos Jetsons a bikes elétricas fazendo cosplay de Dirt Bike.
+
+Dentro desse monte de opções, as mais acessíveis tinham um problema crônico:
+eram muito baixas e pesadas para que eu ficasse subindo e descendo as escadas
+de casa.
+
+Foi então que o algorítimo do Youtube me recomendou vídeos de patinetes
+elétricos . Estes, diferente dessas bicicletas mais acessíveis, não tinham o
+problema da subida e descida de escada, pois eram bem mais leves.
+
+Depois de muito vai e vem acabei comprando um patinete no Mercado Livre, do
+qual chegou no início da semana passada e venho usando desde então.
+
+É muito confortável a viagem com ele, exceto em algumas partes onde o caminho é
+bem acidentado (ele não tem suspenção e os pneus são maciços, então ele treme
+para um cacete), porém hoje eu senti na pele a maior desvantagem dele: se você
+cair, vai ser que nem uma queda de skate, só que a 25km/h.
+
+Caí feito um saco de bosta kkkkkk
+
+Ralei meu cotovelo, o lado direito da minha cintura, fiquei com um inchaço no
+joelho esquerdo e com o ombro direito doendo. Graças à Deus eu tava de
+capacete, por que se não era do asfalto para o hospital.
+
+Enfim, tô vivo kkkkkkkk
+
+Serei mais cuidadoso a partir de agora, até porquê eu não quero nem ir parar na
+fila do INSS e muito menos levar uma surra da minha namorada.
+        `
+    },
+    {
+        title: "A nintendo fez uma das patentes mais idiotas do mundo",
+        date: "13.09.2025",
+        content: `
+Não é segredo para ninguém que a Nintendo (ou como o Lion do Canal Central diz:
+Metendo) é a encarnação da ganância e soberba. Ela tem franquias incríveis e
+também foi muito importante para <a href="https://pt.wikipedia.org/wiki/Crise_dos_jogos_eletr%C3%B4nicos_de_1983">salvar
+a indústria quando ela estava a beira de um colapso</a>, mas, não podemos negar
+que a Nintendo de hoje é algo completamente diferente do que a Nintendo dos
+anos 80/90.
+
+> Principalmente depois que o Reggie saiu dela em 2019
+
+A Nintendo, pouco a pouco, vem perdendo a vergonha e ficando cada vez mais
+anti-consumidor (irônico, né?). <a href="https://www.nintendo.com/pt-br/store/products/mario-kart-world-switch-2/">Jogos medíocres a R$500,00</a>
+ou então <a href="https://www.nintendo.com/pt-br/store/products/the-legend-of-zelda-breath-of-the-wild-switch/">jogos
+com quase 10 anos de idade com preço de lançamento</a>
+(mesmo em mídia digital!)
+
+Eu comprei um Nintendo Switch Lite por duas razões:
+
+* Jogos em mídia física de verdade (e não Blu-Rays com uma chave de acesso pra
+* um download de 300Gb) Custo-benefício
+
+Em relação a este console, eu falo sem medo que este é um dos melhores consoles
+da geração (O melhor é o Switch OLED). O irônico é que eu tenho um console da
+Nintendo, com uma case temática de um dos jogos da Nintendo, mas não tenho
+nenhum jogo da Nintendo.
+
+Preço, falta de legendas/dublagem, enfim, estes e outros pontos me fazem não
+ter a mínima vontade de comprar um jogo dela. Mas tem uma coisinha que ela fez
+que simplemente é tão absurda quanto ela é idiota.
+
+# A patente
+
+A patente <a
+href="https://gamesfray.com/wp-content/uploads/2025/09/US12403397B2-2025-09-02.pdf">N°12.403.397</a>
+é, de forma resumida, uma patente sobre as mecânicas de sumonar um personagem
+para lutar no lugar do personagem controlado pelo jogador.
+
+Notou alguma semelhança?
+
+Jogos da franquia JoJo's Bizarre Adventures, Persona, Digimon, Bakugan,
+Yu-Gi-Oh!, todos eles possuem mecânicas que caem como uma luva nessa descrição
+da patente.
+
+> Inclusive, <a href="https://en.wikipedia.org/wiki/List_of_JoJo%27s_Bizarre_Adventure_video_games#Main_series:~:text=JoJo%27s%20Bizarre%20Adventure%20(1993%20%2D%20Super%20Famicom%20%2D%20Cobra%20Team%2C%20WinkySoft)%20%2D%20Role%2Dplaying%20game">alguns deles existiam antes</a> mesmo da <a href="https://en.wikipedia.org/wiki/Pok%C3%A9mon_(video_game_series)#:~:text=The%20first%20games%2C%20Pocket%20Monsters%20Red%20and%20Green%2C%20were%20released%20in%201996%20in%20Japan%20for%20the%20Game%20Boy">franquia Pokémon</a> existir!
+
+Bom, agora a Metendo© tem uma patente que é infringida pelos jogos destas
+franquias.
+
+Mas, como já destacado pela <a href="https://www.ign.com/articles/nintendo-should-never-have-received-controversial-summon-character-and-let-it-fight-pokmon-patent-ip-lawyers-say#:~:text=However%2C%20Don%20McGowan,screen%20patent.%E2%80%9D">IGN</a>
+no artigo deles falando sobre o assunto, dificilmente alguém vai levar essa
+patente a sério, e isso foi algo que o antigo CLO da própria Nintendo disse!
+Essa patente é ridícula a esse ponto, nem um ex-funcionário põe fé nessa bosta.
+
+    ` },
 ];
 
 export default posts;

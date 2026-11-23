@@ -78,6 +78,11 @@ span {
     }
 }
 
+b, strong {
+    color: var(--active);
+    font-weight: normal;
+}
+
 time {
     display: block;
     font-size: xx-large;
