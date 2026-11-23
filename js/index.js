@@ -1,14 +1,9 @@
 "use strict";
-import {
-    create_page,
-    markup,
-    page_list,
-    slug,
-    tag,
-} from "./modules/common.js";
+import { create_page, markup, page_list, slug, tag, } from "./modules/common.js";
 import { pages } from "./modules/db/pages.js";
 import { posts } from "./modules/db/posts.js";
 import { blog } from "./modules/blog.js";
+import { teste } from "./modules/teste.js";
 
 for (let page of pages) {
     create_page(`${slug(page.title)}`, page.title, markup(page.content));
@@ -17,22 +12,27 @@ for (let page of pages) {
 function home() {
     tag(
         "main",
-        { "id": "body" },
-        tag("h1", {}, "C:/Tukain"),
-        tag("h3", {}, "Linux / Nerdices / Pitacos / Humor quebrado"),
-        tag("p", {}, "Este é o meu pequeno espaço no gingantesco mundo da internet ☺",),
-        tag("h3", {}, "Últimos posts:"),
-        tag("ul", { "id": "posts" }),
-        tag("h3", {}, "Outras páginas:"),
-        tag("ul", { "id": "pages" }),
-        tag("h3", {}, "Redes sociais:"),
-        tag("div",{},
+        {},
+        tag(
+            "div",
+            {},
             markup(`
+# C:/Tukain
+### Nerdices / Pitacos / Humor quebrado
+Este é o meu pequeno espaço no gingantesco mundo da internet ☺
+
+### Últimos posts:
+<div id='posts'></div>
+
+### Outras páginas:
+<div id='pages'></div>
+
+### Redes sociais:
 => https://neocities.org/site/tukainpng Neocities
 => https://codeberg.org/tukain Codeberg
 => https://codefloe.com/tukain Codefloe
-`),
-        ),
+            `)
+        )
     );
 
     for (let p = 0; p <= 2; p++) {
@@ -49,13 +49,7 @@ function home() {
     }
 
     document.getElementById("posts").appendChild(
-        tag(
-            "a",
-            {
-                "style": "display: block",
-                "href": `#/blog`
-            }, "Ver mais..."
-        ),
+        tag("a", {"style":"display: block", "href":`#/blog`}, "Ver mais..."),
     );
 
     for (let p of pages) {
@@ -70,9 +64,9 @@ function home() {
             ),
         );
     }
-
-    // Remove o id `body` do primeiro elemento com esse id.
 }
 
 blog();
+teste();
 home();
+
