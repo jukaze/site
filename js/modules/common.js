@@ -272,7 +272,7 @@ export function create_page(name, title, content, priv = false) {
             "onclick": "navigation.back()",
         }, "&uarr; Voltar"),
         tag("h1", { "id": `${id}_title` }, title),
-        tag("div", { "id": `${id}_content` }, content),
+        tag("div", { "id": `${id}_content` }, markup(content)),
     );
 
     if (!priv) {

@@ -1,12 +1,12 @@
 "use strict";
 
-import { create_priv_page, markup } from "./common.js";
+import { create_priv_page } from "./common.js";
 
 export function teste() {
     create_priv_page(
         "teste",
         "Página de testes",
-        markup(`
+        `
 Esta é apenas uma página de testes.
 
 ## Citações
@@ -155,7 +155,7 @@ export fn convert_gmi(filename: str, include_title: bool = true, homepage: bool 
 };
 
 '''
-`),
+`,
     );
 }
 

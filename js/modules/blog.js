@@ -1,12 +1,12 @@
 "use strict";
-import { create_page, create_priv_page, markup, slug, tag } from "./common.js";
+import { create_page, create_priv_page, slug, tag } from "./common.js";
 import { posts } from "./db/posts.js";
 
 export function blog() {
     create_page(
         "blog",
         "Blog",
-        tag("div", {}, tag("div", { "id": "post_list" })),
+        `<div id="post_list"></div>`,
     );
 
     const title = document.getElementById("blog_title");
@@ -31,7 +31,7 @@ export function blog() {
                 Math.ceil(post.content.split(" ").length / 238)
             } minutos de leitura</span>
             </time>` + post.title,
-            markup(post.content),
+            post.content,
             "post",
         );
         document.getElementById("post_list").appendChild(

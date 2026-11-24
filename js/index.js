@@ -6,17 +6,14 @@ import { blog } from "./modules/blog.js";
 import { teste } from "./modules/teste.js";
 
 for (const page of pages) {
-    create_page(`${slug(page.title)}`, page.title, markup(page.content));
+    create_page(`${slug(page.title)}`, page.title, page.content);
 }
 
 function home() {
     tag(
         "main",
         {},
-        tag(
-            "div",
-            {},
-            markup(`
+        markup(`
 # C:/Tukain
 ### Nerdices / Pitacos / Humor quebrado
 Este é o meu pequeno espaço no gingantesco mundo da internet ☺
@@ -31,8 +28,7 @@ Este é o meu pequeno espaço no gingantesco mundo da internet ☺
 => https://neocities.org/site/tukainpng Neocities
 => https://codeberg.org/tukain Codeberg
 => https://codefloe.com/tukain Codefloe
-            `),
-        ),
+        `),
     );
 
     for (let p = 0; p <= 2; p++) {
