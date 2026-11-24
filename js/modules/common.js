@@ -38,61 +38,159 @@ export function slug(text) {
 export function colorize(text) {
     text = text.replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
-        .replaceAll("&q", "&amp;q")
+        .replaceAll("&q", "&amp;q");
 
     const keywords_list = [
-        "exit", "for", "while", "do", "done", "fn", "function", "const", "let",
-        "while", "export", "if", "fi","of", "in", "else", "elif", "with",
-        "return", "class", "then", "as", "is", "case", "esac", "switch",
-        "match", "yield", "defer", "break", "continue", "append", "insert",
-        "delete", "assert", "static", "abort", "def", "free", "offset", "len",
-        "sizeof", "struct", "typedef", "type", "import", "use", "from",
+        "exit",
+        "for",
+        "while",
+        "do",
+        "done",
+        "fn",
+        "function",
+        "const",
+        "let",
+        "while",
+        "export",
+        "if",
+        "fi",
+        "of",
+        "in",
+        "else",
+        "elif",
+        "with",
+        "return",
+        "class",
+        "then",
+        "as",
+        "is",
+        "case",
+        "esac",
+        "switch",
+        "match",
+        "yield",
+        "defer",
+        "break",
+        "continue",
+        "append",
+        "insert",
+        "delete",
+        "assert",
+        "static",
+        "abort",
+        "def",
+        "free",
+        "offset",
+        "len",
+        "sizeof",
+        "struct",
+        "typedef",
+        "type",
+        "import",
+        "use",
+        "from",
     ];
 
     const types_list = [
-        "void", "char", "short", "int", "signed", "unsigned",
-        "long", "float", "double", "_Bool", "bool", "_Complex",
-        "_Decimal32", "_Decimal64", "_Decimal128", "_BitInt",
-        "nullptr_t", "size_t", "ptrdiff_t", "intptr_t", 
-        "uintptr_t", "int8_t", "int16_t", "int32_t", "int64_t", "uint8_t", 
-        "uint16_t", "uint32_t", "uint64_t", "wchar_t", "char8_t", "char16_t", 
-        "char32_t", "struct", "union", "enum", "str", "f32", "f64", "i16",
-        "i32", "i64", "i8", "never", "nomem", "null", "nullable", "rune",
-        "size", "opaque", "u16", "u32", "u64", "u8", "uint", "uintptr",
+        "void",
+        "char",
+        "short",
+        "int",
+        "signed",
+        "unsigned",
+        "long",
+        "float",
+        "double",
+        "_Bool",
+        "bool",
+        "_Complex",
+        "_Decimal32",
+        "_Decimal64",
+        "_Decimal128",
+        "_BitInt",
+        "nullptr_t",
+        "size_t",
+        "ptrdiff_t",
+        "intptr_t",
+        "uintptr_t",
+        "int8_t",
+        "int16_t",
+        "int32_t",
+        "int64_t",
+        "uint8_t",
+        "uint16_t",
+        "uint32_t",
+        "uint64_t",
+        "wchar_t",
+        "char8_t",
+        "char16_t",
+        "char32_t",
+        "struct",
+        "union",
+        "enum",
+        "str",
+        "f32",
+        "f64",
+        "i16",
+        "i32",
+        "i64",
+        "i8",
+        "never",
+        "nomem",
+        "null",
+        "nullable",
+        "rune",
+        "size",
+        "opaque",
+        "u16",
+        "u32",
+        "u64",
+        "u8",
+        "uint",
+        "uintptr",
     ];
 
     const booleans_list = [
-        "true", "false",
+        "true",
+        "false",
     ];
 
     // Strings
     text = text.replace(
-            /(["'])(?:\\.|(?!\1)[^\\\r\n])*\1|`(?:\\[\s\S]|[^\\`])*`/g,
-            "<span style='color:#73c936 !important'>$&</span>"
-        );
+        /(["'])(?:\\.|(?!\1)[^\\\r\n])*\1|`(?:\\[\s\S]|[^\\`])*`/g,
+        "<span style='color:#73c936 !important'>$&</span>",
+    );
 
-    for (let k of keywords_list) {
+    for (const k of keywords_list) {
         const keyword = new RegExp(`\\b${k}\\b`, "g");
-        text = text.replace(keyword, "<span style='color: #ffdd33'>" + k + "</span>");
+        text = text.replace(
+            keyword,
+            "<span style='color: #ffdd33'>" + k + "</span>",
+        );
     }
 
-    for (let t of types_list) {
+    for (const t of types_list) {
         const type = new RegExp(`\\b${t}\\b`, "g");
-        text = text.replace(type, "<span style='color: #95a99f'>" + t + "</span>");
+        text = text.replace(
+            type,
+            "<span style='color: #95a99f'>" + t + "</span>",
+        );
     }
 
-    for (let b of booleans_list) {
+    for (const b of booleans_list) {
         const bool = new RegExp(`\\b${b}\\b`, "g");
-        text = text.replace(bool, "<span style='color: #9e95c7'>" + b + "</span>");
+        text = text.replace(
+            bool,
+            "<span style='color: #9e95c7'>" + b + "</span>",
+        );
     }
-
 
     return text;
 }
 
 export function markup(text) {
     let inside_pre = false;
-    let result = [""];
+    const result = [];
     const lines = text.split("\n");
 
     for (let line of lines) {
@@ -129,7 +227,7 @@ export function markup(text) {
 
 export function tag(name, attributes, ...content) {
     if (document.getElementById("body") === null) {
-        document.getElementsByTagName("body")[0].setAttribute("id", "body")
+        document.getElementsByTagName("body")[0].setAttribute("id", "body");
     }
     const element = document.createElement(name);
 
@@ -155,9 +253,9 @@ export function tag(name, attributes, ...content) {
 
 export function link(url, name) {
     if (name !== null) {
-        return tag("a", {"href":url}, url)
+        return tag("a", { "href": url }, url);
     } else {
-        return tag("a", {"href":url}, name)
+        return tag("a", { "href": url }, name);
     }
 }
 
@@ -168,7 +266,11 @@ export function create_page(name, title, content, priv = false) {
         "section",
         { "id": `/${id}` },
         tag("br"),
-        tag("a", { "style": "display: block", "href": `#/${id}`, "onclick":"navigation.back()" }, "&uarr; Voltar"),
+        tag("a", {
+            "style": "display: block",
+            "href": `#/${id}`,
+            "onclick": "navigation.back()",
+        }, "&uarr; Voltar"),
         tag("h1", { "id": `${id}_title` }, title),
         tag("div", { "id": `${id}_content` }, content),
     );

@@ -69,7 +69,8 @@ span {
     }
 }
 
-b, strong {
+b,
+strong {
     color: var(--active);
     font-weight: normal;
 }
@@ -92,7 +93,8 @@ a {
     color: var(--accent);
     padding: 3px 5px;
 
-    &:hover, &:focus-visible {
+    &:hover,
+    &:focus-visible {
         background-color: var(--accent);
         color: var(--background);
         outline: none;
@@ -110,7 +112,8 @@ a {
             content: "\2197";
         }
 
-        &:hover, &:focus-visible {
+        &:hover,
+        &:focus-visible {
             text-decoration: none;
         }
     }
@@ -153,7 +156,9 @@ blockquote {
     }
 }
 
-h1, h2, h3 {
+h1,
+h2,
+h3 {
     margin-top: 0.5em;
     margin-bottom: 0.5em;
     font-weight: normal;
@@ -175,7 +180,8 @@ h3 {
 }
 
 @media only screen and (orientation: portrait) {
-    main, section {
+    main,
+    section {
         font-size: large;
     }
 
@@ -207,7 +213,8 @@ h3 {
             display: none;
         }
 
-        .post_date, .read_time {
+        .post_date,
+        .read_time {
             display: block;
         }
 

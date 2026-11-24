@@ -11,26 +11,39 @@ export function blog() {
 
     const title = document.getElementById("blog_title");
 
-    title.setAttribute("style", "display: flex; justify-content: space-between")
-    title.appendChild(tag("span", {"style":"align-self: end; color: var(--h2); font-size: x-large"}, `${posts.length} posts`));
+    title.setAttribute(
+        "style",
+        "display: flex; justify-content: space-between",
+    );
+    title.appendChild(
+        tag("span", {
+            "style": "align-self: end; color: var(--h2); font-size: x-large",
+        }, `${posts.length} posts`),
+    );
 
-    for (let post of posts) {
+    for (const post of posts) {
         create_priv_page(
             `blog/${slug(post.title)}`,
             `<time>
                 <span class="post_date">${post.date.replaceAll(".", "/")}</span>
                 <span>&mdash;</span>
-                <span class="read_time">~${Math.ceil(post.content.split(" ").length / 238)} minutos de leitura</span>
+                <span class="read_time">~${
+                Math.ceil(post.content.split(" ").length / 238)
+            } minutos de leitura</span>
             </time>` + post.title,
             markup(post.content),
             "post",
         );
         document.getElementById("post_list").appendChild(
-            tag("a", {
-                "class":"blog_entry",
-                "style": "display: block",
-                "href": `#/blog/${slug(post.title)}`,
-            }, `<span class="post_date">${post.date}</span> <span>&mdash;</span> ${post.title}`),
+            tag(
+                "a",
+                {
+                    "class": "blog_entry",
+                    "style": "display: block",
+                    "href": `#/blog/${slug(post.title)}`,
+                },
+                `<span class="post_date">${post.date}</span> <span>&mdash;</span> ${post.title}`,
+            ),
         );
     }
 }

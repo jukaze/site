@@ -1,11 +1,11 @@
 "use strict";
-import { create_page, markup, slug, tag, } from "./modules/common.js";
+import { create_page, markup, slug, tag } from "./modules/common.js";
 import { pages } from "./modules/db/pages.js";
 import { posts } from "./modules/db/posts.js";
 import { blog } from "./modules/blog.js";
 import { teste } from "./modules/teste.js";
 
-for (let page of pages) {
+for (const page of pages) {
     create_page(`${slug(page.title)}`, page.title, markup(page.content));
 }
 
@@ -31,8 +31,8 @@ Este é o meu pequeno espaço no gingantesco mundo da internet ☺
 => https://neocities.org/site/tukainpng Neocities
 => https://codeberg.org/tukain Codeberg
 => https://codefloe.com/tukain Codefloe
-            `)
-        )
+            `),
+        ),
     );
 
     for (let p = 0; p <= 2; p++) {
@@ -40,25 +40,32 @@ Este é o meu pequeno espaço no gingantesco mundo da internet ☺
             tag(
                 "a",
                 {
-                    "class":"blog_entry",
+                    "class": "blog_entry",
                     "style": "display: block",
-                    "href": `#/blog/${slug(posts[p].title)}`
-                }, `<span class="post_date">${posts[p].date}</span> <span>&mdash;</span> ${posts[p].title}`,
+                    "href": `#/blog/${slug(posts[p].title)}`,
+                },
+                `<span class="post_date">${
+                    posts[p].date
+                }</span> <span>&mdash;</span> ${posts[p].title}`,
             ),
         );
     }
 
     document.getElementById("posts").appendChild(
-        tag("a", {"style":"display: block", "href":`#/blog`}, "Ver mais..."),
+        tag(
+            "a",
+            { "style": "display: block", "href": `#/blog` },
+            "Ver mais...",
+        ),
     );
 
-    for (let p of pages) {
+    for (const p of pages) {
         document.getElementById("pages").appendChild(
             tag(
                 "a",
                 {
                     "style": "display: block",
-                    "href": `#/${slug(p.title)}`
+                    "href": `#/${slug(p.title)}`,
                 },
                 `&rarr; ${p.title}`,
             ),
@@ -69,4 +76,3 @@ Este é o meu pequeno espaço no gingantesco mundo da internet ☺
 blog();
 teste();
 home();
-

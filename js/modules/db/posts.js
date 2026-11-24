@@ -67,7 +67,7 @@ eram redundantes e também deixei o layout do site praticamente idêntico.
 Além disso, não é como se eu fosse abandonar ele por completo. Vou deixar ele
 guardado em um repositório privado meu e fazer algumas melhorias nele aos poucos.
 Pode ser que eu volte a usar ele no futuro.
-`
+`,
     },
     {
         title: "Shell Scripts são bem maneiros",
@@ -160,7 +160,7 @@ dane-se 👍
 Enfim, acho que já disse o que eu tinha em mente por hoje.
 
 Até o próximo post! (ou até o réveillon, o que vier primeiro).
-`
+`,
     },
     {
         title: "Uma possível solução para instalação de apps no android",
@@ -218,7 +218,7 @@ Apps a partir de janeiro de 2027.
 
 > Uma pequena observação: O 80bee também possui um site, o <a target="_blank" href="https://80bee.com">80bee.com</a> e nele você também tem acesso à ferramentas do ADB, tem até ferramentas a mais que o App. Por exemplo, um configurador de GCAM! Então se você tem um computador disponível, ele é uma boa ferramenta para se usar, ele funcionou até mesmo com o Chromebook do meu trabalho.
 
-        `
+        `,
     },
     {
         title: "Não me sinto mais à vontade para programar",
@@ -284,7 +284,7 @@ retorno significativo.
 Eu só... não quero que tenha sido em vão, e espero não estar me enganando
 quando me convenço de que não foi.
 
-        `
+        `,
     },
     {
         title: "Eu sou viciado em computador?",
@@ -394,7 +394,7 @@ presente na vida das pessoas que amo. Tenho que demonstrar mais.
 Enfim, acho que já falei demais.
 
 Até o próximo post!
-        `
+        `,
     },
     {
         title: "Existe privacidade na internet?",
@@ -451,7 +451,7 @@ Estaria eu correto em assumir que privacidade na internet é um conceito
 inexistente? Ou isso seria obra da minha paranóia?
 
 Difícil dizer.
-        `
+        `,
     },
     {
         title: "Lei Felca",
@@ -491,7 +491,7 @@ Não é atoa que já tem distro que tá bloqueando o download no Brasil, quem é
 doido de arriscar uma multa de <b>MILHÕES DE REAIS POR INFRAÇÃO</b>?
 
 Cara, a solução do Brasil realmente é o aeroporto, puta que pariu.
-        `
+        `,
     },
     {
         title: "Patinete elétrico",
@@ -529,7 +529,7 @@ Enfim, tô vivo kkkkkkkk
 
 Serei mais cuidadoso a partir de agora, até porquê eu não quero nem ir parar na
 fila do INSS e muito menos levar uma surra da minha namorada.
-        `
+        `,
     },
     {
         title: "A nintendo fez uma das patentes mais idiotas do mundo",
@@ -587,7 +587,8 @@ no artigo deles falando sobre o assunto, dificilmente alguém vai levar essa
 patente a sério, e isso foi algo que o antigo CLO da própria Nintendo disse!
 Essa patente é ridícula a esse ponto, nem um ex-funcionário põe fé nessa bosta.
 
-    ` },
+    `,
+    },
 ];
 
 export default posts;
