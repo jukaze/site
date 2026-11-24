@@ -1,9 +1,9 @@
 "use strict";
 import { create_page, markup, slug, tag } from "./modules/common.js";
-import { pages } from "./modules/db/pages.js";
-import { posts } from "./modules/db/posts.js";
-import { blog } from "./modules/blog.js";
-import { teste } from "./modules/teste.js";
+import pages from "./modules/db/pages.js";
+import posts from "./modules/db/posts.js";
+import blog from "./modules/blog.js";
+import teste from "./modules/teste.js";
 
 for (const page of pages) {
     create_page(`${slug(page.title)}`, page.title, page.content);

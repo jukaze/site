@@ -1,6 +1,6 @@
 "use strict";
 import { create_page, create_priv_page, slug, tag } from "./common.js";
-import { posts } from "./db/posts.js";
+import posts from "./db/posts.js";
 
 export function blog() {
     create_page(
