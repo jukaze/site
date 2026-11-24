@@ -12,12 +12,16 @@ export function blog() {
     const title = document.getElementById("blog_title");
 
     title.setAttribute("style", "display: flex; justify-content: space-between")
-    title.appendChild(tag("span", {"style":"padding-top: 1em; color: var(--h2); font-size: x-large"}, `${posts.length} posts`));
+    title.appendChild(tag("span", {"style":"align-self: end; color: var(--h2); font-size: x-large"}, `${posts.length} posts`));
 
     for (let post of posts) {
         create_priv_page(
             `blog/${slug(post.title)}`,
-            `<time>${post.date.replaceAll(".", "/")} | ~${Math.ceil(post.content.split(" ").length / 238)} minutos de leitura</time>` + post.title,
+            `<time>
+                <span class="post_date">${post.date.replaceAll(".", "/")}</span>
+                <span>&mdash;</span>
+                <span class="read_time">~${Math.ceil(post.content.split(" ").length / 238)} minutos de leitura</span>
+            </time>` + post.title,
             markup(post.content),
             "post",
         );
@@ -26,7 +30,7 @@ export function blog() {
                 "class":"blog_entry",
                 "style": "display: block",
                 "href": `#/blog/${slug(post.title)}`,
-            }, `<span class="post_date">${post.date} | </span>${post.title}`),
+            }, `<span class="post_date">${post.date}</span> <span>&mdash;</span> ${post.title}`),
         );
     }
 }

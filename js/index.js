@@ -43,7 +43,7 @@ Este é o meu pequeno espaço no gingantesco mundo da internet ☺
                     "class":"blog_entry",
                     "style": "display: block",
                     "href": `#/blog/${slug(posts[p].title)}`
-                }, `<span class="post_date">${posts[p].date} | </span>${posts[p].title}`,
+                }, `<span class="post_date">${posts[p].date}</span> <span>&mdash;</span> ${posts[p].title}`,
             ),
         );
     }
@@ -60,7 +60,7 @@ Este é o meu pequeno espaço no gingantesco mundo da internet ☺
                     "style": "display: block",
                     "href": `#/${slug(p.title)}`
                 },
-                p.title,
+                `&rarr; ${p.title}`,
             ),
         );
     }

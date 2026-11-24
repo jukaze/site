@@ -29,6 +29,7 @@
 
 html {
     scroll-behavior: smooth;
+    scroll-padding-top: 1000px;
     position: relative;
 }
 
@@ -159,14 +160,17 @@ h1, h2, h3 {
 }
 
 h1 {
+    font-size: xx-large;
     color: var(--h1);
 }
 
 h2 {
+    font-size: x-large;
     color: var(--h2);
 }
 
 h3 {
+    font-size: larger;
     color: var(--h3);
 }
 
@@ -175,24 +179,44 @@ h3 {
         font-size: large;
     }
 
-    h1 {
-        font-size: xx-large;
-    }
-
-    h2 {
-        font-size: xx-large;
-    }
-
-    h3 {
-        font-size: larger;
-    }
-
     .blog_entry {
-        margin-bottom: .5em;
-        border: solid 1px var(--accent);
+        padding-top: .5em;
+        padding-bottom: .5em;
+        border-bottom: dashed 1px var(--accent);
+
+        span {
+            display: none;
+        }
+
+        .post_date {
+            display: block;
+            color: var(--h2);
+        }
+
+        &:hover {
+            .post_date {
+                color: inherit;
+            }
+        }
     }
 
-    .post_date {
-        display: none;
+    time {
+        font-size: large;
+
+        span {
+            display: none;
+        }
+
+        .post_date, .read_time {
+            display: block;
+        }
+
+        .post_date {
+            font-size: larger;
+        }
+
+        .read_time {
+            color: var(--h3);
+        }
     }
 }
