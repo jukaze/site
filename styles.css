@@ -1,23 +1,22 @@
+@font-face {
+    src: url("/assets/8bit.woff2") format("woff2");
+    font-family: "8bit";
+    font-display: swap;
+}
+
 :root {
+    --background: #181818;
+    --foreground: #e4e4ef;
+
     --accent: #73c936;
     --active: #f43841;
-    --background: #181818;
-    --foreground: #eeeeee;
     --grey: #262626;
 
     --h1: #ffdd33;
     --h2: #cc8c3c;
     --h3: #95a99f;
 
-    --bold: #f33841;
-
-    --border: solid 0.2em var(--grey);
-}
-
-@font-face {
-    src: url("/assets/8bit.woff2");
-    font-family: "8bit";
-    font-display: swap;
+    --border: solid 2px #453d41;
 }
 
 * {
@@ -120,6 +119,7 @@ pre {
     background-color: var(--grey);
     font-family: inherit;
     overflow-x: scroll;
+    border: var(--border);
 }
 
 p {
