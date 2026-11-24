@@ -3,7 +3,7 @@
 export const posts = [
     {
         title: "Limpeza de ideias",
-        date: "23.11.2026",
+        date: "23/11/2026",
         content: `
 Eu fiz uma coias da qual provavelmente eu vou me arrempender no futuro: Eu
 excluí posts antigos ou que eu julguei irrelevantes do meu site. Fazendo o total
@@ -71,7 +71,7 @@ Pode ser que eu volte a usar ele no futuro.
     },
     {
         title: "Shell Scripts são bem maneiros",
-        date: "04.11.2026",
+        date: "04/11/2026",
         content: `
 Se você usa Linux a tempo o suficiente para deixar de ter medo do terminal,
 então você com toda a certeza do mundo já ouviu ou usou um shell script.
@@ -164,7 +164,7 @@ Até o próximo post! (ou até o réveillon, o que vier primeiro).
     },
     {
         title: "Uma possível solução para instalação de apps no android",
-        date: "06.10.2026",
+        date: "06/10/2026",
         content: `
 Você provavelmente já sabe disso, mas se não souber, a Google anunciou em
 agosto de 2025 que a partir de 2027 <a target="_blank"
@@ -222,7 +222,7 @@ Apps a partir de janeiro de 2027.
     },
     {
         title: "Não me sinto mais à vontade para programar",
-        date: "05.09.2026",
+        date: "05/09/2026",
         content: `
 Já fazem meses desde a última vez que eu trabalhei em algum dos meus projetos
 de programação (fora esse site, claro), e sinceramente, eu não sinto a mesma
@@ -288,7 +288,7 @@ quando me convenço de que não foi.
     },
     {
         title: "Eu sou viciado em computador?",
-        date: "16.07.2026",
+        date: "16/07/2026",
         content: `
 Agora mesmo eu tive um questionamento que... eu sinceramente não sei qual seria
 a resposta correta, isso é, se com "resposta correta" eu não estiver apenas me
@@ -398,7 +398,7 @@ Até o próximo post!
     },
     {
         title: "Existe privacidade na internet?",
-        date: "15.04.2026",
+        date: "15/04/2026",
         content: `
 A cada dia que passa, a cada hora, minuto que seja, me parece que o conceito de
 privacidade na internet é basicamente inexistente. No mundo real, é fácil
@@ -455,7 +455,7 @@ Difícil dizer.
     },
     {
         title: "Lei Felca",
-        date: "17.03.2026",
+        date: "17/03/2026",
         content: `
 Hoje entra em vigor a "Lei Felca" o "ECA Digital".
 
@@ -495,7 +495,7 @@ Cara, a solução do Brasil realmente é o aeroporto, puta que pariu.
     },
     {
         title: "Patinete elétrico",
-        date: "10.03.2026",
+        date: "10/03/2026",
         content: `
 A um certo tempo, eu estive pesquisando e procurando algum tipo de mobilidade
 elétrica da qual eu poderia utilizar para poder ir e vir do meu trabalho de
@@ -533,7 +533,7 @@ fila do INSS e muito menos levar uma surra da minha namorada.
     },
     {
         title: "A nintendo fez uma das patentes mais idiotas do mundo",
-        date: "13.09.2025",
+        date: "13/09/2025",
         content: `
 Não é segredo para ninguém que a Nintendo (ou como o Lion do Canal Central diz:
 Metendo) é a encarnação da ganância e soberba. Ela tem franquias incríveis e
