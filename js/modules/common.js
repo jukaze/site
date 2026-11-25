@@ -28,6 +28,8 @@ export function slug(text) {
         .replaceAll("é", "e")
         .replaceAll("è", "e")
         .replaceAll("ê", "e")
+        .replaceAll("í", "i")
+        .replaceAll("î", "i")
         .replaceAll("ó", "o")
         .replaceAll("ò", "o")
         .replaceAll("ô", "o")
