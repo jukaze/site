@@ -81,8 +81,6 @@ span {
     left: 0;
     min-width: 100vw;
     min-height: 100vh;
-    user-select: none;
-    pointer-events: none;
 }
 
 @keyframes flashbang {

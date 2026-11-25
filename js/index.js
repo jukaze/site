@@ -85,11 +85,8 @@ const light_mode = document.querySelector('a[href="#light-mode"]');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function clear_mess() {
     await sleep(1000);
-    document.getElementById("light-mode-img").setAttribute(
-        "style",
-        "display: none",
-    );
-    light_mode.setAttribute("style", "display: none");
+    // '?' significa ignorar caso não existir
+    document.querySelector("#light-mode-img")?.remove();
     await sleep(4000);
     window.location.hash = "/";
 }
