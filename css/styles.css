@@ -71,7 +71,7 @@ span {
 
 #light-mode:target {
     animation-name: flashbang;
-    animation-duration: 30s;
+    animation-duration: 5s;
     animation-direction: both;
     animation-delay: 500ms;
 
@@ -86,10 +86,13 @@ span {
 }
 
 @keyframes flashbang {
-    from {
+    0% {
         background-color: #fff;
     }
-    to {
+    60% {
+        background-color: #fff;
+    }
+    95% {
         background-color: transparent;
     }
 }
