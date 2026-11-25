@@ -108,7 +108,7 @@ light_mode.addEventListener("click", () => {
                      width: 100vw;
                      height: 100vh
                 `,
-                "src": "/assets/flashbang.jpg",
+                "src": "/assets/flashbang.webp",
             },
         ),
         tag("div", { "id": "light-mode" }),
