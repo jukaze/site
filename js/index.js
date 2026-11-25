@@ -95,49 +95,43 @@ async function clear_mess() {
 }
 
 light_mode.addEventListener("click", () => {
+    const style = `
+display: block;
+position: absolute;
+top: 0;
+left: 0;
+width: 100vw;
+height: 100vh
+    `;
+
     document.getElementById("/").appendChild(
         tag(
             "img",
             {
                 "id": "light-mode-img",
-                "style": `
-                     display: block;
-                     position: absolute;
-                     top: 0;
-                     left: 0;
-                     width: 100vw;
-                     height: 100vh
-                `,
+                "style": style,
                 "src": "/assets/flashbang.webp",
             },
         ),
-        tag("div", { "id": "light-mode" }),
+        tag(
+            "div",
+            {
+                "style": style,
+                "id": "light-mode",
+            }
+        ),
     );
 
-    const flashbang = document.getElementById("light-mode");
-
-    flashbang.setAttribute(
-        "style",
-        `
-        display: block;
-        position: absolute;
-        top: 0;
-        left: 0;
-        min-width: 100vw;
-        min-height: 100vh;
-    `,
-    );
-
-    const flashbang_animation = flashbang.animate([
-        { backgroundColor: "#fff" },
-        { backgroundColor: "#fff" },
-        { backgroundColor: "transparent" },
+    const flashbang = document.getElementById("light-mode").animate([
+        { backgroundColor: "#fff" },            // 33%
+        { backgroundColor: "#fff" },            // 33%
+        { backgroundColor: "transparent" },     // 33%
     ], {
-        delay: 800,
-        duration: 4000,
+        delay:      800,
+        duration:  4000,
     });
 
-    flashbang_animation.play();
+    flashbang.play();
     clear_mess();
 });
 
