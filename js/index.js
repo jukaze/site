@@ -84,7 +84,10 @@ home();
 const light_mode = document.querySelector('a[href="#light-mode"]');
 
 light_mode.addEventListener("click", () => {
-    document.getElementById('/').appendChild(tag("div", {"id":"light-mode"}));
+    document.getElementById('/').appendChild(
+        tag("img", {"src":"/assets/laugh.gif"}),
+        tag("div", {"id":"light-mode"})
+    );
     light_mode.setAttribute("style", "display: none");
 });
 

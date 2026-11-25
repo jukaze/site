@@ -73,6 +73,7 @@ span {
     animation-name: flashbang;
     animation-duration: 30s;
     animation-direction: both;
+    animation-delay: 500ms;
 
     display: block;
     position: absolute;
