@@ -81,11 +81,10 @@ blog();
 teste();
 home();
 
-document.getElementById('/').appendChild(tag("div", {"id":"light-mode"}));
-
 const light_mode = document.querySelector('a[href="#light-mode"]');
 
 light_mode.addEventListener("click", () => {
+    document.getElementById('/').appendChild(tag("div", {"id":"light-mode"}));
     light_mode.setAttribute("style", "display: none");
 });
 
