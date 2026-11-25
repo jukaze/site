@@ -144,8 +144,7 @@ create_priv_page(
 
 window.addEventListener("hashchange", (hash) => {
     if (
-        document.getElementById(window.location.hash.replace("#", "")) ===
-            null && window.location.hash != "#light-mode"
+        document.getElementById(window.location.hash.replace("#", "")) === null
     ) {
         window.location.hash = "#/404";
     }
