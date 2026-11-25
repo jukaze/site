@@ -1,4 +1,4 @@
-@import url("/reset.css");
+@import url("./reset.css");
 
 @font-face {
     src: url("/assets/8bit.woff2") format("woff2");
