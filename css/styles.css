@@ -69,32 +69,6 @@ span {
     }
 }
 
-#light-mode:target {
-    animation-name: flashbang;
-    animation-duration: 5s;
-    animation-direction: both;
-    animation-delay: 500ms;
-
-    display: block;
-    position: absolute;
-    top: 0;
-    left: 0;
-    min-width: 100vw;
-    min-height: 100vh;
-}
-
-@keyframes flashbang {
-    0% {
-        background-color: #fff;
-    }
-    60% {
-        background-color: #fff;
-    }
-    95% {
-        background-color: transparent;
-    }
-}
-
 b,
 strong {
     color: var(--active);

@@ -81,13 +81,16 @@ blog();
 teste();
 home();
 
-const light_mode = document.querySelector('a[href="#light-mode"]');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const light_mode = document.querySelector('a[href="#light-mode"]');
+
 async function clear_mess() {
     await sleep(1000);
     // '?' significa ignorar caso não existir
     document.querySelector("#light-mode-img")?.remove();
     await sleep(4000);
+    document.querySelector("#light-mode")?.remove();
     window.location.hash = "/";
 }
 
@@ -111,6 +114,30 @@ light_mode.addEventListener("click", () => {
         tag("div", { "id": "light-mode" }),
     );
 
+    const flashbang = document.getElementById("light-mode");
+
+    flashbang.setAttribute(
+        "style",
+        `
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        min-width: 100vw;
+        min-height: 100vh;
+    `,
+    );
+
+    const flashbang_animation = flashbang.animate([
+        { backgroundColor: "#fff" },
+        { backgroundColor: "#fff" },
+        { backgroundColor: "transparent" },
+    ], {
+        delay: 800,
+        duration: 4000,
+    });
+
+    flashbang_animation.play();
     clear_mess();
 });
 
