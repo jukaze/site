@@ -32,7 +32,7 @@ export function blog() {
             } minutos de leitura</span>
             </time>` + post.title,
             post.content,
-            "post",
+            "#/blog",
         );
         document.getElementById("post_list").appendChild(
             tag(
