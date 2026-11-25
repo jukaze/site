@@ -34,6 +34,8 @@ Este é o meu pequeno espaço no gingantesco mundo da internet ☺
 => https://neocities.org/site/tukainpng Neocities
 => https://codeberg.org/tukain Codeberg
 => https://codefloe.com/tukain Codefloe
+
+=> #light-mode Modo claro
         `),
     );
 
@@ -79,12 +81,15 @@ blog();
 teste();
 home();
 
+document.getElementById('/').appendChild(tag("div", {"id":"light-mode"}))
+
 create_priv_page(
     "404",
     "<b>Erro 404</b> &mdash; Página não encontrada",
     "A página que você estava procurando não existe.",
     "#/",
 );
+
 window.addEventListener("hashchange", (hash) => {
     if (
         document.getElementById(window.location.hash.replace("#", "")) === null
@@ -92,3 +97,4 @@ window.addEventListener("hashchange", (hash) => {
         window.location.hash = "#/404";
     }
 });
+

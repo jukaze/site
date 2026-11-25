@@ -69,6 +69,30 @@ span {
     }
 }
 
+#light-mode:target {
+    animation-name: flashbang;
+    animation-duration: 30s;
+    animation-direction: both;
+
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    min-width: 100vw;
+    min-height: 100vh;
+    user-select: none;
+    pointer-events: none;
+}
+
+@keyframes flashbang {
+    from {
+        background-color: #fff;
+    }
+    to {
+        background-color: transparent;
+    }
+}
+
 b,
 strong {
     color: var(--active);
