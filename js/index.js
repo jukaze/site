@@ -85,9 +85,10 @@ const light_mode = document.querySelector('a[href="#light-mode"]');
 
 light_mode.addEventListener("click", () => {
     document.getElementById('/').appendChild(
-        tag("img", {"src":"/assets/laugh.gif"}),
+        tag("img", {"id":"light-mode-img", "style":"display: block; position: absolute; top: 0; left: 0; width: 100vw; height: 100vh", "src":"/assets/flashbang.jpg"}),
         tag("div", {"id":"light-mode"})
     );
+
     light_mode.setAttribute("style", "display: none");
 });
 
