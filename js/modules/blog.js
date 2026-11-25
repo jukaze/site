@@ -15,10 +15,16 @@ export function blog() {
         "style",
         "display: flex; justify-content: space-between",
     );
+
     title.appendChild(
-        tag("span", {
-            "style": "align-self: end; color: var(--h2); font-size: x-large",
-        }, `${posts.length} posts`),
+        tag(
+            "span",
+            {
+                "style":
+                    "align-self: end; color: var(--h2); font-size: x-large",
+            },
+            `${posts.length} posts`,
+        ),
     );
 
     for (const post of posts) {

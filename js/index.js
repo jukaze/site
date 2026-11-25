@@ -1,5 +1,11 @@
 "use strict";
-import { create_page, create_priv_page, markup, slug, tag } from "./modules/common.js";
+import {
+    create_page,
+    create_priv_page,
+    markup,
+    slug,
+    tag,
+} from "./modules/common.js";
 import pages from "./modules/db/pages.js";
 import posts from "./modules/db/posts.js";
 import blog from "./modules/blog.js";
@@ -12,7 +18,7 @@ for (const page of pages) {
 function home() {
     tag(
         "main",
-        {"id":"/"},
+        { "id": "/" },
         markup(`
 # C:/Tukain
 ### Nerdices / Pitacos / Humor quebrado
@@ -75,12 +81,14 @@ home();
 
 create_priv_page(
     "404",
-    "<span style='color:var(--active)'>Erro 404</span> &mdash; Página não encontrada",
+    "<b>Erro 404</b> &mdash; Página não encontrada",
     "A página que você estava procurando não existe.",
-    "#/"
-)
+    "#/",
+);
 window.addEventListener("hashchange", (hash) => {
-    if (document.getElementById(window.location.hash.replace("#", "")) === null) {
+    if (
+        document.getElementById(window.location.hash.replace("#", "")) === null
+    ) {
         window.location.hash = "#/404";
     }
-})
+});

@@ -261,34 +261,38 @@ export function link(url, name) {
     }
 }
 
-export function create_page(name, title, content, priv = false, back_url) {
+export function create_page(name, title, content, back_url, priv = false) {
     const id = slug(name);
+    let back_link;
 
     if (back_url === undefined) {
-        tag(
-            "section",
-            { "id": `/${id}` },
-            tag("br"),
-            tag("a", {
+        back_link = tag(
+            "a",
+            {
                 "style": "display: block",
                 "href": `#/`,
-            }, "&uarr; Voltar"),
-            tag("h1", { "id": `${id}_title` }, title),
-            tag("div", { "id": `${id}_content` }, markup(content)),
+            },
+            "&uarr; Voltar",
         );
     } else {
-        tag(
-            "section",
-            { "id": `/${id}` },
-            tag("br"),
-            tag("a", {
+        back_link = tag(
+            "a",
+            {
                 "style": "display: block",
                 "href": `${back_url}`,
-            }, "&uarr; Voltar"),
-            tag("h1", { "id": `${id}_title` }, title),
-            tag("div", { "id": `${id}_content` }, markup(content)),
+            },
+            "&uarr; Voltar",
         );
     }
+
+    tag(
+        "section",
+        { "id": `/${id}` },
+        tag("br"),
+        back_link,
+        tag("h1", { "id": `${id}_title` }, title),
+        tag("div", { "id": `${id}_content` }, markup(content)),
+    );
 
     if (!priv) {
         page_list.push(
@@ -301,5 +305,5 @@ export function create_page(name, title, content, priv = false, back_url) {
 }
 
 export function create_priv_page(name, title, content, back_url) {
-    create_page(name, title, content, true, back_url);
+    create_page(name, title, content, back_url, true);
 }
