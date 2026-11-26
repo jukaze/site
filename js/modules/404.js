@@ -3,7 +3,6 @@
 import { create_priv_page } from "./common.js";
 
 function check_url() {
-    console.log(window.location.pathname)
     if (
         document.getElementById(window.location.hash.replace("#", "")) === null
     ) {

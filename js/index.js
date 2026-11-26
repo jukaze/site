@@ -77,7 +77,9 @@ for (const p of pages) {
     );
 }
 
-window.location.hash = "#/"
+if (!window.location.hash) {
+    window.location.hash = "#/"
+}
 
 blog();
 teste();
