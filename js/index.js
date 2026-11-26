@@ -18,7 +18,7 @@ for (const page of pages) {
 }
 
 tag(
-    "main",
+    "section",
     { "id": "/" },
     markup(`
 # C:/Tukain
@@ -76,6 +76,8 @@ for (const p of pages) {
         ),
     );
 }
+
+window.location.hash = "#/"
 
 blog();
 teste();

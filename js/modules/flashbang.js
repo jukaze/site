@@ -6,11 +6,11 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function clear_mess() {
     await sleep(1000);
+    window.location.hash = "/";
     // '?' significa ignorar caso não existir
     document.querySelector("#flashbang")?.remove();
     await sleep(4000);
     document.querySelector("#light-mode")?.remove();
-    window.location.hash = "/";
 }
 
 export function flashbang() {
