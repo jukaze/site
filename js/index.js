@@ -104,31 +104,31 @@ width: 100vw;
 height: 100vh
     `;
 
+    const eminem = new Image();
+    eminem.src = "/assets/flashbang.webp";
+    eminem.setAttribute("id", "light-mode-img");
+    eminem.style = style;
+    eminem.onload = () => {
+        document.getElementById("/").appendChild(eminem);
+    };
+
     document.getElementById("/").appendChild(
-        tag(
-            "img",
-            {
-                "id": "light-mode-img",
-                "style": style,
-                "src": "/assets/flashbang.webp",
-            },
-        ),
         tag(
             "div",
             {
                 "style": style,
                 "id": "light-mode",
-            }
+            },
         ),
     );
 
     const flashbang = document.getElementById("light-mode").animate([
-        { backgroundColor: "#fff" },            // 33%
-        { backgroundColor: "#fff" },            // 33%
-        { backgroundColor: "transparent" },     // 33%
+        { backgroundColor: "#fff" }, // 33%
+        { backgroundColor: "#fff" }, // 33%
+        { backgroundColor: "transparent" }, // 33%
     ], {
-        delay:      800,
-        duration:  4000,
+        delay: 800,
+        duration: 4000,
     });
 
     flashbang.play();
