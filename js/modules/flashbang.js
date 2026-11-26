@@ -5,8 +5,9 @@ import { tag } from "./common.js";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function clear_mess() {
-    await sleep(1000);
+    await sleep(1);
     window.location.hash = "/";
+    await sleep(1000);
     // '?' significa ignorar caso não existir
     document.querySelector("#flashbang")?.remove();
     await sleep(4000);
