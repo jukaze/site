@@ -10,16 +10,17 @@ import pages from "./modules/db/pages.js";
 import posts from "./modules/db/posts.js";
 import blog from "./modules/blog.js";
 import teste from "./modules/teste.js";
+import not_found from "./modules/404.js";
+import flashbang from "./modules/flashbang.js";
 
 for (const page of pages) {
     create_page(`${slug(page.title)}`, page.title, page.content);
 }
 
-function home() {
-    tag(
-        "main",
-        { "id": "/" },
-        markup(`
+tag(
+    "main",
+    { "id": "/" },
+    markup(`
 # C:/Tukain
 ### Nerdices / Pitacos / Humor quebrado
 Este é o meu pequeno espaço no gingantesco mundo da internet ☺
@@ -37,115 +38,48 @@ Este é o meu pequeno espaço no gingantesco mundo da internet ☺
 
 => #light-mode Modo claro
         `),
-    );
+);
 
-    for (let p = 0; p <= 2; p++) {
-        document.getElementById("posts").appendChild(
-            tag(
-                "a",
-                {
-                    "class": "blog_entry",
-                    "style": "display: block",
-                    "href": `#/blog/${slug(posts[p].title)}`,
-                },
-                `<span class="post_date">${
-                    posts[p].date
-                }</span> <span>&mdash;</span> ${posts[p].title}`,
-            ),
-        );
-    }
-
+for (let p = 0; p <= 2; p++) {
     document.getElementById("posts").appendChild(
         tag(
             "a",
-            { "style": "display: block", "href": `#/blog` },
-            "Ver mais...",
+            {
+                "class": "blog_entry",
+                "style": "display: block",
+                "href": `#/blog/${slug(posts[p].title)}`,
+            },
+            `<span class="post_date">${
+                posts[p].date
+            }</span> <span>&mdash;</span> ${posts[p].title}`,
         ),
     );
+}
 
-    for (const p of pages) {
-        document.getElementById("pages").appendChild(
-            tag(
-                "a",
-                {
-                    "style": "display: block",
-                    "href": `#/${slug(p.title)}`,
-                },
-                `&rarr; ${p.title}`,
-            ),
-        );
-    }
+document.getElementById("posts").appendChild(
+    tag(
+        "a",
+        { "style": "display: block", "href": `#/blog` },
+        "Ver mais...",
+    ),
+);
+
+for (const p of pages) {
+    document.getElementById("pages").appendChild(
+        tag(
+            "a",
+            {
+                "style": "display: block",
+                "href": `#/${slug(p.title)}`,
+            },
+            `&rarr; ${p.title}`,
+        ),
+    );
 }
 
 blog();
 teste();
-home();
 
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+flashbang();
 
-const light_mode = document.querySelector('a[href="#light-mode"]');
-
-async function clear_mess() {
-    await sleep(1000);
-    // '?' significa ignorar caso não existir
-    document.querySelector("#light-mode-img")?.remove();
-    await sleep(4000);
-    document.querySelector("#light-mode")?.remove();
-    window.location.hash = "/";
-}
-
-light_mode.addEventListener("click", () => {
-    const style = `
-display: block;
-position: absolute;
-top: 0;
-left: 0;
-width: 100vw;
-height: 100vh
-    `;
-
-    const eminem = new Image();
-    eminem.src = "/assets/flashbang.webp";
-    eminem.setAttribute("id", "light-mode-img");
-    eminem.style = style;
-    eminem.onload = () => {
-        document.getElementById("/").appendChild(eminem);
-    };
-
-    document.getElementById("/").appendChild(
-        tag(
-            "div",
-            {
-                "style": style,
-                "id": "light-mode",
-            },
-        ),
-    );
-
-    const flashbang = document.getElementById("light-mode").animate([
-        { backgroundColor: "#fff" }, // 33%
-        { backgroundColor: "#fff" }, // 33%
-        { backgroundColor: "transparent" }, // 33%
-    ], {
-        delay: 800,
-        duration: 4000,
-    });
-
-    flashbang.play();
-    clear_mess();
-});
-
-create_priv_page(
-    "404",
-    "<b>Erro 404</b> &mdash; Página não encontrada",
-    "A página que você estava procurando não existe.",
-    "#/",
-);
-
-window.addEventListener("hashchange", (hash) => {
-    if (
-        document.getElementById(window.location.hash.replace("#", "")) === null
-    ) {
-        window.location.hash = "#/404";
-    }
-});
+not_found();
