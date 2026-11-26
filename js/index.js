@@ -36,7 +36,7 @@ Este é o meu pequeno espaço no gingantesco mundo da internet ☺
 => https://codeberg.org/tukain Codeberg
 => https://codefloe.com/tukain Codefloe
 
-=> #light-mode Modo claro
+=> #light-mode ☀ Modo claro
         `),
 );
 
