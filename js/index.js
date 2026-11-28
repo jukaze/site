@@ -1,7 +1,6 @@
 "use strict";
 import {
     create_page,
-    create_priv_page,
     markup,
     slug,
     tag,
