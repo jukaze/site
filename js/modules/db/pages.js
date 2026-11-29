@@ -58,6 +58,7 @@ Essa é a minha atual coleção de jogos do meu Nintendo Switch:
 * Quake 2
 * Rain World
 * Resident Evil 4
+* Resident Evil 5
 * Resident Evil 6
 * Resident Evil: Revelations 2
 * Saints Row IV: Re-Elected
