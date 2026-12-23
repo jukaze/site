@@ -1,0 +1,66 @@
+import { els } from "./js/dom.js";
+import { hooks } from "./js/actions.js";
+import { initToastEvents, todayISO } from "./js/utils.js";
+import {
+  applyThemeMode,
+  initPWA,
+  updateConnectivityStatus
+} from "./js/pwa.js";
+import { initStorageEvents, loadFromStorage } from "./js/storage.js";
+import { initChartEvents } from "./js/charts.js";
+import { applyFiltersAndRender, initTransactionEvents } from "./js/transactions.js";
+import { initCreditEvents, undoInvoiceLaunch } from "./js/credit.js";
+import { initSubscriptionEvents } from "./js/subscriptions.js";
+import {
+  closeQuickAddModal,
+  closeSettingsModal,
+  hasSeenWelcome,
+  initModalEvents,
+  openEditModal,
+  openInvoiceModal,
+  openWelcomeModal
+} from "./js/modals.js";
+import {
+  initUIEvents,
+  renderAll,
+  rerenderVisibleCharts,
+  syncThemeUI
+} from "./js/ui.js";
+
+// Registra callbacks compartilhados entre módulos
+hooks.renderAll = renderAll;
+hooks.applyFiltersAndRender = applyFiltersAndRender;
+hooks.openEditModal = openEditModal;
+hooks.openInvoiceModal = openInvoiceModal;
+hooks.undoInvoiceLaunch = undoInvoiceLaunch;
+hooks.closeQuickAddModal = closeQuickAddModal;
+hooks.closeSettingsModal = closeSettingsModal;
+hooks.syncThemeUI = syncThemeUI;
+
+// Inicializa eventos dos módulos
+initToastEvents();
+initModalEvents();
+initStorageEvents();
+initChartEvents();
+initTransactionEvents();
+initCreditEvents();
+initSubscriptionEvents();
+initUIEvents();
+initPWA(() => {
+  rerenderVisibleCharts();
+});
+
+// Bootstrap inicial
+els.newDate.value = todayISO();
+els.mNewDate.value = todayISO();
+const restored = loadFromStorage();
+if (!restored) {
+  applyThemeMode("auto");
+} else {
+  syncThemeUI();
+}
+updateConnectivityStatus();
+renderAll(false);
+if (!hasSeenWelcome()) {
+  openWelcomeModal();
+}

@@ -1,0 +1,11 @@
+{
+  "name": "tarefas",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 3000 --bind 0.0.0.0",
+    "build": "python3 -c \"import json, pathlib, re; text = pathlib.Path('sw.js').read_text(); paths = re.findall(r'\\\"(\\.[^\\\"]+)\\\"|\\x27(\\.[^\\x27]+)\\x27', text.split('APP_SHELL')[1].split(']')[0]); missing = [p for a, b in paths for p in [a or b] if p != './' and not pathlib.Path(p).is_file()]; assert not missing, f'Missing APP_SHELL files: {missing}'; json.loads(pathlib.Path('manifest.webmanifest').read_text())\"",
+    "lint": "for f in sw.js src/*.js src/*/*.js; do node --check \"$f\" || exit 1; done"
+  }
+}

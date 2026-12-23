@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#221f22" />
+    <meta
+      name="description"
+      content="Calculadora visual e simétrica de montagem de anilhas para barras de 10, 15 e 20 kg em HTML, CSS e JavaScript puro."
+    />
+    <meta property="og:title" content="S.O.S. ANILHAS" />
+    <meta
+      property="og:description"
+      content="Calculadora visual e simétrica de montagem de anilhas para barras de 10, 15 e 20 kg em HTML, CSS e JavaScript puro."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- PWA / iOS / Android -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon.svg" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="S.O.S. Anilhas" />
+
+    <title>S.O.S. ANILHAS</title>
+
+    <script src="./js/viewport.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <div class="top">
+        <h1>S.O.S.<br /><span class="thin">ANILHAS</span></h1>
+        <button class="install-btn" id="installBtn" type="button" hidden>Instalar app</button>
+      </div>
+
+      <nav class="selector" id="selector" aria-label="Escolher peso total"></nav>
+
+      <div class="bar-row">
+        <span class="bar-lbl" id="barLbl">Barra</span>
+        <div class="bar-seg" id="barSeg" role="group" aria-labelledby="barLbl"></div>
+        <div class="bar-mode-wrap">
+          <p class="bar-mode" id="barMode"></p>
+          <button class="auto-btn" id="autoBtn" type="button" hidden>Voltar à barra automática</button>
+        </div>
+      </div>
+
+      <section class="stage" aria-label="Montagem da barra">
+        <div class="stage-head">
+          <button class="step-btn" id="prev" type="button" aria-label="Diminuir 5 kg">−</button>
+          <div class="total" aria-live="polite">
+            <div class="num" id="totalNum">40<span>kg</span></div>
+            <div class="formula" id="formula"></div>
+            <span class="mid-pill" id="midPill">peso intermediário · −/+ de 5 em 5</span>
+          </div>
+          <button class="step-btn" id="next" type="button" aria-label="Aumentar 5 kg">+</button>
+        </div>
+        <svg class="barbell" id="barbell" viewBox="0 0 760 240" role="img" aria-label=""></svg>
+        <p class="per-side" id="perSide"></p>
+      </section>
+
+      <div class="grid">
+        <section class="panel" aria-label="Anilhas necessárias">
+          <h2>No total</h2>
+          <div class="mount" id="mount"></div>
+          <p class="mount-note" id="mountNote"></p>
+        </section>
+        <section class="panel" aria-label="Troca de anilhas">
+          <h2>Troca por lado</h2>
+          <p class="swap-from" id="swapFrom"></p>
+          <div class="swap" id="swap"></div>
+        </section>
+      </div>
+
+      <section class="panel list-panel" aria-label="Todos os pesos principais">
+        <h2>40 a 100 kg, de 10 em 10 · barra automática</h2>
+        <div class="rows" id="rows"></div>
+      </section>
+
+      <p class="foot">
+        Montagem sempre simétrica: o que vai de um lado, vai do outro.<br />
+        Os botões do topo vão de 40 a 100 kg; os −/+ andam de 5 em 5, de 10 a 200 kg.
+        Barra de 10 kg só até 50 kg, a de 15 kg só até 100 kg e, acima de 100 kg, só a de 20 kg.
+        A montagem usa sempre o mínimo de anilhas, repetindo a de 25 kg por lado quando isso enxuga a montagem.
+      </p>
+    </main>
+
+    <section class="widget" aria-label="S.O.S. ANILHAS, 10 a 200 kg">
+      <div class="w-range">10–200 kg</div>
+      <div class="w-sub">
+        S.O.S. ANILHAS
+        <span class="w-seq">
+          <br />barras de 10, 15 e 20 kg
+          <br />−/+ de 5 em 5 · acima de 100 kg, só 20
+        </span>
+      </div>
+      <div class="w-rows" id="widgetRows"></div>
+    </section>
+
+    <script type="module" src="./js/app.js"></script>
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"95c63748f77848e1b6507447999578f9","r":1,"spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e2e4b9883cd891',t:'MTc5Nzk4MjAwNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e2e4b9883cd891',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e7e2f91b13aee5',t:'MTc5ODAzNDM2NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e7e2f91b13aee5',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"95c63748f77848e1b6507447999578f9","r":1,"spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6eae0df393bcb0a',t:'MTc5ODA2NTczNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6eae0df393bcb0a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"95c63748f77848e1b6507447999578f9","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

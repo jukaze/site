@@ -1,0 +1,21 @@
+{
+  "id": "?app=sos-anilhas",
+  "name": "S.O.S. ANILHAS",
+  "short_name": "S.O.S. Anilhas",
+  "description": "Calculadora visual de montagem de anilhas em barras de 10, 15 e 20 kg.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#221f22",
+  "theme_color": "#221f22",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

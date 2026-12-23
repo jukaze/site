@@ -1,0 +1,6 @@
+{
+  "name": "Finanças",
+  "description": "Controle financeiro pessoal com lançamentos, cartão de crédito e mensalidades offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

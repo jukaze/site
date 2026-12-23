@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#221F22" />
+  <meta name="description" content="PWA de anotações em Markdown com pastas, subpastas, lixeira, drag-and-drop, modo claro/escuro e exportação JSON." />
+  <meta property="og:title" content="Anotações" />
+  <meta property="og:description" content="PWA de anotações em Markdown com pastas, subpastas, lixeira, drag-and-drop, modo claro/escuro e exportação JSON." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Anotações" />
+
+  <title>Anotações</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell mobile-view-list">
+    <!-- BARRA LATERAL: PASTAS, SUBPASTAS E ANOTAÇÕES -->
+    <aside id="sidebar" class="sidebar" aria-label="Pastas e anotações">
+      <header class="sidebar-header">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="8" y1="13" x2="16" y2="13"/>
+              <line x1="8" y1="17" x2="13" y2="17"/>
+            </svg>
+          </span>
+          <h1 class="brand-title">Anotações</h1>
+        </div>
+        <div class="sidebar-header-actions">
+          <button id="newFolderBtn" class="icon-btn" type="button" title="Nova pasta" aria-label="Nova pasta">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              <line x1="12" y1="11" x2="12" y2="17"/>
+              <line x1="9" y1="14" x2="15" y2="14"/>
+            </svg>
+          </button>
+          <button id="newNoteQuickBtn" class="btn btn-primary btn-sm" type="button" title="Nova anotação">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Nota</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="search-box">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input id="searchInput" type="search" placeholder="Buscar pastas, notas ou #tags..." autocomplete="off" aria-label="Buscar pastas, anotações ou tags" />
+        <button id="clearSearchBtn" class="clear-search-btn hidden" type="button" aria-label="Limpar busca">×</button>
+      </div>
+
+      <!-- Filtro rápido por tags -->
+      <div id="tagFilterBar" class="tag-filter-bar hidden" aria-label="Filtrar por tag"></div>
+
+      <!-- Zona de soltura para promover subpastas para a raiz -->
+      <div id="rootDropZone" class="root-dropzone hidden">
+        Soltar aqui para mover pasta para a raiz
+      </div>
+
+      <nav id="folderTree" class="folder-tree" aria-label="Lista de pastas">
+        <!-- Renderizado dinamicamente via JS -->
+      </nav>
+
+      <!-- Acesso à Lixeira (e alvo de soltura opcional) -->
+      <div class="sidebar-trash-wrap">
+        <button id="openTrashBtn" class="trash-entry-btn" type="button">
+          <span class="trash-entry-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            <span>Lixeira</span>
+          </span>
+          <span id="trashCountBadge" class="folder-count">0</span>
+        </button>
+      </div>
+
+      <footer class="sidebar-footer">
+        <button id="openSettingsBtn" class="settings-trigger-btn" type="button" title="Configurações">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Configurações</span>
+        </button>
+      </footer>
+    </aside>
+
+    <!-- ÁREA DO EDITOR -->
+    <main id="editorPane" class="editor-pane">
+      <!-- Estado vazio (Desktop) -->
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-state-card">
+          <div class="empty-state-badge">Monokai Pro Markdown</div>
+          <h2>Nenhuma anotação selecionada</h2>
+          <p>Escolha uma anotação dentro de uma pasta ao lado ou crie uma nova nota para começar.</p>
+          <div class="empty-state-actions">
+            <button id="emptyNewNoteBtn" class="btn btn-primary" type="button">Nova Anotação</button>
+            <button id="emptyNewFolderBtn" class="btn btn-ghost" type="button">Nova Pasta</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conteúdo do editor ativo -->
+      <div id="activeEditorShell" class="active-editor-shell">
+        <header class="editor-topbar">
+          <div class="editor-topbar-left">
+            <button id="mobileBackBtn" class="icon-btn mobile-only" type="button" aria-label="Voltar para pastas">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"/>
+              </svg>
+            </button>
+            <button id="toggleSidebarBtn" class="icon-btn desktop-only" type="button" title="Alternar barra lateral" aria-label="Alternar barra lateral">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <line x1="9" y1="3" x2="9" y2="21"/>
+              </svg>
+            </button>
+            <div class="folder-breadcrumb">
+              <span class="folder-dot" id="activeFolderDot"></span>
+              <select id="noteFolderSelect" class="folder-select" aria-label="Pasta da anotação"></select>
+            </div>
+            <button id="exportNoteMdBtn" class="icon-btn" type="button" title="Exportar nota em Markdown (.md)" aria-label="Exportar nota em Markdown">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="editor-topbar-right">
+            <div class="view-mode-switch" role="tablist" aria-label="Modo de visualização">
+              <button class="mode-btn active" type="button" data-mode="inline" role="tab" aria-selected="true" title="Pré-visualização inline ao vivo">Inline</button>
+              <button class="mode-btn" type="button" data-mode="split" role="tab" aria-selected="false" title="Editor e pré-visualização lado a lado">Dividido</button>
+              <button class="mode-btn" type="button" data-mode="preview" role="tab" aria-selected="false" title="Somente visualização do Markdown renderizado">Visualizar</button>
+              <button class="mode-btn" type="button" data-mode="raw" role="tab" aria-selected="false" title="Somente código Markdown">Fonte</button>
+            </div>
+
+            <button id="pinNoteBtn" class="icon-btn" type="button" title="Fixar anotação" aria-label="Fixar anotação">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            </button>
+            <button id="deleteNoteBtn" class="icon-btn icon-btn-danger" type="button" title="Mover para lixeira" aria-label="Mover para lixeira">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Barra de título da anotação -->
+        <div class="note-title-bar">
+          <input id="noteTitleInput" class="note-title-input" type="text" placeholder="Título da anotação..." autocomplete="off" />
+        </div>
+
+        <!-- Barra de tags da anotação -->
+        <div class="note-tags-bar" aria-label="Tags da anotação">
+          <div id="noteTagsList" class="note-tags-list"></div>
+          <div class="note-tag-input-wrap">
+            <span class="note-tag-hash" aria-hidden="true">#</span>
+            <input id="noteTagInput" class="note-tag-input" type="text" list="allTagsDatalist" placeholder="Nova tag..." maxlength="32" autocomplete="off" aria-label="Adicionar tag" />
+            <button id="addTagBtn" class="note-tag-add-btn" type="button" title="Adicionar tag" aria-label="Adicionar tag">+</button>
+          </div>
+          <datalist id="allTagsDatalist"></datalist>
+        </div>
+
+        <!-- Barra de atalhos Markdown -->
+        <div id="markdownToolbar" class="markdown-toolbar" aria-label="Formatação Markdown">
+          <button class="tb-btn" type="button" data-md="h1" title="Título H1">H1</button>
+          <button class="tb-btn" type="button" data-md="h2" title="Título H2">H2</button>
+          <button class="tb-btn" type="button" data-md="bold" title="Negrito"><strong>B</strong></button>
+          <button class="tb-btn" type="button" data-md="italic" title="Itálico"><em>I</em></button>
+          <button class="tb-btn" type="button" data-md="strike" title="Tachado"><s>S</s></button>
+          <button class="tb-btn" type="button" data-md="highlight" title="Destaque ==texto=="><mark>M</mark></button>
+          <button class="tb-btn" type="button" data-md="code" title="Código inline">&lt;/&gt;</button>
+          <button class="tb-btn" type="button" data-md="codeblock" title="Bloco de código">{ }</button>
+          <button class="tb-btn" type="button" data-md="ul" title="Lista">• Lista</button>
+          <button class="tb-btn" type="button" data-md="task" title="Tarefa">[ ] Tarefa</button>
+          <button class="tb-btn" type="button" data-md="quote" title="Citação">❝</button>
+          <button class="tb-btn" type="button" data-md="link" title="Link">Link</button>
+        </div>
+
+        <!-- Área dinâmica do editor (Inline / Dividido / Visualizar / Fonte) -->
+        <div id="editorContainer" class="editor-container">
+          <!-- Renderizado dinamicamente -->
+        </div>
+
+        <!-- Rodapé de status -->
+        <footer class="editor-statusbar">
+          <span id="statusWordCount">0 palavras · 0 caracteres</span>
+          <span id="statusSaveTime">Salvo localmente</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: CRIAR / EDITAR PASTA OU SUBPASTA -->
+  <div id="folderModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="folderModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="folderModalTitle">Nova Pasta</h2>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="folderNameInput">Nome da pasta</label>
+        <input id="folderNameInput" class="text-input" type="text" placeholder="Ex: Trabalho, Estudos, Ideias..." maxlength="60" />
+
+        <label class="field-label" for="folderParentSelect">Localização (Pasta pai)</label>
+        <select id="folderParentSelect" class="text-input"></select>
+
+        <span class="field-label">Cor da pasta (Monokai Pro)</span>
+        <div id="folderColorPicker" class="color-picker">
+          <button type="button" class="color-swatch" data-color="#FFD866" style="--swatch:#FFD866" aria-label="Amarelo"></button>
+          <button type="button" class="color-swatch" data-color="#FF6188" style="--swatch:#FF6188" aria-label="Rosa"></button>
+          <button type="button" class="color-swatch" data-color="#A9DC76" style="--swatch:#A9DC76" aria-label="Verde"></button>
+          <button type="button" class="color-swatch" data-color="#78DCE8" style="--swatch:#78DCE8" aria-label="Ciano"></button>
+          <button type="button" class="color-swatch" data-color="#AB9DF2" style="--swatch:#AB9DF2" aria-label="Roxo"></button>
+          <button type="button" class="color-swatch" data-color="#FC9867" style="--swatch:#FC9867" aria-label="Laranja"></button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelFolderBtn" class="btn btn-ghost" type="button">Cancelar</button>
+        <button id="saveFolderBtn" class="btn btn-primary" type="button">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIXEIRA -->
+  <div id="trashModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="trashModalTitle">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header modal-header-row">
+        <div class="modal-title-group">
+          <h2 id="trashModalTitle">Lixeira</h2>
+          <span id="trashModalSubtitle" class="modal-subtitle">0 itens</span>
+        </div>
+        <button id="emptyTrashBtn" class="btn btn-danger btn-sm" type="button">Esvaziar lixeira</button>
+      </div>
+      <div class="modal-body trash-modal-body">
+        <p class="modal-desc">
+          Pastas e anotações excluídas ficam aqui até serem restauradas ou removidas permanentemente.
+        </p>
+        <div id="trashList" class="trash-list">
+          <!-- Renderizado dinamicamente via JS -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="closeTrashModalBtn" class="btn btn-ghost" type="button">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIGURAÇÕES -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Configurações</h2>
+      </div>
+      <div class="modal-body settings-modal-body">
+        <div class="data-section">
+          <h3>Aparência</h3>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <span class="settings-row-title">Tema</span>
+              <span id="themeStatusText" class="settings-row-desc">Seguindo o sistema</span>
+            </div>
+            <button id="cycleThemeBtn" class="btn btn-ghost btn-sm settings-theme-btn" type="button" aria-label="Alternar tema (Automático, Claro, Escuro)">
+              <!-- Preenchido via JS -->
+            </button>
+          </div>
+        </div>
+
+        <div class="data-divider"></div>
+
+        <div class="data-section">
+          <h3>Backup e dados (JSON)</h3>
+          <p class="modal-desc">
+            Exporte todas as suas pastas, subpastas e anotações para um arquivo <code>.json</code> com data e hora, ou importe um backup.
+          </p>
+          <div class="data-actions-row">
+            <button id="exportJsonBtn" class="btn btn-primary" type="button">Baixar arquivo .json</button>
+            <button id="copyJsonBtn" class="btn btn-ghost" type="button">Copiar JSON</button>
+          </div>
+
+          <label class="field-label" for="importModeSelect">Modo de importação</label>
+          <select id="importModeSelect" class="text-input">
+            <option value="merge">Mesclar com as pastas atuais</option>
+            <option value="replace">Substituir tudo pelo arquivo importado</option>
+          </select>
+
+          <label class="file-dropzone" for="importFileInput">
+            <input id="importFileInput" type="file" accept=".json,application/json" />
+            <span>Selecionar arquivo <strong>.json</strong> de backup</span>
+          </label>
+          <p id="importFeedback" class="import-feedback hidden"></p>
+        </div>
+
+        <div id="settingsAppSection" class="hidden">
+          <div class="data-divider"></div>
+          <div class="data-section">
+            <h3>Aplicativo</h3>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <span class="settings-row-title">Instalação</span>
+                <span class="settings-row-desc">Instale o Anotações para acesso rápido e uso offline.</span>
+              </div>
+              <button id="installPwaBtn" class="btn btn-accent-outline btn-sm hidden" type="button">
+                Instalar App
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-divider"></div>
+
+        <div class="data-section">
+          <h3>Armazenamento local</h3>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <span id="settingsStorageSummary" class="settings-row-title">0 pastas · 0 notas</span>
+              <span class="settings-row-desc">Todos os dados ficam salvos localmente neste navegador.</span>
+            </div>
+            <button id="resetDataBtn" class="btn btn-danger btn-sm" type="button">Restaurar padrão</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="closeSettingsModalBtn" class="btn btn-ghost" type="button">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="confirmTitle">Confirmar ação</h2>
+      </div>
+      <div class="modal-body">
+        <div id="confirmWarning" class="confirm-warning hidden">
+          <span class="confirm-warning-icon" aria-hidden="true">★</span>
+          <span id="confirmWarningText"></span>
+        </div>
+        <p id="confirmMessage" class="modal-desc"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="cancelConfirmBtn" class="btn btn-ghost" type="button">Cancelar</button>
+        <button id="confirmActionBtn" class="btn btn-danger" type="button">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GUIA DE INSTALAÇÃO NO iOS SAFARI -->
+  <div id="iosInstallModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="iosInstallTitle">Instalar no iPhone / iPad</h2>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          1. Toque no botão <strong>Compartilhar</strong> na barra do Safari.<br />
+          2. Role para baixo e toque em <strong>Adicionar à Tela de Início</strong>.<br />
+          3. Confirme tocando em <strong>Adicionar</strong>.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="closeIosInstallBtn" class="btn btn-primary" type="button">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INDICADOR OFFLINE -->
+  <div id="offlineBanner" class="offline-banner hidden" role="status">
+    <span class="offline-dot"></span>
+    Modo offline — dados salvos localmente
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./assets/js/main.js"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6e7e2efbeb08635',t:'MTc5ODAzNDM2Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6e7e2efbeb08635',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"95c63748f77848e1b6507447999578f9","r":1,"spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"95c63748f77848e1b6507447999578f9","r":1,"spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6eae0d1e98cdf4a',t:'MTc5ODA2NTczMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6eae0d1e98cdf4a',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

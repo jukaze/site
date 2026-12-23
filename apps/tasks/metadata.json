@@ -1,0 +1,6 @@
+{
+  "name": "Monotask",
+  "description": "PWA de tarefas mobile-first com tema Monokai Pro, agendamento em linguagem natural, prioridades, tags, recorrência e lixeira de 30 dias.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
