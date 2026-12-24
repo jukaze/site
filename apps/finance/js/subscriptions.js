@@ -15,6 +15,7 @@ import {
 } from "./utils.js";
 import { updateCardMarquees } from "./marquee.js";
 import { hooks } from "./actions.js";
+import { openDayOfMonthPicker, openSelectPicker } from "./pickers.js";
 
 function buildSubMethodOptions(selectEl, selectedValue) {
   selectEl.innerHTML = "";
@@ -35,7 +36,8 @@ function buildSubMethodOptions(selectEl, selectedValue) {
     state.creditCards.forEach((card) => {
       const opt = document.createElement("option");
       opt.value = `card:${card.id}`;
-      opt.textContent = `💳 ${card.name}`;
+      opt.textContent = card.name;
+      opt.dataset.pwaIcon = "card";
       grpCards.appendChild(opt);
     });
     selectEl.appendChild(grpCards);
@@ -350,18 +352,14 @@ function renderSubsTable() {
 
     tr.children[1].addEventListener("click", (e) => {
       if (!e.target.closest(".edit-sub-day")) return;
-      const inp = document.createElement("input");
-      inp.type = "number";
-      inp.min = "1";
-      inp.max = "31";
-      inp.className = "inline-edit-input";
-      inp.value = s.dueDay;
-      startInlineEdit(tr.children[1], inp, (val) => {
-        const d = parseInt(val, 10);
-        if (isNaN(d) || d < 1 || d > 31 || d === s.dueDay) return false;
-        s.dueDay = d;
-        hooks.renderAll(true);
-        return true;
+      openDayOfMonthPicker({
+        title: `Vencimento — ${s.name}`,
+        value: s.dueDay,
+        onSelect: (d) => {
+          if (isNaN(d) || d < 1 || d > 31 || d === s.dueDay) return;
+          s.dueDay = d;
+          hooks.renderAll(true);
+        }
       });
     });
 
@@ -398,21 +396,41 @@ function renderSubsTable() {
 
     tr.children[4].addEventListener("click", (e) => {
       if (!e.target.closest(".edit-sub-method")) return;
-      const sel = document.createElement("select");
-      sel.className = "inline-edit-input";
       const currentVal = getSubMethodValue(s);
-      buildSubMethodOptions(sel, currentVal);
-      startInlineEdit(tr.children[4], sel, (val) => {
-        if (!val || val === currentVal) return false;
-        applySubMethodValue(s, val);
-        hooks.renderAll(true);
-        const card = s.cardId ? getCardById(s.cardId) : null;
-        setStatus(
-          card
-            ? `Meio de pagamento de "${s.name}" definido para cartão ${card.name}.`
-            : `Meio de pagamento de "${s.name}" definido para ${s.method}.`
-        );
-        return true;
+      const groups = [
+        {
+          label: "Conta / Outros (envia para Lançamentos)",
+          options: OTHER_PAYMENT_METHODS.map((m) => ({
+            value: `other:${m}`,
+            label: m
+          }))
+        }
+      ];
+      if (state.creditCards.length) {
+        groups.push({
+          label: "Cartão de Crédito (envia para Cartão de Crédito)",
+          options: state.creditCards.map((c) => ({
+            value: `card:${c.id}`,
+            label: c.name,
+            icon: "card"
+          }))
+        });
+      }
+      openSelectPicker({
+        title: "Meio de pagamento",
+        groups,
+        value: currentVal,
+        onSelect: (val) => {
+          if (!val || val === currentVal) return;
+          applySubMethodValue(s, val);
+          hooks.renderAll(true);
+          const card = s.cardId ? getCardById(s.cardId) : null;
+          setStatus(
+            card
+              ? `Meio de pagamento de "${s.name}" definido para cartão ${card.name}.`
+              : `Meio de pagamento de "${s.name}" definido para ${s.method}.`
+          );
+        }
       });
     });
 
@@ -497,7 +515,6 @@ export function initSubscriptionEvents() {
     if (res.ok) {
       els.subName.value = "";
       els.subAmount.value = "";
-      els.subName.focus();
     }
   });
 

@@ -577,4 +577,215 @@ export function getCalendarMonthDays(year, monthIndex, now = new Date()) {
   return days;
 }
 
+function toUtcDayNumber(dateStr) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim());
+  if (!match) return null;
+  return Math.floor(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) / MS_PER_DAY);
+}
+
+function fromUtcDayNumber(dayNum) {
+  const d = new Date(dayNum * MS_PER_DAY);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function utcDayOfWeek(dayNum) {
+  return new Date(dayNum * MS_PER_DAY).getUTCDay();
+}
+
+function formatYmd(year, monthIndex, day) {
+  const y = String(year);
+  const m = String(monthIndex + 1).padStart(2, '0');
+  const d = String(day).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/**
+ * Returns all occurrence date strings ('YYYY-MM-DD') of a recurring task within
+ * [rangeStartStr, rangeEndStr], starting from startDateStr. Handles arbitrary future
+ * months without drift or iteration-cap cutoffs.
+ */
+export function getRecurrenceOccurrencesInRange(
+  startDateStr,
+  recurrence,
+  rangeStartStr,
+  rangeEndStr
+) {
+  if (!startDateStr || !recurrence || !recurrence.type || !rangeStartStr || !rangeEndStr) {
+    return [];
+  }
+  const startDate = parseDateStr(startDateStr);
+  const rangeStart = parseDateStr(rangeStartStr);
+  const rangeEnd = parseDateStr(rangeEndStr);
+  if (!startDate || !rangeStart || !rangeEnd) return [];
+  if (rangeEndStr < startDateStr) return [];
+
+  const effStartStr = rangeStartStr > startDateStr ? rangeStartStr : startDateStr;
+  const effStart = parseDateStr(effStartStr);
+  if (!effStart) return [];
+
+  const startDayNum = toUtcDayNumber(startDateStr);
+  const effDayNum = toUtcDayNumber(effStartStr);
+  const endDayNum = toUtcDayNumber(rangeEndStr);
+  if (startDayNum === null || effDayNum === null || endDayNum === null) return [];
+
+  const results = [];
+
+  if (recurrence.anchor === 'month_end') {
+    const effYM = effStart.getFullYear() * 12 + effStart.getMonth();
+    const endYM = rangeEnd.getFullYear() * 12 + rangeEnd.getMonth();
+    for (let ym = effYM; ym <= endYM; ym += 1) {
+      const y = Math.floor(ym / 12);
+      const m = ym % 12;
+      const lastDay = new Date(y, m + 1, 0).getDate();
+      const dStr = formatYmd(y, m, lastDay);
+      if (dStr >= effStartStr && dStr <= rangeEndStr) {
+        results.push(dStr);
+      }
+    }
+    return results;
+  }
+
+  switch (recurrence.type) {
+    case 'daily': {
+      for (let d = effDayNum; d <= endDayNum; d += 1) {
+        results.push(fromUtcDayNumber(d));
+      }
+      return results;
+    }
+    case 'weekdays': {
+      for (let d = effDayNum; d <= endDayNum; d += 1) {
+        const dow = utcDayOfWeek(d);
+        if (dow >= 1 && dow <= 5) {
+          results.push(fromUtcDayNumber(d));
+        }
+      }
+      return results;
+    }
+    case 'weekends': {
+      for (let d = effDayNum; d <= endDayNum; d += 1) {
+        const dow = utcDayOfWeek(d);
+        if (dow === 0 || dow === 6) {
+          results.push(fromUtcDayNumber(d));
+        }
+      }
+      return results;
+    }
+    case 'weekly': {
+      const targetDow = Number.isInteger(recurrence.weekday)
+        ? recurrence.weekday
+        : startDate.getDay();
+      for (let d = effDayNum; d <= endDayNum; d += 1) {
+        if (utcDayOfWeek(d) === targetDow) {
+          results.push(fromUtcDayNumber(d));
+        }
+      }
+      return results;
+    }
+    case 'custom_weekdays': {
+      if (!Array.isArray(recurrence.days) || recurrence.days.length === 0) return results;
+      const allowed = new Set(recurrence.days);
+      for (let d = effDayNum; d <= endDayNum; d += 1) {
+        if (allowed.has(utcDayOfWeek(d))) {
+          results.push(fromUtcDayNumber(d));
+        }
+      }
+      return results;
+    }
+    case 'every_n_days': {
+      const interval = Math.max(1, recurrence.interval || 1);
+      const diff = effDayNum - startDayNum;
+      const rem = diff % interval;
+      const first = effDayNum + (rem === 0 ? 0 : interval - rem);
+      for (let d = first; d <= endDayNum; d += interval) {
+        results.push(fromUtcDayNumber(d));
+      }
+      return results;
+    }
+    case 'every_n_weeks': {
+      const interval = Math.max(1, recurrence.interval || 1) * 7;
+      const diff = effDayNum - startDayNum;
+      const rem = diff % interval;
+      const first = effDayNum + (rem === 0 ? 0 : interval - rem);
+      for (let d = first; d <= endDayNum; d += interval) {
+        results.push(fromUtcDayNumber(d));
+      }
+      return results;
+    }
+    case 'monthly': {
+      const targetDay =
+        recurrence.anchor === 'month_start'
+          ? 1
+          : Number.isInteger(recurrence.dayOfMonth)
+          ? recurrence.dayOfMonth
+          : startDate.getDate();
+      const effYM = effStart.getFullYear() * 12 + effStart.getMonth();
+      const endYM = rangeEnd.getFullYear() * 12 + rangeEnd.getMonth();
+      for (let ym = effYM; ym <= endYM; ym += 1) {
+        const y = Math.floor(ym / 12);
+        const m = ym % 12;
+        const maxDay = new Date(y, m + 1, 0).getDate();
+        const dStr = formatYmd(y, m, Math.min(targetDay, maxDay));
+        if (dStr >= effStartStr && dStr <= rangeEndStr) {
+          results.push(dStr);
+        }
+      }
+      return results;
+    }
+    case 'every_n_months': {
+      const interval = Math.max(1, recurrence.interval || 1);
+      const targetDay = startDate.getDate();
+      const startYM = startDate.getFullYear() * 12 + startDate.getMonth();
+      const effYM = effStart.getFullYear() * 12 + effStart.getMonth();
+      const endYM = rangeEnd.getFullYear() * 12 + rangeEnd.getMonth();
+      const k = Math.max(0, Math.ceil((effYM - startYM) / interval));
+      for (let ym = startYM + k * interval; ym <= endYM; ym += interval) {
+        const y = Math.floor(ym / 12);
+        const m = ym % 12;
+        const maxDay = new Date(y, m + 1, 0).getDate();
+        const dStr = formatYmd(y, m, Math.min(targetDay, maxDay));
+        if (dStr >= effStartStr && dStr <= rangeEndStr) {
+          results.push(dStr);
+        }
+      }
+      return results;
+    }
+    case 'yearly': {
+      const targetMonth =
+        recurrence.anchor === 'year_start'
+          ? 0
+          : recurrence.anchor === 'year_end'
+          ? 11
+          : Number.isInteger(recurrence.month)
+          ? recurrence.month
+          : startDate.getMonth();
+      const targetDay =
+        recurrence.anchor === 'year_start'
+          ? 1
+          : recurrence.anchor === 'year_end'
+          ? 31
+          : Number.isInteger(recurrence.dayOfMonth)
+          ? recurrence.dayOfMonth
+          : startDate.getDate();
+      for (let y = effStart.getFullYear(); y <= rangeEnd.getFullYear(); y += 1) {
+        const maxDay = new Date(y, targetMonth + 1, 0).getDate();
+        const dStr = formatYmd(y, targetMonth, Math.min(targetDay, maxDay));
+        if (dStr >= effStartStr && dStr <= rangeEndStr) {
+          results.push(dStr);
+        }
+      }
+      return results;
+    }
+    default:
+      return results;
+  }
+}
+
+export function doesRecurrenceOccurOnDate(startDateStr, recurrence, dateStr) {
+  return getRecurrenceOccurrencesInRange(startDateStr, recurrence, dateStr, dateStr).length > 0;
+}
+
+
 

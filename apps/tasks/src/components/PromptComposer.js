@@ -1,10 +1,22 @@
 import { findTaskConflicts } from '../core/conflicts.js';
 import { formatDateLabel, getRecurrenceLabel, todayStr } from '../core/dates.js';
 import { ICONS } from '../core/icons.js';
-import { extractDraftPrefix, extractInlineTags, parseNaturalSchedule } from '../core/nlp.js';
+import {
+  extractDraftPrefix,
+  extractInlinePriority,
+  extractInlineSteps,
+  extractInlineTags,
+  parseNaturalSchedule,
+} from '../core/nlp.js';
 import { PRIORITIES, store } from '../core/store.js';
 import { el, escapeHtml, iconEl, isMobileViewport } from '../core/utils.js';
-import { openConflictModal, openPriorityModal, openScheduleModal, openTagsModal } from './Modals.js';
+import {
+  openConflictModal,
+  openPriorityModal,
+  openScheduleModal,
+  openStepsModal,
+  openTagsModal,
+} from './Modals.js';
 import { showToast } from './Toast.js';
 
 export class PromptComposer {
@@ -16,10 +28,14 @@ export class PromptComposer {
     this.isAutoCalendarSchedule = false;
     this.ignoreNlp = false;
     this.ignoreDraftPrefix = false;
+    this.ignoreInlinePriority = false;
+    this.ignoreInlineSteps = false;
     this.manualDraft = false;
     this.ignoredInlineTags = new Set();
-    this.priority = 'low';
+    this.manualPriority = null;
     this.selectedTagIds = [];
+    this.steps = [];
+    this.hasManualSteps = false;
     this.root = null;
     this.textarea = null;
     this.highlightLayer = null;
@@ -27,6 +43,7 @@ export class PromptComposer {
     this.submitBtn = null;
     this.scheduleBtn = null;
     this.tagsBtn = null;
+    this.stepsBtn = null;
     this.priorityBtn = null;
     this.draftBtn = null;
     this._slideRaf = null;
@@ -42,21 +59,59 @@ export class PromptComposer {
     const isDraft = this.manualDraft || (draftInfo.isDraft && !this.ignoreDraftPrefix);
     const inlineTags = extractInlineTags(this.text);
     const activeInlineTags = inlineTags.tagNames.filter((n) => !this.ignoredInlineTags.has(n));
-    const baseText = isDraft ? draftInfo.strippedText : this.text;
+    const inlinePriority = extractInlinePriority(this.text);
+    const hasActiveInlinePriority = Boolean(inlinePriority.priority && !this.ignoreInlinePriority);
+    const priority = this.manualPriority || (hasActiveInlinePriority ? inlinePriority.priority : 'low');
+
+    const preMaskedRanges = [
+      ...(isDraft && draftInfo.range ? [draftInfo.range] : []),
+      ...inlinePriority.ranges,
+      ...inlineTags.ranges,
+    ];
+    const inlineSteps = extractInlineSteps(this.text, preMaskedRanges);
+    const hasActiveInlineSteps = inlineSteps.steps.length > 0 && !this.ignoreInlineSteps;
+    const effectiveSteps = this.hasManualSteps
+      ? this.steps
+      : hasActiveInlineSteps
+      ? inlineSteps.steps
+      : [];
+
     const nlp = this.ignoreNlp
       ? {
           hasDetection: false,
+          priority: inlinePriority.priority,
           tagNames: inlineTags.tagNames,
-          cleanTitle: this._stripInlineTags(baseText, extractInlineTags(baseText).ranges),
+          steps: inlineSteps.steps,
+          cleanTitle: this._stripInlineTokens(this.text, [
+            ...preMaskedRanges,
+            ...(hasActiveInlineSteps && inlineSteps.range ? [inlineSteps.range] : []),
+          ]),
         }
-      : parseNaturalSchedule(this.text);
+      : parseNaturalSchedule(this.text, new Date(), {
+          ignoreSteps: this.ignoreInlineSteps && !this.hasManualSteps,
+        });
+
     const dueDate = this.manualDate || nlp.dueDate || null;
     const dueTime = this.manualTime || nlp.dueTime || null;
     const recurrence = this.manualRecurrence || nlp.recurrence || null;
-    return { nlp, dueDate, dueTime, recurrence, activeInlineTags, isDraft, draftInfo };
+    return {
+      nlp,
+      dueDate,
+      dueTime,
+      recurrence,
+      priority,
+      inlinePriority,
+      hasActiveInlinePriority,
+      inlineSteps,
+      hasActiveInlineSteps,
+      effectiveSteps,
+      activeInlineTags,
+      isDraft,
+      draftInfo,
+    };
   }
 
-  _stripInlineTags(text, ranges) {
+  _stripInlineTokens(text, ranges) {
     if (!ranges.length) return text.trim();
     const sorted = [...ranges].sort((a, b) => b[0] - a[0]);
     let res = text;
@@ -84,16 +139,79 @@ export class PromptComposer {
         spans.push({ start: s, end: e, kind: 'tag' });
       }
     }
-    spans.sort((a, b) => a.start - b.start);
+    if (!this.ignoreInlinePriority) {
+      const { tokens } = extractInlinePriority(this.text);
+      for (const tok of tokens) {
+        spans.push({
+          start: tok.start,
+          end: tok.end,
+          kind: `priority-${tok.priority}`,
+        });
+      }
+    }
+    if (!this.ignoreInlineSteps) {
+      const reservedSpans = [...spans];
+      const subtractReserved = (start, end) => {
+        let segments = [[start, end]];
+        for (const r of reservedSpans) {
+          const nextSegs = [];
+          for (const [s, e] of segments) {
+            if (r.end <= s || r.start >= e) {
+              nextSegs.push([s, e]);
+            } else {
+              if (r.start > s) nextSegs.push([s, r.start]);
+              if (r.end < e) nextSegs.push([r.end, e]);
+            }
+          }
+          segments = nextSegs;
+          if (!segments.length) break;
+        }
+        return segments;
+      };
+
+      const { markerRanges } = extractInlineSteps(
+        this.text,
+        reservedSpans.map((r) => [r.start, r.end])
+      );
+      for (const [s, e] of markerRanges) {
+        for (const [segStart, segEnd] of subtractReserved(s, e)) {
+          spans.push({ start: segStart, end: segEnd, kind: 'step' });
+        }
+      }
+    }
+    spans.sort((a, b) => (a.start !== b.start ? a.start - b.start : a.end - b.end));
+
+    // Filter to strictly non-overlapping spans
+    const merged = [];
+    let endCursor = 0;
+    for (const span of spans) {
+      if (span.end <= endCursor) continue;
+      const start = Math.max(span.start, endCursor);
+      if (start >= span.end) continue;
+      merged.push({ ...span, start });
+      endCursor = span.end;
+    }
 
     let html = '';
     let cursor = 0;
-    for (const span of spans) {
-      if (span.start < cursor) continue;
+    for (let i = 0; i < merged.length; i++) {
+      const span = merged[i];
+      const prev = merged[i - 1];
+      const next = merged[i + 1];
       html += escapeHtml(this.text.slice(cursor, span.start));
       const token = this.text.slice(span.start, span.end);
-      const cls = span.kind === 'draft' ? 'prompt-draft-highlight' : 'prompt-tag-highlight';
-      html += `<mark class="${cls}">${escapeHtml(token)}</mark>`;
+      const clsParts = [
+        span.kind === 'draft'
+          ? 'prompt-draft-highlight'
+          : span.kind === 'tag'
+          ? 'prompt-tag-highlight'
+          : span.kind === 'step'
+          ? 'prompt-step-highlight'
+          : `prompt-priority-highlight prompt-${span.kind.replace('priority-', 'priority-highlight--')}`,
+      ];
+      if (prev && prev.end === span.start) clsParts.push('is-adj-left');
+      if (next && next.start === span.end) clsParts.push('is-adj-right');
+      html += `<mark class="${clsParts.join(' ')}">${escapeHtml(token)}</mark>`;
       cursor = span.end;
     }
     html += escapeHtml(this.text.slice(cursor));
@@ -193,7 +311,19 @@ export class PromptComposer {
 
   _syncUI() {
     if (!this.root) return;
-    const { nlp, dueDate, dueTime, recurrence, activeInlineTags, isDraft } = this._getEffectiveSchedule();
+    const {
+      nlp,
+      dueDate,
+      dueTime,
+      recurrence,
+      priority,
+      inlinePriority,
+      hasActiveInlinePriority,
+      hasActiveInlineSteps,
+      effectiveSteps,
+      activeInlineTags,
+      isDraft,
+    } = this._getEffectiveSchedule();
     const hasText = this.text.trim().length > 0;
     this.submitBtn.disabled = !hasText;
     this._renderHighlights();
@@ -225,11 +355,21 @@ export class PromptComposer {
       tagsLabel.textContent = totalTagCount > 0 ? `Tags (${totalTagCount})` : 'Tags';
     }
 
+    // Steps button state
+    if (this.stepsBtn) {
+      this.stepsBtn.classList.toggle('is-set', effectiveSteps.length > 0);
+      const stepsLabel = this.stepsBtn.querySelector('.js-steps-label');
+      if (stepsLabel) {
+        stepsLabel.textContent =
+          effectiveSteps.length > 0 ? `Passos (${effectiveSteps.length})` : 'Passos';
+      }
+    }
+
     // Priority button state
-    this.priorityBtn.dataset.priority = this.priority;
+    this.priorityBtn.dataset.priority = priority;
     const prioLabel = this.priorityBtn.querySelector('.js-prio-label');
     if (prioLabel) {
-      prioLabel.textContent = PRIORITIES[this.priority].label;
+      prioLabel.textContent = PRIORITIES[priority].label;
     }
 
     // Draft button state
@@ -257,6 +397,72 @@ export class PromptComposer {
               onClick: () => {
                 this.manualDraft = false;
                 this.ignoreDraftPrefix = true;
+                this._syncUI();
+              },
+            },
+            [iconEl(ICONS.x)]
+          ),
+        ])
+      );
+    }
+
+    if (!this.manualPriority && hasActiveInlinePriority && inlinePriority.priority) {
+      items.push(
+        el(
+          'span',
+          {
+            className: `prompt-detected-item prompt-detected-item--priority-${inlinePriority.priority}`,
+          },
+          [
+            iconEl(ICONS.flag),
+            document.createTextNode(`Prioridade: ${PRIORITIES[inlinePriority.priority].label}`),
+            el(
+              'button',
+              {
+                type: 'button',
+                className: 'prompt-detected-remove',
+                title: 'Ignorar prioridade detectada',
+                'aria-label': 'Ignorar prioridade detectada',
+                onClick: () => {
+                  this.ignoreInlinePriority = true;
+                  this._syncUI();
+                },
+              },
+              [iconEl(ICONS.x)]
+            ),
+          ]
+        )
+      );
+    }
+
+    if (effectiveSteps.length > 0) {
+      const isInline = !this.hasManualSteps && hasActiveInlineSteps;
+      items.push(
+        el('span', { className: 'prompt-detected-item prompt-detected-item--steps' }, [
+          iconEl(ICONS.listChecks),
+          document.createTextNode(
+            isInline
+              ? effectiveSteps.length === 1
+                ? '1 passo detectado'
+                : `${effectiveSteps.length} passos detectados`
+              : effectiveSteps.length === 1
+              ? '1 passo'
+              : `${effectiveSteps.length} passos`
+          ),
+          el(
+            'button',
+            {
+              type: 'button',
+              className: 'prompt-detected-remove',
+              title: isInline ? 'Ignorar passos detectados' : 'Remover passos',
+              'aria-label': isInline ? 'Ignorar passos detectados' : 'Remover passos',
+              onClick: () => {
+                if (this.hasManualSteps) {
+                  this.steps = [];
+                  this.hasManualSteps = false;
+                } else {
+                  this.ignoreInlineSteps = true;
+                }
                 this._syncUI();
               },
             },
@@ -388,10 +594,14 @@ export class PromptComposer {
     this.isAutoCalendarSchedule = false;
     this.ignoreNlp = false;
     this.ignoreDraftPrefix = false;
+    this.ignoreInlinePriority = false;
+    this.ignoreInlineSteps = false;
     this.manualDraft = false;
     this.ignoredInlineTags.clear();
-    this.priority = 'low';
+    this.manualPriority = null;
     this.selectedTagIds = [];
+    this.steps = [];
+    this.hasManualSteps = false;
     if (this.textarea) {
       this._stopAutoSlide();
       this.textarea.value = '';
@@ -405,8 +615,17 @@ export class PromptComposer {
     const raw = this.text.trim();
     if (!raw) return;
 
-    const { nlp, dueDate, dueTime, recurrence, activeInlineTags, isDraft, draftInfo } =
-      this._getEffectiveSchedule();
+    const {
+      nlp,
+      dueDate,
+      dueTime,
+      recurrence,
+      priority,
+      effectiveSteps,
+      activeInlineTags,
+      isDraft,
+      draftInfo,
+    } = this._getEffectiveSchedule();
     const finalTagIds = new Set(this.selectedTagIds);
 
     for (const name of activeInlineTags) {
@@ -414,7 +633,7 @@ export class PromptComposer {
       if (tag) finalTagIds.add(tag.id);
     }
 
-    // Remove inline #tags, leading !, and NLP schedule tokens from saved task title
+    // Remove inline #tags, :1/:2/:3 priority, numbered steps, draft !, and NLP schedule tokens from saved task title
     let title = nlp.cleanTitle || (isDraft ? draftInfo.strippedText.trim() : raw);
     if (!title.trim()) title = isDraft ? draftInfo.strippedText.trim() || raw : raw;
     if (!title.trim()) return;
@@ -424,9 +643,10 @@ export class PromptComposer {
       title,
       dueDate: resolvedDate,
       dueTime: dueTime || null,
-      priority: this.priority,
+      priority,
       tags: [...finalTagIds],
       recurrence,
+      steps: effectiveSteps.map((s) => ({ ...s })),
     };
 
     // Direct draft via leading '!' prefix skips conflict popup
@@ -503,7 +723,7 @@ export class PromptComposer {
       className: 'prompt-textarea',
       rows: 1,
       wrap: 'off',
-      placeholder: 'Adicionar tarefa... ex: "Relatório todo dia 5 #trabalho" ou "!rascunho"',
+      placeholder: 'Adicionar tarefa... ex: "!#trabalho:2 Relatório dia 5"',
       'aria-label': 'Nova tarefa',
       onInput: (e) => {
         const sanitized = e.target.value.replace(/\r?\n/g, ' ');
@@ -520,15 +740,21 @@ export class PromptComposer {
         if (!this.text.trim()) {
           this.ignoreNlp = false;
           this.ignoreDraftPrefix = false;
+          this.ignoreInlinePriority = false;
+          this.ignoreInlineSteps = false;
           this.ignoredInlineTags.clear();
         }
         this._autoGrow();
         this._syncUI();
         this._syncScrollLeft();
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => this._syncScrollLeft());
+        }
         this._scheduleAutoSlide(2600);
       },
       onFocus: () => {
         this._stopAutoSlide();
+        this._syncScrollLeft();
         this._scheduleAutoSlide(2800);
       },
       onBlur: () => {
@@ -540,6 +766,12 @@ export class PromptComposer {
       onTouchstart: () => {
         this._stopAutoSlide();
       },
+      onClick: () => {
+        this._syncScrollLeft();
+      },
+      onKeyup: () => {
+        this._syncScrollLeft();
+      },
       onScroll: () => {
         this._syncScrollLeft();
       },
@@ -549,6 +781,9 @@ export class PromptComposer {
           e.preventDefault();
           this._submit();
           return;
+        }
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(() => this._syncScrollLeft());
         }
         this._scheduleAutoSlide(2800);
       },
@@ -603,19 +838,47 @@ export class PromptComposer {
       [iconEl(ICONS.tag), el('span', { className: 'js-tags-label prompt-tool-label-hide-sm', text: 'Tags' })]
     );
 
+    this.stepsBtn = el(
+      'button',
+      {
+        type: 'button',
+        className: 'prompt-tool-btn',
+        dataset: { tool: 'steps' },
+        title: 'Adicionar passos',
+        'aria-label': 'Adicionar passos',
+        onClick: () => {
+          const { priority, effectiveSteps } = this._getEffectiveSchedule();
+          openStepsModal({
+            steps: effectiveSteps,
+            priority,
+            onConfirm: (nextSteps) => {
+              this.steps = nextSteps;
+              this.hasManualSteps = true;
+              this._syncUI();
+            },
+          });
+        },
+      },
+      [
+        iconEl(ICONS.listChecks),
+        el('span', { className: 'js-steps-label prompt-tool-label-hide-sm', text: 'Passos' }),
+      ]
+    );
+
     this.priorityBtn = el(
       'button',
       {
         type: 'button',
         className: 'prompt-tool-btn',
-        dataset: { tool: 'priority', priority: this.priority },
-        title: 'Definir prioridade',
+        dataset: { tool: 'priority', priority: 'low' },
+        title: 'Definir prioridade (:1 baixa, :2 média, :3 alta)',
         'aria-label': 'Definir prioridade',
         onClick: () => {
+          const { priority } = this._getEffectiveSchedule();
           openPriorityModal({
-            current: this.priority,
-            onSelect: (priority) => {
-              this.priority = priority;
+            current: priority,
+            onSelect: (nextPriority) => {
+              this.manualPriority = nextPriority;
               this._syncUI();
             },
           });
@@ -671,6 +934,7 @@ export class PromptComposer {
         el('div', { className: 'prompt-tools-left' }, [
           this.scheduleBtn,
           this.tagsBtn,
+          this.stepsBtn,
           this.draftBtn,
           this.priorityBtn,
         ]),

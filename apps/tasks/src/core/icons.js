@@ -21,6 +21,7 @@ export const ICONS = {
   arrowLeft: `<svg ${base}><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>`,
   rotateCcw: `<svg ${base}><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`,
   plus: `<svg ${base}><path d="M12 5v14"/><path d="M5 12h14"/></svg>`,
+  listChecks: `<svg ${base}><path d="m3 7 2 2 4-4"/><path d="M13 7h8"/><path d="m3 17 2 2 4-4"/><path d="M13 17h8"/></svg>`,
   download: `<svg ${base}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>`,
   upload: `<svg ${base}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>`,
   moon: `<svg ${base}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,

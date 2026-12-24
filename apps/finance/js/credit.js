@@ -30,6 +30,7 @@ import {
 import { renderCCProjectionChart } from "./charts.js";
 import { updateCardMarquees } from "./marquee.js";
 import { hooks } from "./actions.js";
+import { openMonthPicker, openSelectPicker } from "./pickers.js";
 
 export function syncPurchaseStartCycleSelect(cardSelectEl, modeSelectEl, monthInputEl, monthWrapEl = null) {
   if (!modeSelectEl) return;
@@ -385,51 +386,14 @@ function renderCCDeck(activeItems) {
       if (manualBtn) {
         manualBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          cycleBar.innerHTML = `
-            <input type="month" class="cc-cycle-month-input" value="${cardCycle}" aria-label="Definir ciclo manualmente" />
-            <button type="button" class="cc-cycle-btn btn-cycle-apply" title="Aplicar ciclo manualmente">✓</button>
-            <button type="button" class="cc-cycle-btn btn-cycle-cancel" title="Cancelar">✕</button>
-          `;
-          const inp = cycleBar.querySelector(".cc-cycle-month-input");
-          const applyBtn = cycleBar.querySelector(".btn-cycle-apply");
-          const cancelBtn = cycleBar.querySelector(".btn-cycle-cancel");
-          let done = false;
-
-          const restoreBar = () => {
-            if (done) return;
-            done = true;
-            renderCreditSection();
-          };
-          const commitManual = () => {
-            if (done) return;
-            const val = inp.value;
-            if (!isValidMonthKey(val) || val === cardCycle) {
-              restoreBar();
-              return;
-            }
-            done = true;
-            setCardCycleManual(card.id, val);
-          };
-
-          applyBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            commitManual();
-          });
-          cancelBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            restoreBar();
-          });
-          inp.addEventListener("change", commitManual);
-          inp.addEventListener("keydown", (ev) => {
-            if (ev.key === "Enter") {
-              ev.preventDefault();
-              commitManual();
-            } else if (ev.key === "Escape") {
-              ev.preventDefault();
-              restoreBar();
+          openMonthPicker({
+            value: cardCycle,
+            title: `Ciclo — ${card.name}`,
+            onSelect: (val) => {
+              if (!isValidMonthKey(val) || val === cardCycle) return;
+              setCardCycleManual(card.id, val);
             }
           });
-          inp.focus();
         });
       }
     };
@@ -684,20 +648,15 @@ function renderCCTable() {
 
     tr.children[0].addEventListener("click", (e) => {
       if (!e.target.closest(".edit-cc-card")) return;
-      const sel = document.createElement("select");
-      sel.className = "inline-edit-input";
-      state.creditCards.forEach((c) => {
-        const opt = document.createElement("option");
-        opt.value = c.id;
-        opt.textContent = c.name;
-        sel.appendChild(opt);
-      });
-      sel.value = p.cardId;
-      startInlineEdit(tr.children[0], sel, (val) => {
-        if (!val || val === p.cardId) return false;
-        p.cardId = val;
-        hooks.renderAll(true);
-        return true;
+      openSelectPicker({
+        title: "Trocar cartão",
+        value: p.cardId,
+        options: state.creditCards.map((c) => ({ value: c.id, label: c.name })),
+        onSelect: (val) => {
+          if (!val || val === p.cardId) return;
+          p.cardId = val;
+          hooks.renderAll(true);
+        }
       });
     });
 
@@ -855,7 +814,6 @@ export function initCreditEvents() {
 
   els.btnToggleNewCard.addEventListener("click", () => {
     els.newCardForm.classList.toggle("hidden");
-    if (!els.newCardForm.classList.contains("hidden")) els.newCardName.focus();
   });
 
   els.newCardForm.addEventListener("submit", (e) => {
@@ -910,7 +868,6 @@ export function initCreditEvents() {
       els.ccTotInst.value = "1";
       if (els.ccStartMode) els.ccStartMode.value = "current";
       syncPurchaseStartCycleSelect(els.ccCardSelect, els.ccStartMode, els.ccStartMonth, els.ccStartMonthWrap);
-      els.ccItem.focus();
     }
   });
 

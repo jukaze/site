@@ -16,6 +16,7 @@ import {
 import { renderDonutChart, renderMonthlyChart } from "./charts.js";
 import { updateCardMarquees } from "./marquee.js";
 import { hooks } from "./actions.js";
+import { openDatePicker, openSelectPicker } from "./pickers.js";
 
 export function createTransactionRecord({ rawDate, description, category, type, rawAmount }) {
   const desc = String(description || "").trim();
@@ -281,18 +282,18 @@ export function renderTable() {
 
       tr.children[0].addEventListener("click", (e) => {
         if (!e.target.closest(".edit-date")) return;
-        const inp = document.createElement("input");
-        inp.type = "date";
-        inp.className = "inline-edit-input";
-        inp.value = tx.isoDate || "";
-        startInlineEdit(tr.children[0], inp, (val) => {
-          if (!val || val === tx.isoDate) return false;
-          const dt = parseDateYMD(val);
-          if (!dt) return false;
-          applyDateToTransaction(tx, dt);
-          hooks.renderAll(true);
-          setStatus(`Data atualizada para ${tx.dateStr}.`);
-          return true;
+        openDatePicker({
+          title: "Alterar data",
+          value: tx.isoDate || "",
+          allowClear: false,
+          onSelect: (val) => {
+            if (!val || val === tx.isoDate) return;
+            const dt = parseDateYMD(val);
+            if (!dt) return;
+            applyDateToTransaction(tx, dt);
+            hooks.renderAll(true);
+            setStatus(`Data atualizada para ${tx.dateStr}.`);
+          }
         });
       });
 
@@ -331,16 +332,19 @@ export function renderTable() {
 
       tr.children[3].addEventListener("click", (e) => {
         if (!e.target.closest(".edit-type")) return;
-        const sel = document.createElement("select");
-        sel.className = "inline-edit-input";
-        sel.innerHTML = `<option value="expense">Despesa</option><option value="income">Receita</option>`;
-        sel.value = tx.type;
-        startInlineEdit(tr.children[3], sel, (val) => {
-          if ((val !== "income" && val !== "expense") || val === tx.type) return false;
-          tx.type = val;
-          hooks.renderAll(true);
-          setStatus(`Tipo alterado para ${val === "income" ? "Receita" : "Despesa"}.`);
-          return true;
+        openSelectPicker({
+          title: "Alterar tipo",
+          value: tx.type,
+          options: [
+            { value: "expense", label: "Despesa" },
+            { value: "income", label: "Receita" }
+          ],
+          onSelect: (val) => {
+            if ((val !== "income" && val !== "expense") || val === tx.type) return;
+            tx.type = val;
+            hooks.renderAll(true);
+            setStatus(`Tipo alterado para ${val === "income" ? "Receita" : "Despesa"}.`);
+          }
         });
       });
 
@@ -422,7 +426,6 @@ export function initTransactionEvents() {
     if (res.ok) {
       els.newDesc.value = "";
       els.newAmount.value = "";
-      els.newDesc.focus();
     }
   });
 

@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'tarefas-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}v16`;
+const CACHE_NAME = `${CACHE_PREFIX}v23`;
 const APP_SHELL = [
   './',
   './index.html',

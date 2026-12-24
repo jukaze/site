@@ -1,7 +1,9 @@
 import {
   addDays,
   countOverdueOccurrences,
+  doesRecurrenceOccurOnDate,
   formatLocalDateTimeSeconds,
+  getRecurrenceOccurrencesInRange,
   getTaskOverdueCount,
   isTaskDueToday,
   isTaskOverdue,
@@ -644,16 +646,63 @@ class TaskStore {
 
   getTasksForDate(dateStr) {
     if (!dateStr) return [];
-    const active = this.data.tasks.filter((t) => !t.deletedAt && !t.isDraft && t.dueDate === dateStr);
-    return this.sortTasks(active);
+    const results = [];
+    for (const t of this.data.tasks) {
+      if (t.deletedAt || t.isDraft) continue;
+      if (t.dueDate === dateStr) {
+        results.push(t);
+        continue;
+      }
+      if (!t.completed && t.recurrence?.type && t.dueDate && dateStr > t.dueDate) {
+        if (doesRecurrenceOccurOnDate(t.dueDate, t.recurrence, dateStr)) {
+          results.push({
+            ...t,
+            dueDate: dateStr,
+            isProjectedOccurrence: true,
+            originalDueDate: t.dueDate,
+            overdueFlag: false,
+            overdueCount: 0,
+            steps: Array.isArray(t.steps)
+              ? t.steps.map((s) => ({ ...s, completed: false }))
+              : [],
+          });
+        }
+      }
+    }
+    return this.sortTasks(results);
   }
 
-  getTasksDateMap() {
+  getTasksDateMap(rangeStartStr = null, rangeEndStr = null) {
     const map = new Map();
+    const push = (dateStr, task) => {
+      if (!map.has(dateStr)) map.set(dateStr, []);
+      map.get(dateStr).push(task);
+    };
+
     for (const t of this.data.tasks) {
       if (t.deletedAt || t.isDraft || !t.dueDate) continue;
-      if (!map.has(t.dueDate)) map.set(t.dueDate, []);
-      map.get(t.dueDate).push(t);
+      if (!rangeStartStr || !rangeEndStr || (t.dueDate >= rangeStartStr && t.dueDate <= rangeEndStr)) {
+        push(t.dueDate, t);
+      }
+      if (rangeStartStr && rangeEndStr && !t.completed && t.recurrence?.type) {
+        const occDates = getRecurrenceOccurrencesInRange(
+          t.dueDate,
+          t.recurrence,
+          rangeStartStr,
+          rangeEndStr
+        );
+        for (const occDate of occDates) {
+          if (occDate === t.dueDate) continue;
+          push(occDate, {
+            ...t,
+            dueDate: occDate,
+            isProjectedOccurrence: true,
+            originalDueDate: t.dueDate,
+            overdueFlag: false,
+            overdueCount: 0,
+          });
+        }
+      }
     }
     return map;
   }

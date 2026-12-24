@@ -36,6 +36,7 @@ import {
 } from "./pdf.js";
 import { applyModulesVisibility, switchTab, syncDesktopHeaderNavLayout } from "./ui.js";
 import { hooks } from "./actions.js";
+import { closeActivePicker, isPickerOpen } from "./pickers.js";
 
 const WELCOME_SEEN_KEY = "financas_welcome_seen_v1";
 
@@ -113,7 +114,6 @@ export function openFilterModal() {
   els.mFilterEnd.value = els.filterEnd.value;
   els.filterModal.classList.remove("hidden");
   syncBodyModalLock();
-  setTimeout(() => els.mFilterSearch.focus(), 20);
 }
 
 export function closeFilterModal() {
@@ -248,16 +248,6 @@ function switchModalPanel(panelName) {
   els.modalPanels.forEach((form) => {
     form.classList.toggle("hidden", form.dataset.panel !== panelName);
   });
-
-  const focusMap = {
-    tx: els.mNewDesc,
-    ccPurchase: els.mCcItem,
-    ccCard: els.mCardName,
-    sub: els.mSubName
-  };
-  setTimeout(() => {
-    if (focusMap[panelName]) focusMap[panelName].focus();
-  }, 20);
 }
 
 export function openQuickAddModal(panelName = "tx") {
@@ -417,12 +407,10 @@ function applyEditedSubscriptionValues(sub) {
 
   if (!name) {
     showFeedback(els.eSubFeedback, "Informe a descrição da mensalidade.", true);
-    els.eSubName.focus();
     return false;
   }
   if (isNaN(val) || val <= 0) {
     showFeedback(els.eSubFeedback, "Informe um valor mensal maior que zero.", true);
-    els.eSubAmount.focus();
     return false;
   }
 
@@ -590,7 +578,9 @@ export function initModalEvents() {
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
-    if (els.confirmModal && !els.confirmModal.classList.contains("hidden")) {
+    if (isPickerOpen()) {
+      closeActivePicker();
+    } else if (els.confirmModal && !els.confirmModal.classList.contains("hidden")) {
       resolveActiveConfirm(false);
     } else if (!els.invoiceDetailModal.classList.contains("hidden")) {
       closeInvoiceModal();
@@ -664,17 +654,14 @@ export function initModalEvents() {
 
     if (!desc) {
       showFeedback(els.eTxFeedback, "Informe uma descrição válida.", true);
-      els.eTxDesc.focus();
       return;
     }
     if (!dt) {
       showFeedback(els.eTxFeedback, "Informe uma data válida.", true);
-      els.eTxDate.focus();
       return;
     }
     if (isNaN(val) || val <= 0) {
       showFeedback(els.eTxFeedback, "Informe um valor maior que zero.", true);
-      els.eTxAmount.focus();
       return;
     }
 
@@ -707,12 +694,10 @@ export function initModalEvents() {
 
     if (!item) {
       showFeedback(els.eCcFeedback, "Informe o item ou descrição da compra.", true);
-      els.eCcItem.focus();
       return;
     }
     if (isNaN(val) || val <= 0) {
       showFeedback(els.eCcFeedback, "Informe um valor de parcela maior que zero.", true);
-      els.eCcVal.focus();
       return;
     }
 

@@ -27,6 +27,7 @@ import {
   syncDesktopHeaderNavLayout,
   syncThemeUI
 } from "./js/ui.js";
+import { enhanceAllNativeControls } from "./js/pickers.js";
 
 // Registra callbacks compartilhados entre módulos
 hooks.renderAll = renderAll;
@@ -51,6 +52,9 @@ initUIEvents();
 initPWA(() => {
   rerenderVisibleCharts();
 });
+
+// Substitui seletores nativos pelos componentes do PWA
+enhanceAllNativeControls();
 
 // Bootstrap inicial
 els.newDate.value = todayISO();

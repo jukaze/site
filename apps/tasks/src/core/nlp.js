@@ -183,26 +183,101 @@ function removeRanges(original, ranges) {
     .trim();
 }
 
-/**
- * Extracts inline hashtags such as #nome-da-tag from raw prompt text.
- * Returns deduplicated lowercase tag names and their exact character ranges.
- */
-export function extractInlineTags(rawText) {
-  const text = String(rawText || '');
-  const re = /(^|\s)(#[a-zA-Z0-9À-ÿ_-]+)/g;
-  const tagNames = [];
-  const seen = new Set();
+const PRIORITY_TOKEN_MAP = {
+  1: { level: 1, priority: 'low', label: 'Baixa' },
+  2: { level: 2, priority: 'medium', label: 'Média' },
+  3: { level: 3, priority: 'high', label: 'Alta' },
+};
+
+function getUrlRanges(rawText) {
   const ranges = [];
+  const re = /https?:\/\/\S+/gi;
+  let m;
+  while ((m = re.exec(rawText)) !== null) {
+    ranges.push([m.index, m.index + m[0].length]);
+  }
+  return ranges;
+}
+
+function isInsideRanges(idx, ranges) {
+  for (const [s, e] of ranges) {
+    if (idx >= s && idx < e) return true;
+  }
+  return false;
+}
+
+/**
+ * Extracts inline priority tokens (:1 = low, :2 = medium, :3 = high) from anywhere
+ * in raw prompt text without colliding with times like 19:30 or URLs.
+ */
+export function extractInlinePriority(rawText) {
+  const text = String(rawText || '');
+  const urlRanges = getUrlRanges(text);
+  const re = /:([123])(?![a-zA-Z0-9À-ÿ_])/g;
+  const ranges = [];
+  const tokens = [];
+  let lastPriority = null;
+  let lastLabel = null;
   let match;
 
   while ((match = re.exec(text)) !== null) {
-    const prefixLen = match[1].length;
-    const token = match[2];
-    const start = match.index + prefixLen;
+    const start = match.index;
+    const end = start + match[0].length;
+    if (isInsideRanges(start, urlRanges)) continue;
+    const prev = start > 0 ? text[start - 1] : '';
+    if (/\d/.test(prev)) continue;
+    // Skip numbered step markers like ":1. item" or ":2) item"
+    if (/^[.)]\s/.test(text.slice(end))) continue;
+    const info = PRIORITY_TOKEN_MAP[match[1]];
+    if (!info) continue;
+    ranges.push([start, end]);
+    tokens.push({
+      start,
+      end,
+      level: info.level,
+      priority: info.priority,
+      label: info.label,
+      text: match[0],
+    });
+    lastPriority = info.priority;
+    lastLabel = info.label;
+  }
+
+  return { priority: lastPriority, label: lastLabel, ranges, tokens };
+}
+
+/**
+ * Extracts inline hashtags such as #nome-da-tag from raw prompt text.
+ * Supports glued syntax like !#teste:2, #a#b, and :2#teste.
+ */
+export function extractInlineTags(rawText) {
+  const text = String(rawText || '');
+  const urlRanges = getUrlRanges(text);
+  const priorityRanges = extractInlinePriority(text).ranges;
+  const re = /(#[a-zA-Z0-9À-ÿ_-]+)/g;
+  const tagNames = [];
+  const seen = new Set();
+  const ranges = [];
+  let lastTagEnd = -1;
+  let match;
+
+  while ((match = re.exec(text)) !== null) {
+    const start = match.index;
+    const token = match[1];
     const end = start + token.length;
+    if (isInsideRanges(start, urlRanges)) continue;
+
+    const prev = start > 0 ? text[start - 1] : '';
+    const precededByPriority = priorityRanges.some(([, pe]) => pe === start);
+    const precededByTag = start === lastTagEnd;
+    const validBoundary =
+      start === 0 || /\s/.test(prev) || prev === '!' || precededByTag || precededByPriority;
+    if (!validBoundary) continue;
+
     const name = token.slice(1).toLowerCase();
     if (!name) continue;
     ranges.push([start, end]);
+    lastTagEnd = end;
     if (!seen.has(name)) {
       seen.add(name);
       tagNames.push(name);
@@ -213,22 +288,170 @@ export function extractInlineTags(rawText) {
 }
 
 /**
- * Checks if raw prompt text begins with '!' to send the task directly to Rascunhos.
- * Returns whether the prefix exists, its exact [start, end] range, and the text without it.
+ * Checks if raw prompt text contains a leading draft '!' marker (standalone or combined
+ * with inline #tags and :1/:2/:3 priority tokens such as !#teste:2 foo, #teste! foo,
+ * or :2!#teste foo) to send the task directly to Rascunhos.
  */
 export function extractDraftPrefix(rawText) {
   const text = String(rawText || '');
-  const match = /^\s*(!+)\s*/.exec(text);
-  if (!match) {
+  let cursor = 0;
+  let bangRange = null;
+
+  // Walk the leading syntax cluster (whitespace, !+, #tag, :1/:2/:3)
+  while (cursor < text.length) {
+    const slice = text.slice(cursor);
+    const wsMatch = /^\s+/.exec(slice);
+    if (wsMatch) {
+      cursor += wsMatch[0].length;
+      continue;
+    }
+    const bangMatch = /^(!+)/.exec(slice);
+    if (bangMatch) {
+      if (!bangRange) {
+        bangRange = [cursor, cursor + bangMatch[1].length];
+      }
+      cursor += bangMatch[1].length;
+      continue;
+    }
+    const tagMatch = /^(#[a-zA-Z0-9À-ÿ_-]+)/.exec(slice);
+    if (tagMatch) {
+      cursor += tagMatch[1].length;
+      continue;
+    }
+    const prioMatch = /^:([123])(?![a-zA-Z0-9À-ÿ_])/.exec(slice);
+    if (prioMatch) {
+      cursor += prioMatch[0].length;
+      continue;
+    }
+    break;
+  }
+
+  if (!bangRange) {
     return { isDraft: false, range: null, bangRange: null, strippedText: text };
   }
-  const bangStart = match[0].indexOf('!');
-  const bangEnd = bangStart + match[1].length;
+
+  const strippedText = (text.slice(0, bangRange[0]) + ' ' + text.slice(bangRange[1]))
+    .replace(/\s+/g, ' ')
+    .trim();
+
   return {
     isDraft: true,
-    range: [0, match[0].length],
-    bangRange: [bangStart, bangEnd],
-    strippedText: text.slice(match[0].length),
+    range: bangRange,
+    bangRange,
+    strippedText,
+  };
+}
+
+function cleanStepTitle(raw, isLast) {
+  let s = String(raw || '').replace(/\s+/g, ' ').trim();
+  s = s.replace(/^[,;:\-\s]+/, '').replace(/[,;\s]+$/, '');
+  if (!isLast) {
+    s = s.replace(/,?\s+e$/i, '').trim();
+  }
+  return s.trim();
+}
+
+/**
+ * Extracts natural-language numbered steps from prompt text, such as:
+ * "Lista de compras: 1. 4 ovos, 2. 1 caixa de leite, 3. trigo"
+ * Steps are returned sorted ascending by their numeric marker.
+ */
+export function extractInlineSteps(rawText, preMaskedRanges = null) {
+  const text = String(rawText || '');
+  if (!text) return { steps: [], range: null, markerRanges: [] };
+
+  const maskRangeLocal = (str, s, e) =>
+    str.slice(0, s) + ' '.repeat(Math.max(0, e - s)) + str.slice(e);
+
+  let cleanText = text;
+  if (Array.isArray(preMaskedRanges)) {
+    for (const [s, e] of preMaskedRanges) {
+      cleanText = maskRangeLocal(cleanText, s, e);
+    }
+  } else {
+    const draft = extractDraftPrefix(text);
+    if (draft.isDraft && draft.range) {
+      cleanText = maskRangeLocal(cleanText, draft.range[0], draft.range[1]);
+    }
+    const prio = extractInlinePriority(text);
+    for (const [s, e] of prio.ranges) {
+      cleanText = maskRangeLocal(cleanText, s, e);
+    }
+    const tags = extractInlineTags(text);
+    for (const [s, e] of tags.ranges) {
+      cleanText = maskRangeLocal(cleanText, s, e);
+    }
+  }
+
+  const markerRe = /(?:^|[\s,;:\-–])(\d{1,2})([.)])\s+/g;
+  const markers = [];
+  let match;
+  while ((match = markerRe.exec(cleanText)) !== null) {
+    const numStr = match[1];
+    const num = parseInt(numStr, 10);
+    if (!Number.isInteger(num) || num < 0) continue;
+    const numOffset = match[0].indexOf(numStr);
+    const tokenStart = match.index + numOffset;
+    const bodyStart = match.index + match[0].length;
+    markers.push({
+      num,
+      order: markers.length,
+      tokenStart,
+      markerEnd: tokenStart + numStr.length + 1,
+      bodyStart,
+    });
+  }
+
+  if (markers.length === 0) {
+    return { steps: [], range: null, markerRanges: [] };
+  }
+
+  // Require at least 2 numbered items, OR a single "1." explicitly introduced by ":"
+  const beforeFirst = cleanText.slice(0, markers[0].tokenStart);
+  const introducedByColon = /:\s*$/.test(beforeFirst);
+  if (markers.length < 2 && !(markers.length === 1 && markers[0].num === 1 && introducedByColon)) {
+    return { steps: [], range: null, markerRanges: [] };
+  }
+
+  const parsedItems = [];
+  const stepHighlightRanges = [];
+  for (let i = 0; i < markers.length; i++) {
+    const cur = markers[i];
+    const next = markers[i + 1];
+    const rawSlice = cleanText.slice(cur.bodyStart, next ? next.tokenStart : cleanText.length);
+    const title = cleanStepTitle(rawSlice, i === markers.length - 1);
+    if (title) {
+      parsedItems.push({ num: cur.num, order: cur.order, title });
+      let trimmedSlice = rawSlice.replace(/[,;\s]+$/, '');
+      if (i < markers.length - 1) {
+        trimmedSlice = trimmedSlice.replace(/,?\s+e$/i, '').replace(/[,;\s]+$/, '');
+      }
+      const itemEnd = Math.max(cur.markerEnd, cur.bodyStart + trimmedSlice.length);
+      stepHighlightRanges.push([cur.tokenStart, itemEnd]);
+    }
+  }
+
+  if (parsedItems.length === 0) {
+    return { steps: [], range: null, markerRanges: [] };
+  }
+  if (markers.length >= 2 && parsedItems.length < 2) {
+    return { steps: [], range: null, markerRanges: [] };
+  }
+
+  // Sort by the explicit numeric marker ascending, keeping typing order for ties
+  parsedItems.sort((a, b) => (a.num !== b.num ? a.num - b.num : a.order - b.order));
+
+  const sepMatch = /[:\-–]?\s*$/.exec(beforeFirst);
+  const rangeStart = sepMatch ? sepMatch.index : markers[0].tokenStart;
+  const steps = parsedItems.map((item) => ({
+    title: item.title,
+    completed: false,
+  }));
+
+  return {
+    steps,
+    range: [rangeStart, text.length],
+    markerRanges: stepHighlightRanges,
   };
 }
 
@@ -236,7 +459,7 @@ export function extractDraftPrefix(rawText) {
  * Parses Portuguese natural language scheduling expressions and inline #tags from a task prompt.
  * Returns detected dueDate, dueTime, recurrence, tagNames, cleanTitle, isDraftPrefix, and matched snippets.
  */
-export function parseNaturalSchedule(rawText, now = new Date()) {
+export function parseNaturalSchedule(rawText, now = new Date(), { ignoreSteps = false } = {}) {
   const text = String(rawText || '');
   const normalized = stripAccentsWithMap(text);
   const today = toDateStr(now);
@@ -259,12 +482,34 @@ export function parseNaturalSchedule(rawText, now = new Date()) {
     scanBase = maskRange(scanBase, draftPrefix.range[0], draftPrefix.range[1]);
   }
 
+  // Mask inline :1/:2/:3 priority markers anywhere in the text
+  const inlinePriority = extractInlinePriority(text);
+  for (const tok of inlinePriority.tokens) {
+    ranges.push([tok.start, tok.end]);
+    matches.push({ text: tok.text, label: tok.label, kind: 'priority' });
+    scanBase = maskRange(scanBase, tok.start, tok.end);
+  }
+
   // Mask inline #tags first so e.g. #hoje or #segunda are never misread as dates
   const inlineTags = extractInlineTags(text);
   for (const [s, e] of inlineTags.ranges) {
     ranges.push([s, e]);
     matches.push({ text: text.slice(s, e), label: text.slice(s, e).toLowerCase(), kind: 'tag' });
     scanBase = maskRange(scanBase, s, e);
+  }
+
+  // Extract inline numbered steps ("Lista: 1. ovos, 2. leite") after masking syntax tokens
+  const inlineSteps = ignoreSteps
+    ? { steps: [], range: null, markerRanges: [] }
+    : extractInlineSteps(text, ranges);
+  if (inlineSteps.steps.length > 0 && inlineSteps.range) {
+    ranges.push(inlineSteps.range);
+    matches.push({
+      text: text.slice(inlineSteps.range[0], inlineSteps.range[1]).trim(),
+      label: `${inlineSteps.steps.length} ${inlineSteps.steps.length === 1 ? 'passo' : 'passos'}`,
+      kind: 'steps',
+    });
+    scanBase = maskRange(scanBase, inlineSteps.range[0], inlineSteps.range[1]);
   }
 
   const record = (match, label, kind) => {
@@ -798,10 +1043,22 @@ export function parseNaturalSchedule(rawText, now = new Date()) {
     dueDate,
     dueTime,
     recurrence,
+    priority: inlinePriority.priority,
+    priorityLabel: inlinePriority.label,
     tagNames: inlineTags.tagNames,
+    steps: inlineSteps.steps,
+    stepMarkerRanges: inlineSteps.markerRanges,
     isDraftPrefix: draftPrefix.isDraft,
     cleanTitle: cleanTitle || draftPrefix.strippedText.trim() || text.trim(),
     matches,
-    hasDetection: Boolean(dueDate || dueTime || recurrence || inlineTags.tagNames.length || draftPrefix.isDraft),
+    hasDetection: Boolean(
+      dueDate ||
+        dueTime ||
+        recurrence ||
+        inlinePriority.priority ||
+        inlineTags.tagNames.length ||
+        inlineSteps.steps.length ||
+        draftPrefix.isDraft
+    ),
   };
 }

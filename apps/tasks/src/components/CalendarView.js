@@ -70,11 +70,80 @@ export function createCalendarView(promptComposer) {
     }
   }
 
+  let gridResizeObserver = null;
+
+  function fitCalendarDayDots(dotsWrap, orderedTasks) {
+    const total = orderedTasks.length;
+    if (total === 0) return;
+
+    const renderRange = (count, remaining = 0, compact = false) => {
+      dotsWrap.innerHTML = '';
+      dotsWrap.classList.toggle('is-compact', compact);
+      for (let i = 0; i < count; i++) {
+        const t = orderedTasks[i];
+        const color = PRIORITIES[t.priority]?.color || '#a9dc76';
+        dotsWrap.appendChild(
+          el('span', {
+            className: 'calendar-dot',
+            style: `background-color: ${color};`,
+          })
+        );
+      }
+      if (remaining > 0) {
+        dotsWrap.appendChild(
+          el('span', {
+            className: 'calendar-dot-more',
+            text: `+${remaining}`,
+          })
+        );
+      }
+    };
+
+    const fits = () =>
+      dotsWrap.scrollHeight <= dotsWrap.clientHeight + 1 &&
+      dotsWrap.scrollWidth <= dotsWrap.clientWidth + 1;
+
+    // First try showing every task dot inside the available blank space
+    renderRange(total, 0, false);
+    if (dotsWrap.clientWidth === 0 || dotsWrap.clientHeight === 0) {
+      // Not laid out yet; fall back to compact preview until ResizeObserver runs
+      const compactCount = Math.min(3, total);
+      renderRange(compactCount, total > 3 ? total - 3 : 0, true);
+      return;
+    }
+    if (fits()) return;
+
+    // If not all dots fit, try filling space with as many dots as fit + "+N"
+    // Otherwise fall back to the classic compact "3 dots +N" behavior
+    let bestFit = -1;
+    for (let count = total - 1; count >= 3; count--) {
+      renderRange(count, total - count, false);
+      if (fits()) {
+        bestFit = count;
+        break;
+      }
+    }
+
+    if (bestFit >= 3) {
+      return;
+    }
+
+    const compactCount = Math.min(3, total);
+    renderRange(compactCount, total > 3 ? total - 3 : 0, true);
+  }
+
   function renderCalendarGrid() {
+    if (gridResizeObserver) {
+      gridResizeObserver.disconnect();
+      gridResizeObserver = null;
+    }
     calendarCard.innerHTML = '';
 
     const monthTitle = formatMonthYear(currentYear, currentMonth);
-    const dateMap = store.getTasksDateMap();
+    const monthDays = getCalendarMonthDays(currentYear, currentMonth);
+    const rangeStart = monthDays.length > 0 ? monthDays[0].dateStr : null;
+    const rangeEnd = monthDays.length > 0 ? monthDays[monthDays.length - 1].dateStr : null;
+    const dateMap = store.getTasksDateMap(rangeStart, rangeEnd);
 
     // Calendar Navigation Bar
     const navBar = el('div', { className: 'calendar-nav-bar' }, [
@@ -152,12 +221,14 @@ export function createCalendarView(promptComposer) {
 
     // Days grid
     const daysGrid = el('div', { className: 'calendar-grid', role: 'grid' });
-    const monthDays = getCalendarMonthDays(currentYear, currentMonth);
+    const dotEntries = [];
 
     for (const day of monthDays) {
       const isSelected = day.dateStr === selectedDate;
       const tasksOnDay = dateMap.get(day.dateStr) || [];
       const activeTasks = tasksOnDay.filter((t) => !t.completed);
+      const completedTasks = tasksOnDay.filter((t) => t.completed);
+      const orderedTasks = [...activeTasks, ...completedTasks];
       const hasTasks = tasksOnDay.length > 0;
 
       const dayCell = el('button', {
@@ -192,26 +263,8 @@ export function createCalendarView(promptComposer) {
 
       if (hasTasks) {
         const dotsWrap = el('div', { className: 'calendar-day-dots' });
-        // Display up to 3 colored priority dots
-        const displayed = activeTasks.length > 0 ? activeTasks.slice(0, 3) : tasksOnDay.slice(0, 3);
-        for (const t of displayed) {
-          const color = PRIORITIES[t.priority]?.color || '#a9dc76';
-          dotsWrap.appendChild(
-            el('span', {
-              className: 'calendar-dot',
-              style: `background-color: ${color};`,
-            })
-          );
-        }
-        if (tasksOnDay.length > 3) {
-          dotsWrap.appendChild(
-            el('span', {
-              className: 'calendar-dot-more',
-              text: `+${tasksOnDay.length - 3}`,
-            })
-          );
-        }
         dayCell.appendChild(dotsWrap);
+        dotEntries.push({ dotsWrap, orderedTasks });
       }
 
       daysGrid.appendChild(dayCell);
@@ -220,6 +273,34 @@ export function createCalendarView(promptComposer) {
     calendarCard.appendChild(navBar);
     calendarCard.appendChild(weekdaysRow);
     calendarCard.appendChild(daysGrid);
+
+    const refitAll = () => {
+      if (!calendarCard.isConnected) return;
+      for (const entry of dotEntries) {
+        fitCalendarDayDots(entry.dotsWrap, entry.orderedTasks);
+      }
+    };
+
+    if (calendarCard.isConnected) {
+      refitAll();
+    } else if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(refitAll);
+    }
+    if (typeof ResizeObserver === 'function' && dotEntries.length > 0) {
+      let lastWidth = 0;
+      gridResizeObserver = new ResizeObserver((entries) => {
+        if (!calendarCard.isConnected) {
+          gridResizeObserver?.disconnect();
+          gridResizeObserver = null;
+          return;
+        }
+        const width = Math.round(entries[0]?.contentRect?.width || 0);
+        if (width === lastWidth) return;
+        lastWidth = width;
+        refitAll();
+      });
+      gridResizeObserver.observe(daysGrid);
+    }
   }
 
   // View Top Header

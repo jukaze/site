@@ -862,13 +862,24 @@
   padding: 2px 4px;
   font-family: var(--font-body);
   font-size: 0.96875rem;
+  font-weight: 400;
+  font-style: normal;
+  font-variant-ligatures: none;
+  font-kerning: none;
+  font-feature-settings: normal;
   line-height: 22px;
-  letter-spacing: 0.005em;
+  letter-spacing: 0;
+  word-spacing: 0;
+  text-indent: 0;
+  text-transform: none;
+  text-rendering: auto;
   white-space: pre;
+  word-break: normal;
   word-wrap: normal;
   overflow-wrap: normal;
   border: 0;
   margin: 0;
+  box-sizing: border-box;
 }
 
 .prompt-highlight-layer {
@@ -878,20 +889,64 @@
   user-select: none;
 }
 
+.prompt-highlight-layer mark {
+  font: inherit;
+  font-weight: 400;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 3px;
+  box-shadow: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.prompt-highlight-layer mark.is-adj-left {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.prompt-highlight-layer mark.is-adj-right {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
 .prompt-tag-highlight {
   color: var(--mono-purple);
   background: var(--mono-purple-soft);
-  box-shadow: 0 0 0 2px var(--mono-purple-soft);
-  border-radius: 3px;
-  font-weight: 500;
 }
 
 .prompt-draft-highlight {
   color: var(--mono-orange);
   background: var(--mono-orange-soft);
-  box-shadow: 0 0 0 2px var(--mono-orange-soft);
+}
+
+.prompt-priority-highlight {
   border-radius: 3px;
-  font-weight: 700;
+}
+
+.prompt-priority-highlight--low {
+  color: var(--priority-low);
+  background: var(--mono-green-soft);
+}
+
+.prompt-priority-highlight--medium {
+  color: var(--priority-medium);
+  background: var(--mono-orange-soft);
+}
+
+.prompt-priority-highlight--high {
+  color: var(--priority-high);
+  background: var(--mono-red-soft);
+}
+
+.prompt-step-highlight {
+  color: var(--mono-cyan);
+  background: var(--mono-cyan-soft);
 }
 
 .prompt-textarea {
@@ -956,6 +1011,22 @@
 
 .prompt-detected-item--draft {
   color: var(--mono-orange);
+}
+
+.prompt-detected-item--priority-low {
+  color: var(--priority-low);
+}
+
+.prompt-detected-item--priority-medium {
+  color: var(--priority-medium);
+}
+
+.prompt-detected-item--priority-high {
+  color: var(--priority-high);
+}
+
+.prompt-detected-item--steps {
+  color: var(--mono-cyan);
 }
 
 .prompt-detected-remove {
@@ -1028,6 +1099,7 @@
 
 .prompt-tool-btn[data-tool="schedule"].is-set svg { color: var(--mono-cyan); }
 .prompt-tool-btn[data-tool="tags"].is-set svg { color: var(--mono-purple); }
+.prompt-tool-btn[data-tool="steps"].is-set svg { color: var(--mono-cyan); }
 .prompt-tool-btn[data-tool="draft"].is-set svg { color: var(--mono-orange); }
 .prompt-tool-btn[data-priority="low"] svg { color: var(--priority-low); }
 .prompt-tool-btn[data-priority="medium"] svg { color: var(--priority-medium); }
@@ -2006,11 +2078,22 @@
 .calendar-day-dots {
   display: flex;
   align-items: center;
+  align-content: center;
   justify-content: center;
-  flex-wrap: nowrap;
-  gap: 3px;
-  min-height: 8px;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
   max-width: 100%;
+  padding: 4px 4px 0;
+  overflow: hidden;
+}
+
+.calendar-day-dots.is-compact {
+  flex-wrap: nowrap;
+  align-content: flex-end;
+  gap: 3px;
 }
 
 .calendar-dot {
@@ -2025,6 +2108,7 @@
   font-weight: 700;
   color: var(--text-dim);
   line-height: 1;
+  flex-shrink: 0;
 }
 
 @media (max-width: 640px) {
@@ -2044,8 +2128,8 @@
   .calendar-day {
     border-radius: var(--radius-sm);
     padding: 4px 1px;
-    justify-content: center;
-    gap: 3px;
+    justify-content: space-between;
+    gap: 2px;
   }
 
   .calendar-day-num {
@@ -2054,6 +2138,11 @@
 
   .calendar-today-badge {
     display: none;
+  }
+
+  .calendar-day-dots {
+    gap: 3px;
+    padding: 2px 2px 0;
   }
 
   .calendar-dot {

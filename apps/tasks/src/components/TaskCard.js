@@ -83,7 +83,7 @@ function openTaskMenu(anchorOrPoint, task, mode) {
             closeTaskMenu();
             openScheduleModal({
               title: 'Reagendar tarefa',
-              date: task.dueDate,
+              date: task.originalDueDate || task.dueDate,
               time: task.dueTime,
               recurrence: task.recurrence,
               onConfirm: ({ dueDate, dueTime, recurrence }) => {
@@ -301,6 +301,16 @@ function confirmIncompleteSteps(task, onConfirm) {
 }
 
 function handleCompleteAction(task) {
+  if (task.isProjectedOccurrence) {
+    const currentTask = store.getTaskById(task.id) || task;
+    openConfirmModal({
+      title: 'Ocorrência futura prevista',
+      message: `Esta é uma previsão para ${formatDateLabel(task.dueDate, task.dueTime)}. Deseja concluir a ocorrência atual (${formatDateLabel(currentTask.dueDate, currentTask.dueTime)}) e avançar a recorrência?`,
+      confirmLabel: 'Concluir atual',
+      onConfirm: () => confirmIncompleteSteps(currentTask, (confirmed) => executeCompleteAction(confirmed)),
+    });
+    return;
+  }
   confirmIncompleteSteps(task, (currentTask) => executeCompleteAction(currentTask));
 }
 
@@ -393,6 +403,19 @@ function attachSwipeGestures(shell, card, bg, task) {
       if (finalX > 0) {
         // Right swipe -> archive/complete
         const currentTask = store.getTaskById(task.id) || task;
+        if (task.isProjectedOccurrence) {
+          reset();
+          openConfirmModal({
+            title: 'Ocorrência futura prevista',
+            message: `Esta é uma previsão para ${formatDateLabel(task.dueDate, task.dueTime)}. Deseja arquivar a ocorrência atual (${formatDateLabel(currentTask.dueDate, currentTask.dueTime)}) e avançar a recorrência?`,
+            confirmLabel: 'Arquivar atual',
+            onConfirm: () =>
+              confirmIncompleteSteps(currentTask, (confirmedTask) =>
+                executeArchiveAction(confirmedTask, reset)
+              ),
+          });
+          return;
+        }
         const progress = getStepProgress(currentTask);
         if (!currentTask.completed && progress && progress.remaining > 0) {
           reset();
@@ -515,6 +538,12 @@ export function createTaskCard(task, { mode = 'default', tagsById = store.getTag
     );
   }
 
+  if (task.isProjectedOccurrence) {
+    pushMeta(
+      el('span', { className: 'task-meta-item task-meta-item--details', text: 'Prevista' })
+    );
+  }
+
   if (hasDetails) {
     pushMeta(
       el('span', { className: 'task-meta-item task-meta-item--details', title: 'Esta tarefa possui detalhes adicionais' }, [
@@ -605,6 +634,10 @@ export function createTaskCard(task, { mode = 'default', tagsById = store.getTag
                   onClick: (e) => {
                     e.stopPropagation();
                     if (mode === 'trash') return;
+                    if (task.isProjectedOccurrence) {
+                      showToast('Abra a tarefa recorrente para alterar os passos da série.');
+                      return;
+                    }
                     store.toggleTaskStep(task.id, step.id);
                   },
                 },
