@@ -271,3 +271,60 @@ export function startInlineEdit(td, editorEl, onCommit) {
   editorEl.addEventListener("blur", commit);
   if (editorEl.tagName === "SELECT") editorEl.addEventListener("change", commit);
 }
+
+let loadingDepth = 0;
+
+export function isAppLoading() {
+  return loadingDepth > 0;
+}
+
+function nextPaint() {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  });
+}
+
+function getOrCreateScopedOverlay(container) {
+  let overlay = container.querySelector(":scope > .app-loading-overlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.className = "app-loading-overlay is-scoped hidden";
+    overlay.setAttribute("role", "status");
+    overlay.setAttribute("aria-live", "polite");
+    overlay.innerHTML =
+      `<span class="app-loading-spinner" aria-hidden="true"></span>` +
+      `<span class="app-loading-text"></span>`;
+    container.appendChild(overlay);
+  }
+  return overlay;
+}
+
+export async function withLoading(message, task, options = {}) {
+  const { container = null, minMs = 380 } = options;
+  const scoped = container && typeof container.querySelector === "function";
+  const overlay = scoped ? getOrCreateScopedOverlay(container) : els.appLoadingOverlay;
+  const textEl = overlay ? overlay.querySelector(".app-loading-text") : null;
+
+  if (textEl) textEl.textContent = message || "Carregando...";
+  if (scoped) container.classList.add("loading-host");
+  if (overlay) overlay.classList.remove("hidden");
+
+  loadingDepth += 1;
+  const startTime = performance.now();
+
+  try {
+    await nextPaint();
+    const result = await task();
+    const elapsed = performance.now() - startTime;
+    if (elapsed < minMs) {
+      await new Promise((resolve) => setTimeout(resolve, minMs - elapsed));
+    }
+    return result;
+  } finally {
+    loadingDepth = Math.max(0, loadingDepth - 1);
+    if (overlay) overlay.classList.add("hidden");
+    if (scoped && !container.querySelector(":scope > .app-loading-overlay:not(.hidden)")) {
+      container.classList.remove("loading-host");
+    }
+  }
+}

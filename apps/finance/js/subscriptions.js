@@ -11,7 +11,8 @@ import {
   setStatus,
   showFeedback,
   showTopToast,
-  startInlineEdit
+  startInlineEdit,
+  withLoading
 } from "./utils.js";
 import { updateCardMarquees } from "./marquee.js";
 import { hooks } from "./actions.js";
@@ -561,8 +562,10 @@ export function initSubscriptionEvents() {
       return;
     }
 
-    pending.forEach(launchSubscription);
-    hooks.renderAll(true);
+    await withLoading("Lançando mensalidades...", () => {
+      pending.forEach(launchSubscription);
+      hooks.renderAll(true);
+    });
     setStatus(`Mensalidades lançadas: ${cardCount} em Cartão de Crédito e ${txCount} em Lançamentos.`);
   });
 
@@ -574,8 +577,10 @@ export function initSubscriptionEvents() {
       { title: "Iniciar novo mês", confirmLabel: "Reiniciar" }
     );
     if (!ok) return;
-    active.forEach((s) => { s.paid = false; });
-    hooks.renderAll(true);
+    await withLoading("Reiniciando mensalidades...", () => {
+      active.forEach((s) => { s.paid = false; });
+      hooks.renderAll(true);
+    });
     setStatus("Pagamentos das mensalidades reiniciados para o novo mês.");
   });
 }

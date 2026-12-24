@@ -17,7 +17,8 @@ import {
   requestConfirm,
   setStatus,
   showTopToast,
-  timestampForFilename
+  timestampForFilename,
+  withLoading
 } from "./utils.js";
 import { applyThemeMode } from "./pwa.js";
 import { exportWorkbookXlsx } from "./xlsx.js";
@@ -364,9 +365,11 @@ function importJsonFile(file) {
         }
       }
 
-      applyPayload(data);
-      hooks.renderAll(true);
-      hooks.closeSettingsModal();
+      await withLoading("Importando backup JSON...", () => {
+        applyPayload(data);
+        hooks.renderAll(true);
+        hooks.closeSettingsModal();
+      });
       setStatus(`Dados importados com sucesso de "${file.name}".`);
       showTopToast(`Dados importados de "${file.name}".`, "success");
     } catch (err) {
@@ -381,53 +384,47 @@ function importJsonFile(file) {
 
 export function initStorageEvents() {
   els.btnExportJson.addEventListener("click", () => {
-    const payload = buildExportPayload();
-    const json = JSON.stringify(payload, null, 2);
-    const blob = new Blob([json], { type: "application/json;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `financas_backup_${timestampForFilename()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setStatus("Backup JSON exportado com sucesso.");
-    showTopToast("Backup JSON exportado com sucesso.", "success");
+    withLoading("Gerando backup JSON...", () => {
+      const payload = buildExportPayload();
+      const json = JSON.stringify(payload, null, 2);
+      const blob = new Blob([json], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `financas_backup_${timestampForFilename()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }).then(() => {
+      setStatus("Backup JSON exportado com sucesso.");
+      showTopToast("Backup JSON exportado com sucesso.", "success");
+    });
   });
 
   els.btnExportCsv.addEventListener("click", () => {
     const scope = els.csvExportScope.value;
-    let rows = [];
-    let filePrefix = "financas";
 
-    if (scope === "transactions") {
-      if (!state.transactions.length) {
-        showTopToast("Não há lançamentos para exportar.", "cancel");
-        return;
-      }
-      rows = buildTransactionCsvRows(state.transactions);
-      filePrefix = "financas_lancamentos";
-    } else if (scope === "transactions_filtered") {
-      if (!state.filtered.length) {
-        showTopToast("Não há lançamentos filtrados para exportar.", "cancel");
-        return;
-      }
-      rows = buildTransactionCsvRows(state.filtered);
-      filePrefix = "financas_lancamentos_filtrados";
-    } else if (scope === "credit") {
-      if (!state.creditPurchases.length) {
-        showTopToast("Não há compras no cartão para exportar.", "cancel");
-        return;
-      }
-      rows = buildCreditCsvRows();
-      filePrefix = "financas_cartao";
-    } else if (scope === "subscriptions") {
-      if (!state.subscriptions.length) {
-        showTopToast("Não há mensalidades para exportar.", "cancel");
-        return;
-      }
-      rows = buildSubscriptionsCsvRows();
-      filePrefix = "financas_mensalidades";
-    } else {
+    if (scope === "transactions" && !state.transactions.length) {
+      showTopToast("Não há lançamentos para exportar.", "cancel");
+      return;
+    }
+    if (scope === "transactions_filtered" && !state.filtered.length) {
+      showTopToast("Não há lançamentos filtrados para exportar.", "cancel");
+      return;
+    }
+    if (scope === "credit" && !state.creditPurchases.length) {
+      showTopToast("Não há compras no cartão para exportar.", "cancel");
+      return;
+    }
+    if (scope === "subscriptions" && !state.subscriptions.length) {
+      showTopToast("Não há mensalidades para exportar.", "cancel");
+      return;
+    }
+    if (
+      scope !== "transactions" &&
+      scope !== "transactions_filtered" &&
+      scope !== "credit" &&
+      scope !== "subscriptions"
+    ) {
       const totalAll =
         state.transactions.length +
         state.creditPurchases.length +
@@ -436,54 +433,74 @@ export function initStorageEvents() {
         showTopToast("Não há dados cadastrados para exportar.", "cancel");
         return;
       }
-
-      rows.push(["[LANÇAMENTOS]"]);
-      if (state.transactions.length) {
-        rows.push(...buildTransactionCsvRows(state.transactions));
-      } else {
-        rows.push(["Nenhum lançamento cadastrado"]);
-      }
-
-      rows.push([""], ["[CARTÃO DE CRÉDITO]"]);
-      if (state.creditPurchases.length) {
-        rows.push(...buildCreditCsvRows());
-      } else {
-        rows.push(["Nenhuma compra no cartão cadastrada"]);
-      }
-
-      rows.push([""], ["[MENSALIDADES]"]);
-      if (state.subscriptions.length) {
-        rows.push(...buildSubscriptionsCsvRows());
-      } else {
-        rows.push(["Nenhuma mensalidade cadastrada"]);
-      }
-
-      filePrefix = "financas_completo";
     }
 
-    const csvContent = "\uFEFF" + rows.map((r) => r.map(csvEscape).join(";")).join("\r\n");
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${filePrefix}_${timestampForFilename()}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    withLoading("Exportando planilha CSV...", () => {
+      let rows = [];
+      let filePrefix = "financas";
 
-    setStatus("Planilha CSV exportada com sucesso.");
-    showTopToast("Planilha CSV exportada com sucesso.", "success");
+      if (scope === "transactions") {
+        rows = buildTransactionCsvRows(state.transactions);
+        filePrefix = "financas_lancamentos";
+      } else if (scope === "transactions_filtered") {
+        rows = buildTransactionCsvRows(state.filtered);
+        filePrefix = "financas_lancamentos_filtrados";
+      } else if (scope === "credit") {
+        rows = buildCreditCsvRows();
+        filePrefix = "financas_cartao";
+      } else if (scope === "subscriptions") {
+        rows = buildSubscriptionsCsvRows();
+        filePrefix = "financas_mensalidades";
+      } else {
+        rows.push(["[LANÇAMENTOS]"]);
+        if (state.transactions.length) {
+          rows.push(...buildTransactionCsvRows(state.transactions));
+        } else {
+          rows.push(["Nenhum lançamento cadastrado"]);
+        }
+
+        rows.push([""], ["[CARTÃO DE CRÉDITO]"]);
+        if (state.creditPurchases.length) {
+          rows.push(...buildCreditCsvRows());
+        } else {
+          rows.push(["Nenhuma compra no cartão cadastrada"]);
+        }
+
+        rows.push([""], ["[MENSALIDADES]"]);
+        if (state.subscriptions.length) {
+          rows.push(...buildSubscriptionsCsvRows());
+        } else {
+          rows.push(["Nenhuma mensalidade cadastrada"]);
+        }
+
+        filePrefix = "financas_completo";
+      }
+
+      const csvContent = "\uFEFF" + rows.map((r) => r.map(csvEscape).join(";")).join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${filePrefix}_${timestampForFilename()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }).then(() => {
+      setStatus("Planilha CSV exportada com sucesso.");
+      showTopToast("Planilha CSV exportada com sucesso.", "success");
+    });
   });
 
   if (els.btnExportExcel) {
     els.btnExportExcel.addEventListener("click", () => {
       const scope = els.csvExportScope.value;
-      const result = exportWorkbookXlsx(scope);
-      if (!result.ok) {
-        showTopToast(result.message, "cancel");
-        return;
-      }
-      setStatus("Planilha Excel (.xlsx) exportada com sucesso.");
-      showTopToast("Planilha Excel (.xlsx) exportada com sucesso.", "success");
+      withLoading("Gerando planilha Excel...", () => exportWorkbookXlsx(scope)).then((result) => {
+        if (!result.ok) {
+          showTopToast(result.message, "cancel");
+          return;
+        }
+        setStatus("Planilha Excel (.xlsx) exportada com sucesso.");
+        showTopToast("Planilha Excel (.xlsx) exportada com sucesso.", "success");
+      });
     });
   }
 

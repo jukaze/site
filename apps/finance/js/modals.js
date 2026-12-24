@@ -10,6 +10,7 @@ import {
   applyDateToTransaction,
   escapeHTML,
   formatCurrency,
+  isAppLoading,
   monthLabel,
   normalizeStr,
   parseDateYMD,
@@ -20,7 +21,8 @@ import {
   showFeedback,
   showTopToast,
   syncBodyModalLock,
-  todayISO
+  todayISO,
+  withLoading
 } from "./utils.js";
 import { populateCCCardSelect, syncPurchaseStartCycleSelect } from "./credit.js";
 import {
@@ -715,6 +717,7 @@ export function initModalEvents() {
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    if (isAppLoading()) return;
     if (isPickerOpen()) {
       closeActivePicker();
     } else if (els.confirmModal && !els.confirmModal.classList.contains("hidden")) {
@@ -773,11 +776,19 @@ export function initModalEvents() {
     }
 
     const groupSame = Boolean(els.pdfGroupSame.checked);
-    exportTransactionsPdf(list, period, { groupSame });
-    closePdfModal();
-    const modeLabel = groupSame ? " (agrupado)" : "";
-    setStatus(`Relatório PDF${modeLabel} exportado: ${period.label} (${list.length} lançamento(s)).`);
-    showTopToast(`PDF${modeLabel} exportado com ${list.length} lançamento(s).`, "success");
+    const pdfDialog = els.pdfExportModal.querySelector(".modal-dialog");
+    withLoading(
+      "Gerando relatório PDF...",
+      () => {
+        exportTransactionsPdf(list, period, { groupSame });
+      },
+      { container: pdfDialog }
+    ).then(() => {
+      closePdfModal();
+      const modeLabel = groupSame ? " (agrupado)" : "";
+      setStatus(`Relatório PDF${modeLabel} exportado: ${period.label} (${list.length} lançamento(s)).`);
+      showTopToast(`PDF${modeLabel} exportado com ${list.length} lançamento(s).`, "success");
+    });
   });
 
   // Salvar edição: Lançamento

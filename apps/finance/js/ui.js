@@ -5,7 +5,7 @@ import {
   isPurchaseActiveInCurrentMonth,
   state
 } from "./state.js";
-import { formatCurrency, requestConfirm, setStatus } from "./utils.js";
+import { formatCurrency, requestConfirm, setStatus, withLoading } from "./utils.js";
 import { renderCCProjectionChart, renderDonutChart, renderMonthlyChart } from "./charts.js";
 import { updateCardMarquees } from "./marquee.js";
 import { cycleThemeMode, getSystemTheme } from "./pwa.js";
@@ -330,15 +330,19 @@ export function initUIEvents() {
 
   if (els.cfgGroupTxBeta) {
     els.cfgGroupTxBeta.addEventListener("change", () => {
-      state.groupTransactionsBeta = els.cfgGroupTxBeta.checked;
-      state.page = 1;
-      state.compactTxPage = 1;
-      renderAll(true);
-      setStatus(
-        state.groupTransactionsBeta
-          ? "Agrupamento automático (Beta) ativado."
-          : "Agrupamento automático (Beta) desativado."
-      );
+      const enabled = els.cfgGroupTxBeta.checked;
+      withLoading(enabled ? "Agrupando lançamentos..." : "Desagrupando lançamentos...", () => {
+        state.groupTransactionsBeta = enabled;
+        state.page = 1;
+        state.compactTxPage = 1;
+        renderAll(true);
+      }).then(() => {
+        setStatus(
+          state.groupTransactionsBeta
+            ? "Agrupamento automático (Beta) ativado."
+            : "Agrupamento automático (Beta) desativado."
+        );
+      });
     });
   }
 
@@ -409,21 +413,23 @@ export function initUIEvents() {
       }
     );
     if (!ok) return;
-    state.transactions = [];
-    state.creditPurchases = [];
-    state.subscriptions = [];
-    state.creditCards = [];
-    ensureDefaultCardsIfNeeded();
-    state.selectedCardId = "all";
-    state.monthFilter = null;
-    state.ignoredSimilarGroups = [];
-    state.page = 1;
-    state.compactTxPage = 1;
-    els.manualFeedback.textContent = "";
-    els.ccFeedback.textContent = "";
-    els.subFeedback.textContent = "";
-    renderAll(true);
-    hooks.closeSettingsModal();
+    await withLoading("Apagando dados...", () => {
+      state.transactions = [];
+      state.creditPurchases = [];
+      state.subscriptions = [];
+      state.creditCards = [];
+      ensureDefaultCardsIfNeeded();
+      state.selectedCardId = "all";
+      state.monthFilter = null;
+      state.ignoredSimilarGroups = [];
+      state.page = 1;
+      state.compactTxPage = 1;
+      els.manualFeedback.textContent = "";
+      els.ccFeedback.textContent = "";
+      els.subFeedback.textContent = "";
+      renderAll(true);
+      hooks.closeSettingsModal();
+    });
     setStatus("Todos os dados foram apagados.");
   });
 }

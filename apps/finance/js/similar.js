@@ -3,10 +3,12 @@ import { state } from "./state.js";
 import {
   escapeHTML,
   formatCurrency,
+  isAppLoading,
   normalizeStr,
   setStatus,
   showTopToast,
-  syncBodyModalLock
+  syncBodyModalLock,
+  withLoading
 } from "./utils.js";
 import { hooks } from "./actions.js";
 
@@ -24,23 +26,6 @@ const CHECK_SVG = `<svg class="pwa-select-check" width="15" height="15" viewBox=
 let currentGroups = [];
 let activeGroup = null;
 let selectedMergeName = "";
-let isMerging = false;
-
-function setMergeLoading(loading) {
-  isMerging = loading;
-  if (els.similarMergeLoading) {
-    els.similarMergeLoading.classList.toggle("hidden", !loading);
-  }
-  if (els.btnSimilarMergeConfirm) els.btnSimilarMergeConfirm.disabled = loading;
-  if (els.btnSimilarMergeBack) els.btnSimilarMergeBack.disabled = loading;
-  if (els.btnCloseSimilarMergeModal) els.btnCloseSimilarMergeModal.disabled = loading;
-}
-
-function nextPaint() {
-  return new Promise((resolve) => {
-    requestAnimationFrame(() => requestAnimationFrame(resolve));
-  });
-}
 
 function cleanForCompare(raw) {
   return normalizeStr(raw)
@@ -373,7 +358,6 @@ function openSimilarDetailModal(group) {
 function openSimilarMergeModal() {
   if (!els.similarMergeModal || !activeGroup) return;
   hideAllModalsOnly();
-  setMergeLoading(false);
   selectedMergeName = activeGroup.primaryName;
 
   const renderOptions = () => {
@@ -404,73 +388,76 @@ function openSimilarMergeModal() {
   syncBodyModalLock();
 }
 
-function ignoreActiveGroup() {
-  if (!activeGroup) return;
-  if (!Array.isArray(state.ignoredSimilarGroups)) {
-    state.ignoredSimilarGroups = [];
-  }
-  if (!state.ignoredSimilarGroups.includes(activeGroup.signature)) {
-    state.ignoredSimilarGroups.push(activeGroup.signature);
-  }
-  const ignoredName = activeGroup.primaryName;
-  activeGroup = null;
-  hooks.renderAll(true);
-  setStatus(`Grupo "${ignoredName}" mantido como está.`);
+async function ignoreActiveGroup() {
+  if (isAppLoading() || !activeGroup) return;
+  const groupToIgnore = activeGroup;
+  const container = els.similarDetailModal?.querySelector(".similar-dialog") || null;
+
+  await withLoading(
+    "Salvando preferência...",
+    () => {
+      if (!Array.isArray(state.ignoredSimilarGroups)) {
+        state.ignoredSimilarGroups = [];
+      }
+      if (!state.ignoredSimilarGroups.includes(groupToIgnore.signature)) {
+        state.ignoredSimilarGroups.push(groupToIgnore.signature);
+      }
+      activeGroup = null;
+      hooks.renderAll(true);
+      setStatus(`Grupo "${groupToIgnore.primaryName}" mantido como está.`);
+    },
+    { container, minMs: 300 }
+  );
+
   openSimilarListModal();
 }
 
 async function confirmMergeActiveGroup() {
-  if (isMerging || !activeGroup || !selectedMergeName) return;
+  if (isAppLoading() || !activeGroup || !selectedMergeName) return;
 
   const groupToMerge = activeGroup;
   const finalName = selectedMergeName;
-  const startTime = performance.now();
-  setMergeLoading(true);
+  const container = els.similarMergeModal?.querySelector(".similar-dialog") || null;
+  let updatedCount = 0;
 
   try {
-    await nextPaint();
+    await withLoading(
+      "Mesclando lançamentos...",
+      () => {
+        const targetNames = new Set(groupToMerge.variants.map((v) => v.name));
+        state.transactions.forEach((tx) => {
+          if (tx.isCreditInvoice && Array.isArray(tx.invoicePurchases)) return;
+          const raw = String(tx.description || "").trim();
+          if (targetNames.has(raw) && raw !== finalName) {
+            tx.description = finalName;
+            updatedCount += 1;
+          }
+        });
 
-    const targetNames = new Set(groupToMerge.variants.map((v) => v.name));
-    let updatedCount = 0;
+        if (Array.isArray(state.ignoredSimilarGroups)) {
+          state.ignoredSimilarGroups = state.ignoredSimilarGroups.filter(
+            (sig) => sig !== groupToMerge.signature
+          );
+        }
 
-    state.transactions.forEach((tx) => {
-      if (tx.isCreditInvoice && Array.isArray(tx.invoicePurchases)) return;
-      const raw = String(tx.description || "").trim();
-      if (targetNames.has(raw) && raw !== finalName) {
-        tx.description = finalName;
-        updatedCount += 1;
-      }
-    });
-
-    if (Array.isArray(state.ignoredSimilarGroups)) {
-      state.ignoredSimilarGroups = state.ignoredSimilarGroups.filter(
-        (sig) => sig !== groupToMerge.signature
-      );
-    }
-
-    hooks.renderAll(true);
-
-    const elapsed = performance.now() - startTime;
-    const minVisibleMs = 450;
-    if (elapsed < minVisibleMs) {
-      await new Promise((resolve) => setTimeout(resolve, minVisibleMs - elapsed));
-    }
+        hooks.renderAll(true);
+      },
+      { container, minMs: 420 }
+    );
 
     activeGroup = null;
     selectedMergeName = "";
-    setMergeLoading(false);
     showTopToast(`${updatedCount} lançamento(s) mesclado(s) para "${finalName}".`, "success");
     setStatus(`Lançamentos mesclados para "${finalName}".`);
     openSimilarListModal();
-  } catch (err) {
-    setMergeLoading(false);
+  } catch {
     showTopToast("Não foi possível concluir a mesclagem.", "cancel");
     setStatus("Erro ao mesclar lançamentos.");
   }
 }
 
 export function handleSimilarEscape() {
-  if (isMerging) return true;
+  if (isAppLoading()) return true;
   if (els.similarMergeModal && !els.similarMergeModal.classList.contains("hidden")) {
     if (activeGroup) openSimilarDetailModal(activeGroup);
     else openSimilarListModal();
@@ -489,34 +476,58 @@ export function handleSimilarEscape() {
 
 export function initSimilarEvents() {
   if (els.btnOpenSimilarCheck) {
-    els.btnOpenSimilarCheck.addEventListener("click", openSimilarListModal);
+    els.btnOpenSimilarCheck.addEventListener("click", () => {
+      if (isAppLoading()) return;
+      withLoading("Verificando lançamentos similares...", () => {
+        openSimilarListModal();
+      });
+    });
   }
 
   if (els.btnCloseSimilarListModal) {
-    els.btnCloseSimilarListModal.addEventListener("click", closeAllSimilarModals);
+    els.btnCloseSimilarListModal.addEventListener("click", () => {
+      if (isAppLoading()) return;
+      closeAllSimilarModals();
+    });
   }
   document.querySelectorAll("[data-close-similar-list]").forEach((btn) => {
-    btn.addEventListener("click", closeAllSimilarModals);
+    btn.addEventListener("click", () => {
+      if (isAppLoading()) return;
+      closeAllSimilarModals();
+    });
   });
   if (els.similarListModal) {
     els.similarListModal.addEventListener("click", (e) => {
+      if (isAppLoading()) return;
       if (e.target === els.similarListModal) closeAllSimilarModals();
     });
   }
   if (els.btnResetIgnoredSimilar) {
     els.btnResetIgnoredSimilar.addEventListener("click", () => {
-      state.ignoredSimilarGroups = [];
-      hooks.renderAll(true);
-      renderSimilarList();
-      setStatus("Grupos ignorados restaurados para verificação.");
+      if (isAppLoading()) return;
+      const container = els.similarListModal?.querySelector(".similar-dialog") || null;
+      withLoading(
+        "Atualizando grupos...",
+        () => {
+          state.ignoredSimilarGroups = [];
+          hooks.renderAll(true);
+          renderSimilarList();
+          setStatus("Grupos ignorados restaurados para verificação.");
+        },
+        { container, minMs: 320 }
+      );
     });
   }
 
   if (els.btnCloseSimilarDetailModal) {
-    els.btnCloseSimilarDetailModal.addEventListener("click", openSimilarListModal);
+    els.btnCloseSimilarDetailModal.addEventListener("click", () => {
+      if (isAppLoading()) return;
+      openSimilarListModal();
+    });
   }
   if (els.similarDetailModal) {
     els.similarDetailModal.addEventListener("click", (e) => {
+      if (isAppLoading()) return;
       if (e.target === els.similarDetailModal) openSimilarListModal();
     });
   }
@@ -529,21 +540,21 @@ export function initSimilarEvents() {
 
   if (els.btnCloseSimilarMergeModal) {
     els.btnCloseSimilarMergeModal.addEventListener("click", () => {
-      if (isMerging) return;
+      if (isAppLoading()) return;
       if (activeGroup) openSimilarDetailModal(activeGroup);
       else openSimilarListModal();
     });
   }
   if (els.btnSimilarMergeBack) {
     els.btnSimilarMergeBack.addEventListener("click", () => {
-      if (isMerging) return;
+      if (isAppLoading()) return;
       if (activeGroup) openSimilarDetailModal(activeGroup);
       else openSimilarListModal();
     });
   }
   if (els.similarMergeModal) {
     els.similarMergeModal.addEventListener("click", (e) => {
-      if (isMerging) return;
+      if (isAppLoading()) return;
       if (e.target === els.similarMergeModal) {
         if (activeGroup) openSimilarDetailModal(activeGroup);
         else openSimilarListModal();

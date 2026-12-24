@@ -320,7 +320,6 @@ export const els = {
   similarMergeOptions: $("similarMergeOptions"),
   btnSimilarMergeBack: $("btnSimilarMergeBack"),
   btnSimilarMergeConfirm: $("btnSimilarMergeConfirm"),
-  similarMergeLoading: $("similarMergeLoading"),
 
   // Confirm Modal (substitui confirm() nativo)
   confirmModal: $("confirmModal"),
@@ -328,5 +327,8 @@ export const els = {
   confirmModalTitle: $("confirmModalTitle"),
   confirmModalMessage: $("confirmModalMessage"),
   btnConfirmCancel: $("btnConfirmCancel"),
-  btnConfirmAccept: $("btnConfirmAccept")
+  btnConfirmAccept: $("btnConfirmAccept"),
+
+  // Overlay global de carregamento
+  appLoadingOverlay: $("appLoadingOverlay")
 };

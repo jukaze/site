@@ -25,7 +25,8 @@ import {
   setStatus,
   showFeedback,
   showTopToast,
-  startInlineEdit
+  startInlineEdit,
+  withLoading
 } from "./utils.js";
 import { renderCCProjectionChart } from "./charts.js";
 import { updateCardMarquees } from "./marquee.js";
@@ -151,44 +152,48 @@ export async function undoInvoiceLaunch(tx) {
   );
   if (!ok) return false;
 
-  ensureDefaultCardsIfNeeded();
-  const fallbackCardId =
-    (tx.invoiceCardId && getCardById(tx.invoiceCardId) ? tx.invoiceCardId : "") ||
-    state.creditCards[0]?.id ||
-    "";
+  const restoredCount = await withLoading("Desfazendo fatura...", () => {
+    ensureDefaultCardsIfNeeded();
+    const fallbackCardId =
+      (tx.invoiceCardId && getCardById(tx.invoiceCardId) ? tx.invoiceCardId : "") ||
+      state.creditCards[0]?.id ||
+      "";
 
-  let restoredCount = 0;
-  tx.invoicePurchases.forEach((snap) => {
-    const existing = snap.id
-      ? state.creditPurchases.find((p) => p.id === snap.id)
-      : null;
+    let count = 0;
+    tx.invoicePurchases.forEach((snap) => {
+      const existing = snap.id
+        ? state.creditPurchases.find((p) => p.id === snap.id)
+        : null;
 
-    if (existing) {
-      existing.lastLaunchedMonth = "";
-      existing.finished = false;
-      existing.finishedCycle = "";
-      restoredCount++;
-    } else if (fallbackCardId) {
-      state.creditPurchases.push({
-        id: snap.id || genId("cc"),
-        cardId: fallbackCardId,
-        item: String(snap.item || "Compra"),
-        category: String(snap.category || "Cartão de Crédito"),
-        date: typeof snap.date === "string" ? snap.date : "",
-        currentInstallment: Math.max(1, parseInt(snap.currentInstallment, 10) || 1),
-        totalInstallments: Math.max(1, parseInt(snap.totalInstallments, 10) || 1),
-        installmentValue: Math.abs(Number(snap.installmentValue) || 0),
-        finished: false,
-        lastLaunchedMonth: "",
-        startCycle: "",
-        finishedCycle: ""
-      });
-      restoredCount++;
-    }
+      if (existing) {
+        existing.lastLaunchedMonth = "";
+        existing.finished = false;
+        existing.finishedCycle = "";
+        count++;
+      } else if (fallbackCardId) {
+        state.creditPurchases.push({
+          id: snap.id || genId("cc"),
+          cardId: fallbackCardId,
+          item: String(snap.item || "Compra"),
+          category: String(snap.category || "Cartão de Crédito"),
+          date: typeof snap.date === "string" ? snap.date : "",
+          currentInstallment: Math.max(1, parseInt(snap.currentInstallment, 10) || 1),
+          totalInstallments: Math.max(1, parseInt(snap.totalInstallments, 10) || 1),
+          installmentValue: Math.abs(Number(snap.installmentValue) || 0),
+          finished: false,
+          lastLaunchedMonth: "",
+          startCycle: "",
+          finishedCycle: ""
+        });
+        count++;
+      }
+    });
+
+    state.transactions = state.transactions.filter((t) => t.id !== tx.id);
+    hooks.renderAll(true);
+    return count;
   });
 
-  state.transactions = state.transactions.filter((t) => t.id !== tx.id);
-  hooks.renderAll(true);
   showTopToast(
     `Lançamento desfeito: ${restoredCount} compra(s) devolvida(s) para Cartão de Crédito.`,
     "success"
@@ -399,54 +404,58 @@ function renderCCDeck(activeItems) {
     };
     bindCycleBarEvents();
 
-    div.querySelector(".btn-launch-card").addEventListener("click", () => {
+    div.querySelector(".btn-launch-card").addEventListener("click", async () => {
       if (cardSum <= 0 || !cardItems.length) {
         showTopToast(`A fatura do cartão "${card.name}" (${monthLabel(cardCycle)}) está zerada.`, "cancel");
         setStatus(`A fatura do cartão "${card.name}" está zerada.`);
         return;
       }
 
-      const invoicePurchases = cardItems.map((p) => ({
-        id: p.id,
-        item: p.item,
-        category: p.category,
-        date: p.date || "",
-        currentInstallment: p.currentInstallment,
-        totalInstallments: p.totalInstallments,
-        installmentValue: p.installmentValue
-      }));
+      const invoiceCount = cardItems.length;
+      await withLoading("Lançando fatura...", () => {
+        const invoicePurchases = cardItems.map((p) => ({
+          id: p.id,
+          item: p.item,
+          category: p.category,
+          date: p.date || "",
+          currentInstallment: p.currentInstallment,
+          totalInstallments: p.totalInstallments,
+          installmentValue: p.installmentValue
+        }));
 
-      const tx = {
-        id: genId("tx"),
-        date: null,
-        isoDate: "",
-        dateStr: "Sem data",
-        monthKey: "Sem data",
-        description: `Fatura Cartão ${card.name} (${monthLabel(cardCycle)})`,
-        category: "Cartão de Crédito",
-        type: "expense",
-        amount: cardSum,
-        isCreditInvoice: true,
-        invoiceCardId: card.id,
-        invoiceCardName: card.name,
-        invoiceCardColor: card.color,
-        invoicePurchases
-      };
-      applyDateToTransaction(tx, new Date());
-      state.transactions.push(tx);
+        const tx = {
+          id: genId("tx"),
+          date: null,
+          isoDate: "",
+          dateStr: "Sem data",
+          monthKey: "Sem data",
+          description: `Fatura Cartão ${card.name} (${monthLabel(cardCycle)})`,
+          category: "Cartão de Crédito",
+          type: "expense",
+          amount: cardSum,
+          isCreditInvoice: true,
+          invoiceCardId: card.id,
+          invoiceCardName: card.name,
+          invoiceCardColor: card.color,
+          invoicePurchases
+        };
+        applyDateToTransaction(tx, new Date());
+        state.transactions.push(tx);
 
-      // Oculta as compras lançadas do ciclo atual do cartão
-      cardItems.forEach((p) => {
-        p.lastLaunchedMonth = cardCycle;
-        if (p.currentInstallment >= p.totalInstallments) {
-          p.finished = true;
-          p.finishedCycle = cardCycle;
-        }
+        // Oculta as compras lançadas do ciclo atual do cartão
+        cardItems.forEach((p) => {
+          p.lastLaunchedMonth = cardCycle;
+          if (p.currentInstallment >= p.totalInstallments) {
+            p.finished = true;
+            p.finishedCycle = cardCycle;
+          }
+        });
+
+        hooks.renderAll(true);
       });
 
-      hooks.renderAll(true);
       showTopToast(`Fatura "${card.name}" (${formatCurrency(cardSum)}) lançada em Despesas.`, "success");
-      setStatus(`Fatura "${card.name}" (${formatCurrency(cardSum)}) lançada com ${invoicePurchases.length} compra(s) e ocultada do ciclo ${monthLabel(cardCycle)}.`);
+      setStatus(`Fatura "${card.name}" (${formatCurrency(cardSum)}) lançada com ${invoiceCount} compra(s) e ocultada do ciclo ${monthLabel(cardCycle)}.`);
     });
 
     const delBtn = div.querySelector(".btn-del-card");
@@ -464,16 +473,18 @@ function renderCCDeck(activeItems) {
           danger: true
         });
         if (!ok) return;
-        state.creditCards = state.creditCards.filter((c) => c.id !== card.id);
-        state.creditPurchases = state.creditPurchases.filter((p) => p.cardId !== card.id);
-        state.subscriptions.forEach((s) => {
-          if (s.cardId === card.id) {
-            s.cardId = "";
-            s.method = "PIX / Conta";
-          }
+        await withLoading("Excluindo cartão...", () => {
+          state.creditCards = state.creditCards.filter((c) => c.id !== card.id);
+          state.creditPurchases = state.creditPurchases.filter((p) => p.cardId !== card.id);
+          state.subscriptions.forEach((s) => {
+            if (s.cardId === card.id) {
+              s.cardId = "";
+              s.method = "PIX / Conta";
+            }
+          });
+          if (state.selectedCardId === card.id) state.selectedCardId = "all";
+          hooks.renderAll(true);
         });
-        if (state.selectedCardId === card.id) state.selectedCardId = "all";
-        hooks.renderAll(true);
         showTopToast(`Cartão "${card.name}" excluído.`, "success");
         setStatus(`Cartão "${card.name}" removido.`);
       });
@@ -910,8 +921,10 @@ export function initCreditEvents() {
     if (!ok) {
       return;
     }
-    state.creditCards.forEach((card) => stepCardCycle(card.id, 1, { silent: true }));
-    hooks.renderAll(true);
+    await withLoading("Avançando ciclo dos cartões...", () => {
+      state.creditCards.forEach((card) => stepCardCycle(card.id, 1, { silent: true }));
+      hooks.renderAll(true);
+    });
     setStatus("Ciclo de todos os cartões avançado em +1 mês.");
   });
 
@@ -924,8 +937,10 @@ export function initCreditEvents() {
       danger: true
     });
     if (!ok) return;
-    state.creditPurchases = state.creditPurchases.filter((p) => !p.finished);
-    hooks.renderAll(true);
+    await withLoading("Removendo compras quitadas...", () => {
+      state.creditPurchases = state.creditPurchases.filter((p) => !p.finished);
+      hooks.renderAll(true);
+    });
     setStatus(`${count} compra(s) quitada(s) removida(s).`);
   });
 
