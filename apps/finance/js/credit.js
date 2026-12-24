@@ -814,7 +814,7 @@ export function renderCreditSection() {
   els.ccKpiRemainingDebt.textContent = formatCurrency(remainingDebt);
   els.ccKpiRemainingSub.textContent = `${parceladoItems.length} compra(s) parcelada(s) em aberto`;
   els.ccKpiAvulsaTotal.textContent = formatCurrency(avulsaTotal);
-  els.ccKpiAvulsaSub.textContent = `${avulsaItems.length} item(ns) à vista (1/1) neste ciclo`;
+  els.ccKpiAvulsaSub.textContent = `${avulsaItems.length} item(ns) à vista neste ciclo`;
   els.ccKpiFinishing.textContent = formatCurrency(finishingTotal);
   els.ccKpiFinishingSub.textContent = `${finishingItems.length} última(s) parcela(s) neste ciclo`;
 

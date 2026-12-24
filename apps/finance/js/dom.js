@@ -8,6 +8,9 @@ export const els = {
   metaThemeColor: $("metaThemeColor"),
   statusMsg: $("statusMsg"),
   statusTotal: $("statusTotal"),
+  topbar: $("topbar"),
+  topbarBrand: document.querySelector("#topbar .brand"),
+  topbarActions: document.querySelector("#topbar .header-actions"),
   btnInstallApp: $("btnInstallApp"),
   btnSettingsModal: $("btnSettingsModal"),
 
@@ -51,6 +54,7 @@ export const els = {
   btnConfirmPdfExport: $("btnConfirmPdfExport"),
 
   navShell: $("navShell"),
+  navTabsContainer: $("navTabsContainer"),
   navTabs: document.querySelectorAll(".nav-tab"),
   navTabCredit: $("navTabCredit"),
   navTabSubs: $("navTabSubs"),

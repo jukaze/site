@@ -34,7 +34,7 @@ import {
   getPdfPeriodRange,
   groupTransactionsByDescription
 } from "./pdf.js";
-import { applyModulesVisibility, switchTab } from "./ui.js";
+import { applyModulesVisibility, switchTab, syncDesktopHeaderNavLayout } from "./ui.js";
 import { hooks } from "./actions.js";
 
 const WELCOME_SEEN_KEY = "financas_welcome_seen_v1";
@@ -77,7 +77,7 @@ export function openSettingsModal() {
   els.backupDropZone.classList.remove("dragover");
   hooks.syncThemeUI();
 
-  if (els.navShell) els.navShell.classList.add("hidden");
+  syncDesktopHeaderNavLayout();
   els.tabOverview.classList.add("hidden");
   els.tabCredit.classList.add("hidden");
   els.tabSubscriptions.classList.add("hidden");

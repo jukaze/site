@@ -82,6 +82,67 @@ export function applyViewMode(mode, shouldSave = false) {
   }
 }
 
+export function syncDesktopHeaderNavLayout() {
+  const topbar = els.topbar;
+  const brand = els.topbarBrand;
+  const actions = els.topbarActions;
+  const navTabs = els.navTabsContainer;
+  const navShell = els.navShell;
+  if (!topbar || !brand || !actions || !navTabs || !navShell) return;
+
+  const creditEnabled = state.modules.credit !== false;
+  const subsEnabled = state.modules.subscriptions !== false;
+  const hasOptionalModules = creditEnabled || subsEnabled;
+
+  if (state.settingsOpen || !hasOptionalModules) {
+    if (navTabs.parentElement !== navShell) {
+      navShell.appendChild(navTabs);
+    }
+    topbar.classList.remove("has-inline-nav");
+    navShell.classList.add("hidden");
+    return;
+  }
+
+  const isDesktop = window.innerWidth > 720;
+  let fitsInHeader = false;
+
+  if (isDesktop) {
+    navShell.classList.remove("hidden");
+    const visibleTabs = Array.from(els.navTabs).filter(
+      (btn) => !btn.classList.contains("hidden")
+    );
+    const tabsWidth = visibleTabs.reduce(
+      (sum, btn) => sum + btn.getBoundingClientRect().width,
+      0
+    );
+    const gapsWidth = Math.max(0, visibleTabs.length - 1) * 8;
+    const neededNavWidth = Math.ceil(tabsWidth + gapsWidth);
+
+    const topbarWidth = topbar.clientWidth;
+    const brandWidth = brand.getBoundingClientRect().width;
+    const actionsWidth = actions.getBoundingClientRect().width;
+    const headerGaps = 32;
+    const safetyBuffer = 8;
+    const availableWidth = topbarWidth - brandWidth - actionsWidth - headerGaps - safetyBuffer;
+
+    fitsInHeader = neededNavWidth > 0 && availableWidth >= neededNavWidth;
+  }
+
+  if (fitsInHeader) {
+    if (navTabs.parentElement !== topbar) {
+      topbar.insertBefore(navTabs, actions);
+    }
+    topbar.classList.add("has-inline-nav");
+    navShell.classList.add("hidden");
+  } else {
+    if (navTabs.parentElement !== navShell) {
+      navShell.appendChild(navTabs);
+    }
+    topbar.classList.remove("has-inline-nav");
+    navShell.classList.remove("hidden");
+  }
+}
+
 export function applyModulesVisibility() {
   const creditEnabled = state.modules.credit !== false;
   const subsEnabled = state.modules.subscriptions !== false;
@@ -91,9 +152,6 @@ export function applyModulesVisibility() {
 
   if (els.navTabCredit) els.navTabCredit.classList.toggle("hidden", !creditEnabled);
   if (els.navTabSubs) els.navTabSubs.classList.toggle("hidden", !subsEnabled);
-  if (els.navShell) {
-    els.navShell.classList.toggle("hidden", state.settingsOpen || (!creditEnabled && !subsEnabled));
-  }
 
   if (
     (state.activeTab === "credit" && !creditEnabled) ||
@@ -103,8 +161,11 @@ export function applyModulesVisibility() {
       state.activeTab = "overview";
     } else {
       switchTab("overview");
+      return;
     }
   }
+
+  syncDesktopHeaderNavLayout();
 }
 
 export function switchTab(tabName) {
@@ -117,12 +178,7 @@ export function switchTab(tabName) {
     els.btnSettingsModal.classList.remove("is-active");
     els.btnSettingsModal.setAttribute("aria-expanded", "false");
   }
-  if (els.navShell) {
-    els.navShell.classList.toggle(
-      "hidden",
-      state.modules.credit === false && state.modules.subscriptions === false
-    );
-  }
+  syncDesktopHeaderNavLayout();
 
   state.activeTab = tabName;
   els.navTabs.forEach((btn) => {
@@ -186,6 +242,7 @@ function updateBadgesAndSummary() {
   els.badgeSubs.textContent = formatCurrency(subsTotal);
 
   els.statusTotal.textContent = `Lançamentos: ${state.transactions.length} • Cartão: ${activeCC.length} • Mensalidades: ${activeSubs.length}`;
+  syncDesktopHeaderNavLayout();
 }
 
 export function renderAll(shouldSave = false) {
@@ -294,7 +351,26 @@ export function initUIEvents() {
     setStatus(msgMap[mode]);
   });
 
+  let navResizeFrame = null;
+  const scheduleNavSync = () => {
+    if (navResizeFrame) cancelAnimationFrame(navResizeFrame);
+    navResizeFrame = requestAnimationFrame(() => {
+      navResizeFrame = null;
+      syncDesktopHeaderNavLayout();
+    });
+  };
+
+  if (typeof ResizeObserver === "function" && els.topbar) {
+    const ro = new ResizeObserver(scheduleNavSync);
+    ro.observe(els.topbar);
+  }
+
+  if (document.fonts && typeof document.fonts.ready?.then === "function") {
+    document.fonts.ready.then(scheduleNavSync);
+  }
+
   window.addEventListener("resize", () => {
+    scheduleNavSync();
     if (state.settingsOpen) return;
     if (state.viewMode !== "minima") {
       if (state.activeTab === "overview") {

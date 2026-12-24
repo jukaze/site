@@ -210,9 +210,6 @@ function renderSubsSimpleVisuals(active, totalActive, totalPaid, totalPending) {
         <div style="height:100%; width:${pendPct}%; background:var(--warning); border-radius:999px;"></div>
       </div>
     </div>
-    <div class="card-subtitle" style="padding-top:4px;">
-      Toque em qualquer mensalidade abaixo para editar, marcar como paga, lançar ou excluir.
-    </div>
   `;
 }
 
@@ -238,7 +235,14 @@ function renderCompactSubList() {
       statusBadge = `<span class="status-pill status-pending" style="padding:2px 8px; font-size:0.7rem;">• Pendente</span>`;
     }
 
-    const methodStr = linkedCard ? `💳 ${linkedCard.name}` : s.method;
+    let methodHTML = "";
+    if (linkedCard) {
+      const cardColor = linkedCard.color || "var(--primary)";
+      methodHTML = `<span style="color:${escapeHTML(cardColor)}; font-weight:600;">${escapeHTML(linkedCard.name)}</span>`;
+    } else {
+      methodHTML = `<span>${escapeHTML(s.method)}</span>`;
+    }
+
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = `compact-item ${!s.active ? "is-muted" : ""}`;
@@ -251,7 +255,7 @@ function renderCompactSubList() {
           <span>•</span>
           <span>${escapeHTML(s.category)}</span>
           <span>•</span>
-          <span>${escapeHTML(methodStr)}</span>
+          ${methodHTML}
         </span>
       </div>
       <div class="compact-item-right">

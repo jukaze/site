@@ -11,7 +11,8 @@ import {
 } from '../core/dates.js';
 import { ICONS } from '../core/icons.js';
 import { PRIORITIES, store } from '../core/store.js';
-import { el, iconEl, uid } from '../core/utils.js';
+import { el, iconEl, isMobileViewport, uid } from '../core/utils.js';
+import { createDatePicker } from './DatePicker.js';
 import { showToast } from './Toast.js';
 
 let activeBackdrop = null;
@@ -257,7 +258,9 @@ export function openTagsModal({ selectedIds = [], onConfirm }) {
     footer,
   });
 
-  setTimeout(() => input.focus(), 40);
+  if (!isMobileViewport()) {
+    setTimeout(() => input.focus(), 40);
+  }
 }
 
 export function openStepsModal({ steps = [], priority = 'low', onConfirm }) {
@@ -348,7 +351,9 @@ export function openStepsModal({ steps = [], priority = 'low', onConfirm }) {
     });
     input.value = '';
     renderSteps();
-    input.focus();
+    if (!isMobileViewport()) {
+      input.focus();
+    }
   };
 
   input.addEventListener('keydown', (e) => {
@@ -405,7 +410,9 @@ export function openStepsModal({ steps = [], priority = 'low', onConfirm }) {
     footer,
   });
 
-  setTimeout(() => input.focus(), 40);
+  if (!isMobileViewport()) {
+    setTimeout(() => input.focus(), 40);
+  }
 }
 
 export function openScheduleModal({
@@ -417,10 +424,10 @@ export function openScheduleModal({
   onConfirm,
 }) {
   const today = todayStr();
-  const dateInput = el('input', {
-    type: 'date',
-    className: 'form-input mono',
+  const datePicker = createDatePicker({
     value: date || today,
+    alwaysExpanded: true,
+    ariaLabel: 'Data de agendamento',
   });
 
   const timeInput = el('input', {
@@ -472,7 +479,7 @@ export function openScheduleModal({
           type: 'button',
           className: 'preset-btn',
           onClick: () => {
-            dateInput.value = p.date;
+            datePicker.setValue(p.date);
           },
         },
         [
@@ -502,10 +509,8 @@ export function openScheduleModal({
 
   const body = [
     presetGrid,
-    el('div', { className: 'form-grid-2' }, [
-      el('div', {}, [el('label', { className: 'form-label', text: 'Data' }), dateInput]),
-      el('div', {}, [el('label', { className: 'form-label', text: 'Horário (opcional)' }), timeRow]),
-    ]),
+    el('div', {}, [el('label', { className: 'form-label', text: 'Data' }), datePicker.el]),
+    el('div', {}, [el('label', { className: 'form-label', text: 'Horário (opcional)' }), timeRow]),
   ];
 
   if (recSelect) {
@@ -531,7 +536,7 @@ export function openScheduleModal({
           nextRec = recSelect.value === customRecValue ? recurrence : { type: recSelect.value };
         }
         onConfirm({
-          dueDate: dateInput.value || today,
+          dueDate: datePicker.getValue() || today,
           dueTime: timeInput.value || null,
           recurrence: nextRec,
         });

@@ -26,7 +26,7 @@ export function closeTaskMenu() {
   }
 }
 
-function openTaskMenu(anchorBtn, task, mode) {
+function openTaskMenu(anchorOrPoint, task, mode) {
   closeTaskMenu();
 
   const items = [];
@@ -176,24 +176,44 @@ function openTaskMenu(anchorBtn, task, mode) {
   const menu = el('div', { className: 'context-menu', role: 'menu' }, items);
   document.body.appendChild(menu);
 
-  // Position cleanly inside viewport
-  const rect = anchorBtn.getBoundingClientRect();
+  // Position cleanly inside viewport (either near anchor button or near mouse pointer)
   const menuW = 216;
   const menuH = menu.offsetHeight || 190;
-  let left = rect.right - menuW;
-  let top = rect.bottom + 6;
-  if (left < 12) left = 12;
-  if (left + menuW > window.innerWidth - 12) left = window.innerWidth - menuW - 12;
-  if (top + menuH > window.innerHeight - 12) {
-    top = Math.max(12, rect.top - menuH - 6);
+  const isPoint =
+    anchorOrPoint &&
+    typeof anchorOrPoint.x === 'number' &&
+    typeof anchorOrPoint.y === 'number';
+
+  let left;
+  let top;
+  if (isPoint) {
+    left = anchorOrPoint.x;
+    top = anchorOrPoint.y;
+    if (left + menuW > window.innerWidth - 12) {
+      left = Math.max(12, anchorOrPoint.x - menuW);
+    }
+    if (top + menuH > window.innerHeight - 12) {
+      top = Math.max(12, anchorOrPoint.y - menuH);
+    }
+  } else {
+    const rect = anchorOrPoint.getBoundingClientRect();
+    left = rect.right - menuW;
+    top = rect.bottom + 6;
+    if (left + menuW > window.innerWidth - 12) left = window.innerWidth - menuW - 12;
+    if (top + menuH > window.innerHeight - 12) {
+      top = Math.max(12, rect.top - menuH - 6);
+    }
   }
+  if (left < 12) left = 12;
+  if (top < 12) top = 12;
   menu.style.left = `${left}px`;
   menu.style.top = `${top}px`;
 
   activeMenuEl = menu;
 
+  const anchorEl = isPoint ? null : anchorOrPoint;
   const onOutside = (e) => {
-    if (!menu.contains(e.target) && !anchorBtn.contains(e.target)) {
+    if (!menu.contains(e.target) && (!anchorEl || !anchorEl.contains(e.target))) {
       closeTaskMenu();
     }
   };
@@ -672,6 +692,12 @@ export function createTaskCard(task, { mode = 'default', tagsById = store.getTag
     },
     [leftControl, body, rightControl]
   );
+
+  card.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openTaskMenu({ x: e.clientX, y: e.clientY }, task, mode);
+  });
 
   if (mode === 'trash') {
     return card;

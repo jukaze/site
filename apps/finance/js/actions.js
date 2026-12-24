@@ -7,5 +7,6 @@ export const hooks = {
   undoInvoiceLaunch: async () => false,
   closeQuickAddModal: () => {},
   closeSettingsModal: () => {},
-  syncThemeUI: () => {}
+  syncThemeUI: () => {},
+  syncHeaderNav: () => {}
 };

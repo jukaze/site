@@ -3,7 +3,7 @@ import { formatDateLabel, getRecurrenceLabel, todayStr } from '../core/dates.js'
 import { ICONS } from '../core/icons.js';
 import { extractDraftPrefix, extractInlineTags, parseNaturalSchedule } from '../core/nlp.js';
 import { PRIORITIES, store } from '../core/store.js';
-import { el, escapeHtml, iconEl } from '../core/utils.js';
+import { el, escapeHtml, iconEl, isMobileViewport } from '../core/utils.js';
 import { openConflictModal, openPriorityModal, openScheduleModal, openTagsModal } from './Modals.js';
 import { showToast } from './Toast.js';
 
@@ -29,6 +29,12 @@ export class PromptComposer {
     this.tagsBtn = null;
     this.priorityBtn = null;
     this.draftBtn = null;
+    this._slideRaf = null;
+    this._slideIdleTimer = null;
+    this._slideDir = 1;
+    this._slidePauseUntil = 0;
+    this._slideLastTs = 0;
+    this._slidePos = 0;
   }
 
   _getEffectiveSchedule() {
@@ -91,20 +97,98 @@ export class PromptComposer {
       cursor = span.end;
     }
     html += escapeHtml(this.text.slice(cursor));
-    // Trailing newline keeps mirror height synced with textarea caret line
-    if (this.text.endsWith('\n')) html += '\n';
     this.highlightLayer.innerHTML = html;
-    this.highlightLayer.scrollTop = this.textarea ? this.textarea.scrollTop : 0;
+    if (this.textarea) {
+      this.highlightLayer.scrollLeft = this.textarea.scrollLeft;
+    }
+  }
+
+  _syncScrollLeft() {
+    if (this.highlightLayer && this.textarea) {
+      this.highlightLayer.scrollLeft = this.textarea.scrollLeft;
+    }
+  }
+
+  _stopAutoSlide() {
+    if (this._slideIdleTimer) {
+      clearTimeout(this._slideIdleTimer);
+      this._slideIdleTimer = null;
+    }
+    if (this._slideRaf != null) {
+      cancelAnimationFrame(this._slideRaf);
+      this._slideRaf = null;
+    }
+    this._slideLastTs = 0;
+  }
+
+  _startAutoSlide() {
+    if (!this.textarea) return;
+    const maxScroll = this.textarea.scrollWidth - this.textarea.clientWidth;
+    if (maxScroll <= 2 || !this.text) return;
+    if (this._slideRaf != null) return;
+
+    this._slidePos = this.textarea.scrollLeft;
+    this._slideDir = this._slidePos >= maxScroll - 2 ? -1 : 1;
+    this._slidePauseUntil = performance.now() + 900;
+    this._slideLastTs = 0;
+
+    const step = (ts) => {
+      if (!this.textarea || !this.text) {
+        this._stopAutoSlide();
+        return;
+      }
+      const curMax = this.textarea.scrollWidth - this.textarea.clientWidth;
+      if (curMax <= 2) {
+        this._stopAutoSlide();
+        return;
+      }
+      if (ts < this._slidePauseUntil) {
+        this._slideLastTs = ts;
+        this._slideRaf = requestAnimationFrame(step);
+        return;
+      }
+      if (!this._slideLastTs) this._slideLastTs = ts;
+      const dt = Math.min(64, ts - this._slideLastTs);
+      this._slideLastTs = ts;
+      // Smooth continuous horizontal glide (~42 px/s)
+      this._slidePos += this._slideDir * (dt * 0.042);
+
+      if (this._slidePos >= curMax) {
+        this._slidePos = curMax;
+        this._slideDir = -1;
+        this._slidePauseUntil = ts + 1100;
+      } else if (this._slidePos <= 0) {
+        this._slidePos = 0;
+        this._slideDir = 1;
+        this._slidePauseUntil = ts + 1100;
+      }
+
+      this.textarea.scrollLeft = this._slidePos;
+      this._syncScrollLeft();
+      this._slideRaf = requestAnimationFrame(step);
+    };
+
+    this._slideRaf = requestAnimationFrame(step);
+  }
+
+  _scheduleAutoSlide(delayMs = 2400) {
+    this._stopAutoSlide();
+    if (!this.textarea || !this.text) return;
+    const maxScroll = this.textarea.scrollWidth - this.textarea.clientWidth;
+    if (maxScroll <= 2) return;
+    this._slideIdleTimer = setTimeout(() => {
+      this._slideIdleTimer = null;
+      this._startAutoSlide();
+    }, delayMs);
   }
 
   _autoGrow() {
     if (!this.textarea) return;
-    this.textarea.style.height = 'auto';
-    const nextHeight = `${Math.min(120, Math.max(26, this.textarea.scrollHeight))}px`;
-    this.textarea.style.height = nextHeight;
+    this.textarea.style.height = '26px';
     if (this.highlightLayer) {
-      this.highlightLayer.style.height = nextHeight;
+      this.highlightLayer.style.height = '26px';
     }
+    this._syncScrollLeft();
   }
 
   _syncUI() {
@@ -309,7 +393,9 @@ export class PromptComposer {
     this.priority = 'low';
     this.selectedTagIds = [];
     if (this.textarea) {
+      this._stopAutoSlide();
       this.textarea.value = '';
+      this.textarea.scrollLeft = 0;
       this._autoGrow();
     }
     this._syncUI();
@@ -416,10 +502,21 @@ export class PromptComposer {
     this.textarea = el('textarea', {
       className: 'prompt-textarea',
       rows: 1,
+      wrap: 'off',
       placeholder: 'Adicionar tarefa... ex: "Relatório todo dia 5 #trabalho" ou "!rascunho"',
       'aria-label': 'Nova tarefa',
       onInput: (e) => {
-        this.text = e.target.value;
+        const sanitized = e.target.value.replace(/\r?\n/g, ' ');
+        if (sanitized !== e.target.value) {
+          const pos = e.target.selectionStart || sanitized.length;
+          e.target.value = sanitized;
+          try {
+            e.target.setSelectionRange(pos, pos);
+          } catch {
+            // ignore
+          }
+        }
+        this.text = sanitized;
         if (!this.text.trim()) {
           this.ignoreNlp = false;
           this.ignoreDraftPrefix = false;
@@ -427,17 +524,33 @@ export class PromptComposer {
         }
         this._autoGrow();
         this._syncUI();
+        this._syncScrollLeft();
+        this._scheduleAutoSlide(2600);
+      },
+      onFocus: () => {
+        this._stopAutoSlide();
+        this._scheduleAutoSlide(2800);
+      },
+      onBlur: () => {
+        this._scheduleAutoSlide(600);
+      },
+      onPointerdown: () => {
+        this._stopAutoSlide();
+      },
+      onTouchstart: () => {
+        this._stopAutoSlide();
       },
       onScroll: () => {
-        if (this.highlightLayer) {
-          this.highlightLayer.scrollTop = this.textarea.scrollTop;
-        }
+        this._syncScrollLeft();
       },
       onKeydown: (e) => {
-        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        this._stopAutoSlide();
+        if (e.key === 'Enter' && !e.isComposing) {
           e.preventDefault();
           this._submit();
+          return;
         }
+        this._scheduleAutoSlide(2800);
       },
     });
 
@@ -578,7 +691,7 @@ export class PromptComposer {
     this.manualDate = dateStr;
     this.isAutoCalendarSchedule = true;
     this._syncUI();
-    if (focus && this.textarea) {
+    if (focus && !isMobileViewport() && this.textarea) {
       this.textarea.focus();
     }
   }

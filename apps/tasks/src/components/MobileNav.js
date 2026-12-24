@@ -1,7 +1,7 @@
 import { ICONS } from '../core/icons.js';
 import { searchTasks } from '../core/search.js';
 import { CATEGORIES, store } from '../core/store.js';
-import { el, iconEl } from '../core/utils.js';
+import { el, iconEl, isMobileViewport } from '../core/utils.js';
 import {
   createCategoryButton,
   createInstallButton,
@@ -147,7 +147,7 @@ export function createMobileSearchOverlay(mobileSearchInput) {
       onClick: () => {
         store.setSearchQuery('');
         mobileSearchInput.value = '';
-        mobileSearchInput.focus();
+        if (!isMobileViewport()) mobileSearchInput.focus();
       },
     },
     [iconEl(ICONS.x)]

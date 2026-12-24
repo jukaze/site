@@ -45,7 +45,7 @@
 
   <div class="container">
     <!-- Top Header -->
-    <header class="topbar">
+    <header class="topbar" id="topbar">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -75,7 +75,7 @@
 
     <!-- Tabs & Seletor de Visualização -->
     <div class="nav-shell" id="navShell">
-      <nav class="nav-tabs" aria-label="Seções da dashboard">
+      <nav class="nav-tabs" id="navTabsContainer" aria-label="Seções da dashboard">
         <button type="button" class="nav-tab active" data-tab="overview">
           <span>Visão Geral &amp; Lançamentos</span>
           <span class="tab-badge tabular" id="badgeOverview">0</span>
@@ -359,7 +359,7 @@
 
         <div class="kpi-card">
           <div class="kpi-top">
-            <span class="kpi-label" data-minima-label="Compras Avulsas">Compras Avulsas (1/1)</span>
+            <span class="kpi-label" data-minima-label="Compras Avulsas">Compras Avulsas</span>
             <span class="kpi-icon kpi-icon-warning">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
             </span>
@@ -412,6 +412,25 @@
         </form>
 
         <div class="cards-deck" id="ccDeck"></div>
+      </div>
+
+      <!-- Lista compacta clicável do Cartão (Mínima / Simples) -->
+      <div class="card view-non-detalhada-only" id="compactCCCard">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Compras no Cartão</div>
+            <div class="card-subtitle">Toque em uma compra para editar detalhes, quitar ou excluir</div>
+          </div>
+          <div class="header-actions">
+            <select id="compactCCStatusFilter" style="width: auto;">
+              <option value="active">Somente Ativas (Ciclo Atual)</option>
+              <option value="future">Somente Futuras</option>
+              <option value="all">Todas (Futuras / Lançadas / Quitadas)</option>
+            </select>
+            <button type="button" class="btn btn-sm btn-primary" data-open-modal="ccPurchase">+ Nova Compra</button>
+          </div>
+        </div>
+        <div class="compact-list" id="compactCCList"></div>
       </div>
 
       <div class="card view-detalhada-only" id="ccPurchaseCard">
@@ -494,25 +513,6 @@
           </div>
           <div class="chart-wrapper-sm" id="ccBreakdownList"></div>
         </div>
-      </div>
-
-      <!-- Lista compacta clicável do Cartão (Mínima / Simples) -->
-      <div class="card view-non-detalhada-only" id="compactCCCard">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Compras no Cartão</div>
-            <div class="card-subtitle">Toque em uma compra para editar detalhes, quitar ou excluir</div>
-          </div>
-          <div class="header-actions">
-            <select id="compactCCStatusFilter" style="width: auto;">
-              <option value="active">Somente Ativas (Ciclo Atual)</option>
-              <option value="future">Somente Futuras</option>
-              <option value="all">Todas (Futuras / Lançadas / Quitadas)</option>
-            </select>
-            <button type="button" class="btn btn-sm btn-primary" data-open-modal="ccPurchase">+ Nova Compra</button>
-          </div>
-        </div>
-        <div class="compact-list" id="compactCCList"></div>
       </div>
 
       <div class="card view-detalhada-only" id="ccTableCard">
@@ -1516,6 +1516,5 @@
   </div>
 
   <script type="module" src="./app.js"></script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"95c63748f77848e1b6507447999578f9","r":1,"spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6eae03f9af8d59e',t:'MTc5ODA2NTcxMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6eae03f9af8d59e',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>

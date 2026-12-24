@@ -72,6 +72,7 @@ export function initPWA(onSystemThemeChange) {
     e.preventDefault();
     state.deferredInstallPrompt = e;
     els.btnInstallApp.classList.remove("hidden");
+    hooks.syncHeaderNav();
   });
 
   els.btnInstallApp.addEventListener("click", async () => {
@@ -81,6 +82,7 @@ export function initPWA(onSystemThemeChange) {
     state.deferredInstallPrompt = null;
     if (outcome === "accepted") {
       els.btnInstallApp.classList.add("hidden");
+      hooks.syncHeaderNav();
       setStatus("Instalação do aplicativo iniciada.");
     }
   });
@@ -88,6 +90,7 @@ export function initPWA(onSystemThemeChange) {
   window.addEventListener("appinstalled", () => {
     state.deferredInstallPrompt = null;
     els.btnInstallApp.classList.add("hidden");
+    hooks.syncHeaderNav();
     setStatus("Finanças instalado como aplicativo!");
   });
 

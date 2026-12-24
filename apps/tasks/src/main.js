@@ -156,9 +156,6 @@ function render() {
       document.body.appendChild(nextSearch);
     }
     currentMobileSearchOverlay = nextSearch;
-    if (store.ui.mobileOverlay === 'search') {
-      setTimeout(() => mobileSearchInput.focus(), 50);
-    }
   }
   lastOverlayMode = store.ui.mobileOverlay;
 

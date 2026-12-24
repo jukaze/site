@@ -69,3 +69,12 @@ export function iconEl(svgMarkup, className = '') {
   }
   return svg;
 }
+
+export function isMobileViewport() {
+  if (typeof window === 'undefined') return false;
+  if (window.innerWidth < 768) return true;
+  if (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) {
+    return true;
+  }
+  return false;
+}

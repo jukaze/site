@@ -24,6 +24,7 @@ import {
   initUIEvents,
   renderAll,
   rerenderVisibleCharts,
+  syncDesktopHeaderNavLayout,
   syncThemeUI
 } from "./js/ui.js";
 
@@ -36,6 +37,7 @@ hooks.undoInvoiceLaunch = undoInvoiceLaunch;
 hooks.closeQuickAddModal = closeQuickAddModal;
 hooks.closeSettingsModal = closeSettingsModal;
 hooks.syncThemeUI = syncThemeUI;
+hooks.syncHeaderNav = syncDesktopHeaderNavLayout;
 
 // Inicializa eventos dos módulos
 initToastEvents();

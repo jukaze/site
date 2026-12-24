@@ -9,7 +9,8 @@ import {
 } from '../core/dates.js';
 import { ICONS } from '../core/icons.js';
 import { PRIORITIES, store } from '../core/store.js';
-import { el, iconEl } from '../core/utils.js';
+import { el, iconEl, isMobileViewport } from '../core/utils.js';
+import { createDatePicker } from './DatePicker.js';
 import { openConfirmModal, openStepsModal, openTagsModal } from './Modals.js';
 import { showToast } from './Toast.js';
 
@@ -38,11 +39,10 @@ export function createTaskDetailView(taskId) {
   };
   titleInput.addEventListener('input', autoResizeTitle);
 
-  const dateInput = el('input', {
-    type: 'date',
-    className: 'form-input mono',
+  const datePicker = createDatePicker({
     value: task.dueDate || todayStr(),
-    'aria-label': 'Data de agendamento',
+    expanded: false,
+    ariaLabel: 'Data de agendamento',
   });
 
   const timeInput = el('input', {
@@ -196,12 +196,14 @@ export function createTaskDetailView(taskId) {
             completed: false,
           });
           renderSteps();
-          setTimeout(() => {
-            const inputs = stepsContainer.querySelectorAll('.detail-step-input');
-            if (inputs.length > 0) {
-              inputs[inputs.length - 1].focus();
-            }
-          }, 0);
+          if (!isMobileViewport()) {
+            setTimeout(() => {
+              const inputs = stepsContainer.querySelectorAll('.detail-step-input');
+              if (inputs.length > 0) {
+                inputs[inputs.length - 1].focus();
+              }
+            }, 0);
+          }
         },
       },
       [iconEl(ICONS.plus), document.createTextNode('Adicionar passos')]
@@ -266,7 +268,7 @@ export function createTaskDetailView(taskId) {
     const newTitle = titleInput.value.trim();
     if (!newTitle) {
       showToast('Informe um título para a tarefa.', { variant: 'warning' });
-      titleInput.focus();
+      if (!isMobileViewport()) titleInput.focus();
       return;
     }
     const nextRec = recSelect.value
@@ -276,7 +278,7 @@ export function createTaskDetailView(taskId) {
       : null;
     store.updateTask(task.id, {
       title: newTitle,
-      dueDate: dateInput.value || null,
+      dueDate: datePicker.getValue() || null,
       dueTime: timeInput.value || null,
       recurrence: nextRec,
       priority: draftPriority,
@@ -373,7 +375,7 @@ export function createTaskDetailView(taskId) {
                   document.removeEventListener('keydown', onKeydown);
                   store.updateTask(task.id, {
                     title: newTitle,
-                    dueDate: dateInput.value || null,
+                    dueDate: datePicker.getValue() || null,
                     dueTime: timeInput.value || null,
                     recurrence: nextRec,
                     priority: draftPriority,
@@ -433,8 +435,8 @@ export function createTaskDetailView(taskId) {
           titleInput,
         ]),
         el('div', { className: 'detail-section' }, [
+          el('div', {}, [el('label', { className: 'form-label', text: 'Data' }), datePicker.el]),
           el('div', { className: 'form-grid-2' }, [
-            el('div', {}, [el('label', { className: 'form-label', text: 'Data' }), dateInput]),
             el('div', {}, [
               el('label', { className: 'form-label', text: 'Horário (opcional)' }),
               el('div', { style: 'display: flex; gap: 6px; align-items: center;' }, [
@@ -454,8 +456,8 @@ export function createTaskDetailView(taskId) {
                 ),
               ]),
             ]),
+            el('div', {}, [el('label', { className: 'form-label', text: 'Recorrência' }), recSelect]),
           ]),
-          el('div', {}, [el('label', { className: 'form-label', text: 'Recorrência' }), recSelect]),
         ]),
         el('div', { className: 'detail-section' }, [
           el('label', { className: 'form-label', text: 'Prioridade' }),
