@@ -160,21 +160,122 @@ function renderKPIs() {
   updateCardMarquees();
 }
 
+function buildTxDisplayEntries(txList) {
+  const entries = [];
+  const groupMap = new Map();
+
+  txList.forEach((tx) => {
+    const isInvoice = Boolean(tx.isCreditInvoice && Array.isArray(tx.invoicePurchases));
+    if (isInvoice) {
+      entries.push({ kind: "invoice", tx });
+      return;
+    }
+
+    const key = normalizeStr(tx.description) || tx.id;
+    let group = groupMap.get(key);
+    if (!group) {
+      group = {
+        kind: "group",
+        key,
+        description: tx.description,
+        items: [],
+        incomeTotal: 0,
+        expenseTotal: 0,
+        netTotal: 0,
+        latestTx: tx,
+        categories: new Set(),
+        types: new Set()
+      };
+      groupMap.set(key, group);
+      entries.push(group);
+    }
+
+    group.items.push(tx);
+    group.categories.add(tx.category || "Outros");
+    group.types.add(tx.type);
+    if (tx.type === "income") {
+      group.incomeTotal += tx.amount;
+      group.netTotal += tx.amount;
+    } else {
+      group.expenseTotal += tx.amount;
+      group.netTotal -= tx.amount;
+    }
+    const txTime = tx.date ? tx.date.getTime() : 0;
+    const latestTime = group.latestTx.date ? group.latestTx.date.getTime() : 0;
+    if (txTime > latestTime) {
+      group.latestTx = tx;
+      group.description = tx.description;
+    }
+  });
+
+  return entries;
+}
+
 export function renderCompactTxList() {
-  const total = state.filtered.length;
+  const useBetaGroup = Boolean(state.groupTransactionsBeta);
+  const displayItems = useBetaGroup
+    ? buildTxDisplayEntries(state.filtered)
+    : state.filtered.map((tx) => ({
+      kind: Boolean(tx.isCreditInvoice && Array.isArray(tx.invoicePurchases)) ? "invoice" : "single",
+      tx
+    }));
+
+  const total = displayItems.length;
   const maxPage = Math.max(1, Math.ceil(total / state.compactTxPageSize));
   if (state.compactTxPage > maxPage) state.compactTxPage = maxPage;
 
   const start = (state.compactTxPage - 1) * state.compactTxPageSize;
-  const slice = state.filtered.slice(start, start + state.compactTxPageSize);
+  const slice = displayItems.slice(start, start + state.compactTxPageSize);
   els.compactTxList.innerHTML = "";
 
   if (!slice.length) {
     els.compactTxList.innerHTML = `<div class="empty-state">Nenhum lançamento encontrado. Use <strong>+ Novo Lançamento</strong> acima para adicionar.</div>`;
   } else {
-    slice.forEach((tx) => {
+    slice.forEach((entry) => {
+      if (entry.kind === "group") {
+        const count = entry.items.length;
+        const latest = entry.latestTx;
+        const isMixed = entry.types.size > 1;
+        const isIncome = isMixed ? entry.netTotal >= 0 : entry.types.has("income");
+        const displayAmount = isMixed
+          ? Math.abs(entry.netTotal)
+          : (isIncome ? entry.incomeTotal : entry.expenseTotal);
+        const sign = displayAmount === 0 ? "" : (isIncome ? "+" : "-");
+        const catLabel = entry.categories.size > 1
+          ? `${entry.categories.size} categorias`
+          : (latest.category || "Outros");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `compact-item ${count > 1 ? "is-grouped-tx" : ""}`;
+        const groupBadge = count > 1
+          ? `<span class="installment-badge tx-group-badge">${count}x</span>`
+          : "";
+        btn.innerHTML = `
+          <div class="compact-item-main">
+            <span class="compact-item-title">${escapeHTML(entry.description)}</span>
+            <span class="compact-item-meta">
+              <span class="tabular">${escapeHTML(latest.dateStr)}</span>
+              <span>•</span>
+              <span>${escapeHTML(catLabel)}</span>
+              ${groupBadge}
+            </span>
+          </div>
+          <div class="compact-item-right">
+            <span class="compact-item-val tabular ${isIncome ? "text-income" : "text-expense"}">${sign}${formatCurrency(displayAmount)}</span>
+            <span class="compact-chevron" aria-hidden="true">›</span>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          hooks.openTxGroupModal(entry.key, entry.description);
+        });
+        els.compactTxList.appendChild(btn);
+        return;
+      }
+
+      const tx = entry.tx;
       const isIncome = tx.type === "income";
-      const isInvoice = Boolean(tx.isCreditInvoice && Array.isArray(tx.invoicePurchases));
+      const isInvoice = entry.kind === "invoice";
       const sign = isIncome ? "+" : "-";
       const btn = document.createElement("button");
       btn.type = "button";
@@ -206,30 +307,82 @@ export function renderCompactTxList() {
   }
 
   const end = Math.min(total, start + state.compactTxPageSize);
+  const unitLabel = useBetaGroup ? "item(ns)" : "lançamentos";
   els.compactTxPageInfo.textContent = total
-    ? `Mostrando ${start + 1}–${end} de ${total}`
-    : "0 lançamentos";
+    ? `Mostrando ${start + 1}–${end} de ${total}${useBetaGroup ? ` (${state.filtered.length} lanç.)` : ""}`
+    : `0 ${unitLabel}`;
   els.btnCompactTxPrev.disabled = state.compactTxPage <= 1;
   els.btnCompactTxNext.disabled = state.compactTxPage >= maxPage;
   els.compactTxPagination.classList.toggle("hidden", total === 0);
 }
 
 export function renderTable() {
-  const total = state.filtered.length;
+  const useBetaGroup = Boolean(state.groupTransactionsBeta);
+  const displayItems = useBetaGroup
+    ? buildTxDisplayEntries(state.filtered)
+    : state.filtered.map((tx) => ({
+      kind: Boolean(tx.isCreditInvoice && Array.isArray(tx.invoicePurchases)) ? "invoice" : "single",
+      tx
+    }));
+
+  const total = displayItems.length;
   const maxPage = Math.max(1, Math.ceil(total / state.pageSize));
   if (state.page > maxPage) state.page = maxPage;
 
   const start = (state.page - 1) * state.pageSize;
-  const slice = state.filtered.slice(start, start + state.pageSize);
+  const slice = displayItems.slice(start, start + state.pageSize);
   els.tableBody.innerHTML = "";
 
   if (!slice.length) {
     els.tableBody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum lançamento encontrado. Adicione um lançamento acima ou importe um arquivo JSON.</td></tr>`;
   } else {
-    slice.forEach((tx) => {
+    slice.forEach((entry) => {
       const tr = document.createElement("tr");
+
+      if (entry.kind === "group" && entry.items.length > 1) {
+        const count = entry.items.length;
+        const latest = entry.latestTx;
+        const isMixed = entry.types.size > 1;
+        const isIncome = isMixed ? entry.netTotal >= 0 : entry.types.has("income");
+        const displayAmount = isMixed
+          ? Math.abs(entry.netTotal)
+          : (isIncome ? entry.incomeTotal : entry.expenseTotal);
+        const sign = displayAmount === 0 ? "" : (isIncome ? "+" : "-");
+        const catLabel = entry.categories.size > 1
+          ? `${entry.categories.size} categorias`
+          : (latest.category || "Outros");
+        const typeLabel = isMixed ? "Misto" : (isIncome ? "Receita" : "Despesa");
+        const typeClass = isMixed ? "type-mixed" : (isIncome ? "type-income" : "type-expense");
+
+        tr.className = "row-grouped-tx";
+        tr.title = "Clique para ver todos os lançamentos e adicionar um novo neste grupo";
+        tr.innerHTML = `
+          <td class="tabular">${escapeHTML(latest.dateStr)}</td>
+          <td>
+            <span class="invoice-row-title">
+              <span>${escapeHTML(entry.description)}</span>
+              <span class="installment-badge tx-group-badge">${count}x</span>
+            </span>
+          </td>
+          <td>${escapeHTML(catLabel)}</td>
+          <td><span class="type-pill ${typeClass}">${typeLabel}</span></td>
+          <td class="tabular ${isIncome ? "text-income" : "text-expense"}" style="text-align:right; font-weight:650;">${sign}${formatCurrency(displayAmount)}</td>
+          <td style="text-align:center;">
+            <button type="button" class="btn-icon btn-open-group" title="Abrir histórico e adicionar lançamento">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </td>
+        `;
+        tr.addEventListener("click", () => {
+          hooks.openTxGroupModal(entry.key, entry.description);
+        });
+        els.tableBody.appendChild(tr);
+        return;
+      }
+
+      const tx = entry.kind === "group" ? entry.items[0] : entry.tx;
       const isIncome = tx.type === "income";
-      const isInvoice = Boolean(tx.isCreditInvoice && Array.isArray(tx.invoicePurchases));
+      const isInvoice = entry.kind === "invoice";
       const sign = isIncome ? "+" : "-";
 
       if (isInvoice) {
@@ -273,7 +426,12 @@ export function renderTable() {
         <td class="tabular ${isIncome ? "text-income" : "text-expense"}" style="text-align:right; font-weight:650;">
           <span class="editable-cell edit-amount" title="Clique para editar valor">${sign}${formatCurrency(tx.amount)}</span>
         </td>
-        <td style="text-align:center;">
+        <td style="text-align:center; white-space: nowrap;">
+          ${useBetaGroup
+    ? `<button type="button" class="btn-icon btn-open-group" title="Abrir histórico e adicionar outro igual">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>`
+    : ""}
           <button type="button" class="btn-icon btn-del" title="Excluir lançamento">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
           </button>
@@ -367,6 +525,13 @@ export function renderTable() {
         });
       });
 
+      const openGroupBtn = tr.querySelector(".btn-open-group");
+      if (openGroupBtn) {
+        openGroupBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          hooks.openTxGroupModal(normalizeStr(tx.description) || tx.id, tx.description);
+        });
+      }
       tr.querySelector(".btn-del").addEventListener("click", () => deleteTransaction(tx));
       els.tableBody.appendChild(tr);
     });
@@ -374,7 +539,7 @@ export function renderTable() {
 
   const end = Math.min(total, start + state.pageSize);
   els.pageInfo.textContent = total
-    ? `Mostrando ${start + 1}–${end} de ${total} lançamentos (Página ${state.page}/${maxPage})`
+    ? `Mostrando ${start + 1}–${end} de ${total} ${useBetaGroup ? `item(ns) (${state.filtered.length} lanç.)` : "lançamentos"} (Página ${state.page}/${maxPage})`
     : "0 lançamentos";
   els.btnPrevPage.disabled = state.page <= 1;
   els.btnNextPage.disabled = state.page >= maxPage;

@@ -149,6 +149,7 @@ export function applyModulesVisibility() {
 
   if (els.cfgModuleCredit) els.cfgModuleCredit.checked = creditEnabled;
   if (els.cfgModuleSubs) els.cfgModuleSubs.checked = subsEnabled;
+  if (els.cfgGroupTxBeta) els.cfgGroupTxBeta.checked = Boolean(state.groupTransactionsBeta);
 
   if (els.navTabCredit) els.navTabCredit.classList.toggle("hidden", !creditEnabled);
   if (els.navTabSubs) els.navTabSubs.classList.toggle("hidden", !subsEnabled);
@@ -327,6 +328,20 @@ export function initUIEvents() {
     });
   }
 
+  if (els.cfgGroupTxBeta) {
+    els.cfgGroupTxBeta.addEventListener("change", () => {
+      state.groupTransactionsBeta = els.cfgGroupTxBeta.checked;
+      state.page = 1;
+      state.compactTxPage = 1;
+      renderAll(true);
+      setStatus(
+        state.groupTransactionsBeta
+          ? "Agrupamento automático (Beta) ativado."
+          : "Agrupamento automático (Beta) desativado."
+      );
+    });
+  }
+
   document.querySelectorAll("th[data-sort]").forEach((th) => {
     th.addEventListener("click", () => {
       const key = th.dataset.sort;
@@ -401,6 +416,7 @@ export function initUIEvents() {
     ensureDefaultCardsIfNeeded();
     state.selectedCardId = "all";
     state.monthFilter = null;
+    state.ignoredSimilarGroups = [];
     state.page = 1;
     state.compactTxPage = 1;
     els.manualFeedback.textContent = "";

@@ -151,7 +151,9 @@ export function buildExportPayload() {
       modules: {
         credit: state.modules.credit !== false,
         subscriptions: state.modules.subscriptions !== false
-      }
+      },
+      groupTransactionsBeta: Boolean(state.groupTransactionsBeta),
+      ignoredSimilarGroups: Array.isArray(state.ignoredSimilarGroups) ? state.ignoredSimilarGroups : []
     },
     transactions: state.transactions.map(serializeTx),
     creditCards: state.creditCards,
@@ -182,8 +184,14 @@ export function applyPayload(data) {
       credit: data.prefs.modules?.credit !== false,
       subscriptions: data.prefs.modules?.subscriptions !== false
     };
+    state.groupTransactionsBeta = Boolean(data.prefs.groupTransactionsBeta);
+    state.ignoredSimilarGroups = Array.isArray(data.prefs.ignoredSimilarGroups)
+      ? data.prefs.ignoredSimilarGroups.filter((s) => typeof s === "string")
+      : [];
   } else {
     state.modules = { credit: true, subscriptions: true };
+    state.groupTransactionsBeta = false;
+    state.ignoredSimilarGroups = [];
   }
 
   state.nextId = Math.max(1, Number(data.nextId) || 1);

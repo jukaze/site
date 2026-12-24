@@ -18,6 +18,7 @@ import {
   initModalEvents,
   openEditModal,
   openInvoiceModal,
+  openTxGroupModal,
   openWelcomeModal
 } from "./js/modals.js";
 import {
@@ -28,12 +29,14 @@ import {
   syncThemeUI
 } from "./js/ui.js";
 import { enhanceAllNativeControls } from "./js/pickers.js";
+import { initSimilarEvents } from "./js/similar.js";
 
 // Registra callbacks compartilhados entre módulos
 hooks.renderAll = renderAll;
 hooks.applyFiltersAndRender = applyFiltersAndRender;
 hooks.openEditModal = openEditModal;
 hooks.openInvoiceModal = openInvoiceModal;
+hooks.openTxGroupModal = openTxGroupModal;
 hooks.undoInvoiceLaunch = undoInvoiceLaunch;
 hooks.closeQuickAddModal = closeQuickAddModal;
 hooks.closeSettingsModal = closeSettingsModal;
@@ -48,6 +51,7 @@ initChartEvents();
 initTransactionEvents();
 initCreditEvents();
 initSubscriptionEvents();
+initSimilarEvents();
 initUIEvents();
 initPWA(() => {
   rerenderVisibleCharts();

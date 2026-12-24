@@ -778,7 +778,7 @@
           <div class="settings-group-card">
             <div class="settings-group-header">
               <h3 class="settings-group-title">Módulos</h3>
-              <p class="card-subtitle">Ative ou oculte as páginas adicionais na navegação</p>
+              <p class="card-subtitle">Ative ou oculte páginas, recursos beta e ferramentas de organização</p>
             </div>
             <div class="pdf-options-list">
               <label class="pdf-option">
@@ -795,6 +795,33 @@
                   <span class="card-subtitle">Contas recorrentes, vencimentos e pagamentos</span>
                 </span>
               </label>
+              <label class="pdf-option">
+                <input type="checkbox" id="cfgGroupTxBeta" />
+                <span class="pdf-option-content">
+                  <span class="beta-label-row">
+                    <strong>Agrupar Lançamentos Iguais</strong>
+                    <span class="beta-badge">BETA</span>
+                  </span>
+                  <span class="card-subtitle">Agrupa automaticamente lançamentos com a mesma descrição (exceto cartão de crédito). Clique em um lançamento para ver o histórico e adicionar um novo rapidamente.</span>
+                </span>
+              </label>
+            </div>
+            <div class="settings-rows" style="margin-top: 4px; border-top: 1px solid var(--border); padding-top: 12px;">
+              <div class="settings-row settings-row-stack-mobile">
+                <div class="settings-row-info">
+                  <div class="beta-label-row">
+                    <strong>Verificar Lançamentos Similares</strong>
+                    <span class="beta-badge">BETA</span>
+                  </div>
+                  <p class="card-subtitle">Encontra grupos de descrições parecidas (exceto faturas de cartão) para mesclar em um único nome.</p>
+                </div>
+                <div class="settings-row-control">
+                  <button type="button" class="btn btn-sm" id="btnOpenSimilarCheck">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    Verificar
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1066,6 +1093,154 @@
           <button type="button" class="btn btn-sm" id="btnEditInvoiceTx">Editar</button>
           <button type="button" class="btn btn-sm btn-primary" data-close-invoice-modal>Fechar</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- MODAL DE GRUPO DE LANÇAMENTOS (MODO BETA)             -->
+  <!-- ===================================================== -->
+  <div class="modal-backdrop hidden" id="txGroupModal" role="dialog" aria-modal="true" aria-labelledby="txGroupModalTitle">
+    <div class="modal-dialog tx-group-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div>
+            <div class="beta-label-row">
+              <h2 class="card-title" id="txGroupModalTitle">Lançamentos</h2>
+              <span class="beta-badge">BETA</span>
+            </div>
+            <p class="card-subtitle" id="txGroupModalSubtitle">Histórico de lançamentos com a mesma descrição</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseTxGroupModal" title="Fechar (Esc)">&times;</button>
+      </div>
+
+      <div class="invoice-summary-bar">
+        <span class="card-subtitle" id="txGroupCount">0 lançamento(s)</span>
+        <strong class="tabular" id="txGroupTotal">R$ 0,00</strong>
+      </div>
+
+      <div class="invoice-purchases-list tx-group-history-list" id="txGroupHistoryList"></div>
+
+      <form id="txGroupAddForm" class="tx-group-add-form">
+        <div class="tx-group-add-header">
+          <strong>Adicionar novo neste grupo</strong>
+          <span class="tx-group-fixed-desc" id="txGroupFixedDesc"></span>
+        </div>
+        <div class="modal-form-grid">
+          <div class="field-group">
+            <label for="txGroupNewDate">Data</label>
+            <input type="date" id="txGroupNewDate" required />
+          </div>
+          <div class="field-group">
+            <label for="txGroupNewAmount">Valor</label>
+            <input type="text" id="txGroupNewAmount" class="tabular" placeholder="0,00" required />
+          </div>
+          <div class="field-group">
+            <label for="txGroupNewCategory">Categoria</label>
+            <input type="text" id="txGroupNewCategory" list="categorySuggestions" placeholder="Ex: Alimentação" />
+          </div>
+          <div class="field-group">
+            <label for="txGroupNewType">Tipo</label>
+            <select id="txGroupNewType">
+              <option value="expense">Despesa</option>
+              <option value="income">Receita</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-feedback" id="txGroupFeedback"></div>
+        <div class="modal-footer modal-footer-split">
+          <button type="button" class="btn btn-sm" data-close-tx-group-modal>Fechar</button>
+          <button type="submit" class="btn btn-sm btn-primary">+ Adicionar Lançamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- MODAIS DE LANÇAMENTOS SIMILARES (BETA)                -->
+  <!-- ===================================================== -->
+  <!-- Popup 1: Lista de grupos similares -->
+  <div class="modal-backdrop hidden" id="similarListModal" role="dialog" aria-modal="true" aria-labelledby="similarListModalTitle">
+    <div class="modal-dialog similar-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div>
+            <div class="beta-label-row">
+              <h2 class="card-title" id="similarListModalTitle">Lançamentos Similares</h2>
+              <span class="beta-badge">BETA</span>
+            </div>
+            <p class="card-subtitle" id="similarListSubtitle">Toque em um grupo para revisar os itens parecidos</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseSimilarListModal" title="Fechar (Esc)">&times;</button>
+      </div>
+
+      <div class="similar-list-body" id="similarGroupsList"></div>
+
+      <div class="modal-footer modal-footer-split">
+        <button type="button" class="btn btn-sm hidden" id="btnResetIgnoredSimilar">Mostrar ignorados</button>
+        <button type="button" class="btn btn-sm btn-primary" data-close-similar-list style="margin-left: auto;">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popup 2: Detalhes de um grupo (substitui temporariamente o Popup 1) -->
+  <div class="modal-backdrop hidden" id="similarDetailModal" role="dialog" aria-modal="true" aria-labelledby="similarDetailModalTitle">
+    <div class="modal-dialog similar-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div>
+            <div class="beta-label-row">
+              <h2 class="card-title" id="similarDetailModalTitle">Grupo</h2>
+              <span class="beta-badge">BETA</span>
+            </div>
+            <p class="card-subtitle" id="similarDetailSubtitle">Itens com descrições similares encontradas</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseSimilarDetailModal" title="Voltar">&times;</button>
+      </div>
+
+      <div class="invoice-summary-bar">
+        <span class="card-subtitle" id="similarDetailCount">0 descrições</span>
+        <strong class="tabular" id="similarDetailTotalTx">0 lançamento(s)</strong>
+      </div>
+
+      <div class="similar-list-body" id="similarDetailItems"></div>
+
+      <div class="modal-footer modal-footer-split similar-detail-footer">
+        <button type="button" class="btn btn-sm" id="btnSimilarIgnore">Deixar como está</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnSimilarMerge">Mesclar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popup 3: Escolher nome final para mesclar -->
+  <div class="modal-backdrop hidden" id="similarMergeModal" role="dialog" aria-modal="true" aria-labelledby="similarMergeModalTitle">
+    <div class="modal-dialog similar-dialog similar-merge-dialog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <div>
+            <div class="beta-label-row">
+              <h2 class="card-title" id="similarMergeModalTitle">Escolher nome para mesclar</h2>
+              <span class="beta-badge">BETA</span>
+            </div>
+            <p class="card-subtitle">Selecione qual descrição será aplicada a todos os lançamentos deste grupo</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseSimilarMergeModal" title="Voltar">&times;</button>
+      </div>
+
+      <div class="similar-list-body" id="similarMergeOptions"></div>
+
+      <div class="modal-footer modal-footer-split similar-detail-footer">
+        <button type="button" class="btn btn-sm" id="btnSimilarMergeBack">Voltar</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnSimilarMergeConfirm">Confirmar mesclagem</button>
+      </div>
+
+      <div class="similar-merge-loading hidden" id="similarMergeLoading" role="status" aria-live="polite">
+        <span class="similar-merge-spinner" aria-hidden="true"></span>
+        <span class="similar-merge-loading-text">Mesclando lançamentos...</span>
       </div>
     </div>
   </div>

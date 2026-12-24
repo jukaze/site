@@ -11,6 +11,7 @@ import {
   escapeHTML,
   formatCurrency,
   monthLabel,
+  normalizeStr,
   parseDateYMD,
   parseNumber,
   requestConfirm,
@@ -37,6 +38,8 @@ import {
 import { applyModulesVisibility, switchTab, syncDesktopHeaderNavLayout } from "./ui.js";
 import { hooks } from "./actions.js";
 import { closeActivePicker, isPickerOpen } from "./pickers.js";
+import { createTransactionRecord } from "./transactions.js";
+import { handleSimilarEscape } from "./similar.js";
 
 const WELCOME_SEEN_KEY = "financas_welcome_seen_v1";
 
@@ -174,6 +177,104 @@ export function closeInvoiceModal() {
   if (els.invoiceDetailModal.classList.contains("hidden")) return;
   els.invoiceDetailModal.classList.add("hidden");
   state.viewingInvoiceTxId = null;
+  syncBodyModalLock();
+}
+
+function getGroupTransactions(groupKey) {
+  return state.transactions
+    .filter((tx) => {
+      if (tx.isCreditInvoice && Array.isArray(tx.invoicePurchases)) return false;
+      const key = normalizeStr(tx.description) || tx.id;
+      return key === groupKey;
+    })
+    .sort((a, b) => {
+      const ta = a.date ? a.date.getTime() : 0;
+      const tb = b.date ? b.date.getTime() : 0;
+      return tb - ta;
+    });
+}
+
+function renderTxGroupContent(groupKey, fallbackDesc = "") {
+  const items = getGroupTransactions(groupKey);
+  const title = items[0]?.description || fallbackDesc || "Lançamento";
+  state.viewingTxGroupDesc = title;
+
+  let incomeTotal = 0;
+  let expenseTotal = 0;
+  items.forEach((tx) => {
+    if (tx.type === "income") incomeTotal += tx.amount;
+    else expenseTotal += tx.amount;
+  });
+  const hasIncome = items.some((t) => t.type === "income");
+  const hasExpense = items.some((t) => t.type === "expense");
+  const isMixed = hasIncome && hasExpense;
+  const net = incomeTotal - expenseTotal;
+  const isPositive = isMixed ? net >= 0 : hasIncome;
+  const totalDisplay = isMixed ? Math.abs(net) : (hasIncome ? incomeTotal : expenseTotal);
+  const sign = totalDisplay === 0 ? "" : (isPositive ? "+" : "-");
+
+  els.txGroupModalTitle.textContent = title;
+  els.txGroupModalSubtitle.textContent = isMixed
+    ? `Receitas: ${formatCurrency(incomeTotal)} • Despesas: ${formatCurrency(expenseTotal)}`
+    : "Histórico de lançamentos com esta descrição (toque para editar)";
+  els.txGroupCount.textContent = `${items.length} lançamento(s) anterior(es)`;
+  els.txGroupTotal.textContent = `${sign}${formatCurrency(totalDisplay)}`;
+  els.txGroupTotal.className = `tabular ${isPositive ? "text-income" : "text-expense"}`;
+  els.txGroupFixedDesc.textContent = `Descrição fixa: "${title}"`;
+
+  els.txGroupHistoryList.innerHTML = "";
+  if (!items.length) {
+    els.txGroupHistoryList.innerHTML = `<div class="empty-state">Nenhum lançamento encontrado neste grupo.</div>`;
+  } else {
+    items.forEach((tx) => {
+      const isInc = tx.type === "income";
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "compact-item tx-group-history-item";
+      row.innerHTML = `
+        <div class="compact-item-main">
+          <span class="compact-item-meta">
+            <span class="tabular" style="font-weight: 600; color: var(--text);">${escapeHTML(tx.dateStr)}</span>
+            <span>•</span>
+            <span>${escapeHTML(tx.category || "Outros")}</span>
+            <span class="type-pill ${isInc ? "type-income" : "type-expense"}">${isInc ? "Receita" : "Despesa"}</span>
+          </span>
+        </div>
+        <div class="compact-item-right">
+          <span class="compact-item-val tabular ${isInc ? "text-income" : "text-expense"}">${isInc ? "+" : "-"}${formatCurrency(tx.amount)}</span>
+          <span class="compact-chevron" aria-hidden="true">›</span>
+        </div>
+      `;
+      row.addEventListener("click", () => {
+        closeTxGroupModal();
+        openEditModal("tx", tx.id);
+      });
+      els.txGroupHistoryList.appendChild(row);
+    });
+  }
+}
+
+export function openTxGroupModal(groupKey, fallbackDesc = "") {
+  if (!els.txGroupModal) return;
+  state.viewingTxGroupKey = groupKey;
+  renderTxGroupContent(groupKey, fallbackDesc);
+
+  const items = getGroupTransactions(groupKey);
+  const latest = items[0];
+  els.txGroupNewDate.value = todayISO();
+  els.txGroupNewAmount.value = "";
+  els.txGroupNewCategory.value = latest?.category || "Outros";
+  els.txGroupNewType.value = latest?.type === "income" ? "income" : "expense";
+  els.txGroupFeedback.textContent = "";
+
+  els.txGroupModal.classList.remove("hidden");
+  syncBodyModalLock();
+}
+
+export function closeTxGroupModal() {
+  if (!els.txGroupModal || els.txGroupModal.classList.contains("hidden")) return;
+  els.txGroupModal.classList.add("hidden");
+  state.viewingTxGroupKey = null;
   syncBodyModalLock();
 }
 
@@ -515,6 +616,42 @@ export function initModalEvents() {
     if (txId) openEditModal("tx", txId);
   });
 
+  // TX Group Modal (Beta)
+  if (els.btnCloseTxGroupModal) {
+    els.btnCloseTxGroupModal.addEventListener("click", closeTxGroupModal);
+  }
+  document.querySelectorAll("[data-close-tx-group-modal]").forEach((btn) => {
+    btn.addEventListener("click", closeTxGroupModal);
+  });
+  if (els.txGroupModal) {
+    els.txGroupModal.addEventListener("click", (e) => {
+      if (e.target === els.txGroupModal) closeTxGroupModal();
+    });
+  }
+  if (els.txGroupAddForm) {
+    els.txGroupAddForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const groupKey = state.viewingTxGroupKey;
+      const lockedDesc = state.viewingTxGroupDesc || els.txGroupModalTitle.textContent.trim();
+      if (!groupKey || !lockedDesc) return;
+
+      const res = createTransactionRecord({
+        rawDate: els.txGroupNewDate.value,
+        description: lockedDesc,
+        category: els.txGroupNewCategory.value,
+        type: els.txGroupNewType.value,
+        rawAmount: els.txGroupNewAmount.value
+      });
+
+      showFeedback(els.txGroupFeedback, res.message, !res.ok);
+      if (res.ok) {
+        els.txGroupNewAmount.value = "";
+        renderTxGroupContent(groupKey, lockedDesc);
+        showTopToast(`Adicionado em "${lockedDesc}".`, "success");
+      }
+    });
+  }
+
   // Quick-Add Modal
   document.querySelectorAll("[data-open-modal]").forEach((btn) => {
     btn.addEventListener("click", () => openQuickAddModal(btn.dataset.openModal));
@@ -582,6 +719,10 @@ export function initModalEvents() {
       closeActivePicker();
     } else if (els.confirmModal && !els.confirmModal.classList.contains("hidden")) {
       resolveActiveConfirm(false);
+    } else if (handleSimilarEscape()) {
+      return;
+    } else if (els.txGroupModal && !els.txGroupModal.classList.contains("hidden")) {
+      closeTxGroupModal();
     } else if (!els.invoiceDetailModal.classList.contains("hidden")) {
       closeInvoiceModal();
     } else if (!els.editEntryModal.classList.contains("hidden")) {

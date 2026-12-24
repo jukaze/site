@@ -179,6 +179,10 @@ export function syncBodyModalLock() {
     !els.pdfExportModal.classList.contains("hidden") ||
     !els.filterModal.classList.contains("hidden") ||
     !els.invoiceDetailModal.classList.contains("hidden") ||
+    (els.txGroupModal && !els.txGroupModal.classList.contains("hidden")) ||
+    (els.similarListModal && !els.similarListModal.classList.contains("hidden")) ||
+    (els.similarDetailModal && !els.similarDetailModal.classList.contains("hidden")) ||
+    (els.similarMergeModal && !els.similarMergeModal.classList.contains("hidden")) ||
     (els.confirmModal && !els.confirmModal.classList.contains("hidden"));
   document.body.classList.toggle("modal-open", anyOpen);
 }

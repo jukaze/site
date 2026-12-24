@@ -3242,3 +3242,225 @@ body.pwa-picker-open {
     font-size: 0.72rem;
   }
 }
+
+/* ===================================================== */
+/* Agrupamento Automático de Lançamentos (BETA)          */
+/* ===================================================== */
+.beta-label-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.beta-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+}
+
+.tx-group-badge {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--border);
+}
+
+.type-mixed {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.row-grouped-tx {
+  cursor: pointer;
+}
+
+.row-grouped-tx:hover {
+  background: var(--surface-alt);
+}
+
+.tx-group-dialog {
+  max-width: 560px;
+}
+
+.tx-group-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  margin-bottom: 14px;
+}
+
+.tx-group-history-item {
+  width: 100%;
+  text-align: left;
+}
+
+.tx-group-add-form {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+.tx-group-add-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+  font-size: 0.88rem;
+}
+
+.tx-group-fixed-desc {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===================================================== */
+/* Verificar Lançamentos Similares (BETA)                */
+/* ===================================================== */
+.similar-dialog {
+  max-width: 540px;
+}
+
+.similar-list-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(56vh, 420px);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.similar-group-btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.similar-group-btn:hover {
+  background: var(--surface-alt);
+  border-color: var(--border-strong);
+}
+
+.similar-preview {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.similar-variant-row {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.similar-merge-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.similar-merge-option:hover {
+  border-color: var(--border-strong);
+}
+
+.similar-merge-option.is-selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.similar-merge-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.similar-detail-footer {
+  gap: 10px;
+}
+
+@media (max-width: 520px) {
+  .similar-detail-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .similar-detail-footer > .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 40px;
+  }
+}
+
+.similar-merge-dialog {
+  position: relative;
+  overflow: hidden;
+}
+
+.similar-merge-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgba(18, 17, 20, 0.72);
+  color: #f8f8f2;
+  padding: 20px;
+  text-align: center;
+}
+
+.similar-merge-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: var(--primary);
+  animation: similarSpin 0.75s linear infinite;
+}
+
+.similar-merge-loading-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+@keyframes similarSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

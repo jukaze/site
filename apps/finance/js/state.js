@@ -28,7 +28,11 @@ export const state = {
   toastTimer: null,
   marqueeFrame: null,
   editing: null,
-  viewingInvoiceTxId: null
+  viewingInvoiceTxId: null,
+  groupTransactionsBeta: false,
+  viewingTxGroupKey: null,
+  viewingTxGroupDesc: "",
+  ignoredSimilarGroups: []
 };
 
 export function genId(prefix) {

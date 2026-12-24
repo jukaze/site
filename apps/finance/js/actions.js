@@ -4,6 +4,7 @@ export const hooks = {
   applyFiltersAndRender: () => {},
   openEditModal: () => {},
   openInvoiceModal: () => {},
+  openTxGroupModal: () => {},
   undoInvoiceLaunch: async () => false,
   closeQuickAddModal: () => {},
   closeSettingsModal: () => {},
