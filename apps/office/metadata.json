@@ -1,0 +1,6 @@
+{
+  "name": "Escritório",
+  "description": "Suíte estilo office offline em HTML, CSS e JavaScript puro com editor de documentos, planilhas, slides e SVG com camadas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

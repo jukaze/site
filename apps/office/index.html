@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Escritório — Suíte de Produtividade</title>
+    <meta
+      name="description"
+      content="Suíte office local com editor de documentos, planilhas, slides e SVG com camadas, suporte offline e backup em JSON."
+    />
+    <meta property="og:title" content="Escritório — Suíte de Produtividade" />
+    <meta
+      property="og:description"
+      content="Suíte office local com editor de documentos, planilhas, slides e SVG com camadas, suporte offline e backup em JSON."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+
+    <meta name="theme-color" content="#221f22" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="Escritório" />
+
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+    <link rel="stylesheet" href="./src/styles/tokens.css" />
+    <link rel="stylesheet" href="./src/styles/base.css" />
+    <link rel="stylesheet" href="./src/styles/layout.css" />
+    <link rel="stylesheet" href="./src/styles/components.css" />
+  </head>
+  <body>
+    <div id="app" class="app-root"></div>
+    <div id="overlay-root"></div>
+    <div id="toast-root" class="toast-stack" aria-live="polite"></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
