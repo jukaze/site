@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "financas-monokai-pwa-";
-const CACHE_NAME = `${CACHE_PREFIX}v125`;
+const CACHE_NAME = `${CACHE_PREFIX}v126`;
 const APP_ASSETS = [
   "./",
   "./index.html",
