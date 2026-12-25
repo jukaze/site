@@ -402,9 +402,8 @@ export function initUIEvents() {
       } else if (state.activeTab === "credit") {
         renderCCProjectionChart();
       }
-    } else {
-      updateCardMarquees();
     }
+    updateCardMarquees();
   });
 
   els.btnClearAll.addEventListener("click", async () => {

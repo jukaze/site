@@ -288,7 +288,6 @@ export const els = {
   txGroupTotal: $("txGroupTotal"),
   txGroupHistoryList: $("txGroupHistoryList"),
   txGroupAddForm: $("txGroupAddForm"),
-  txGroupFixedDesc: $("txGroupFixedDesc"),
   txGroupNewDate: $("txGroupNewDate"),
   txGroupNewAmount: $("txGroupNewAmount"),
   txGroupNewCategory: $("txGroupNewCategory"),

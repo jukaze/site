@@ -49,6 +49,7 @@ import {
 } from "./trash.js";
 
 const WELCOME_SEEN_KEY = "financas_welcome_seen_v1";
+let returnToTxGroup = null;
 
 export function hasSeenWelcome() {
   try {
@@ -239,7 +240,6 @@ function renderTxGroupContent(groupKey, fallbackDesc = "") {
   els.txGroupCount.textContent = `${items.length} lançamento(s) anterior(es)`;
   els.txGroupTotal.textContent = `${sign}${formatCurrency(totalDisplay)}`;
   els.txGroupTotal.className = `tabular ${isPositive ? "text-income" : "text-expense"}`;
-  els.txGroupFixedDesc.textContent = `Descrição fixa: "${title}"`;
 
   els.txGroupHistoryList.innerHTML = "";
   if (!items.length) {
@@ -265,8 +265,13 @@ function renderTxGroupContent(groupKey, fallbackDesc = "") {
         </div>
       `;
       row.addEventListener("click", () => {
+        const returnContext = {
+          groupKey,
+          fallbackDesc: title,
+          editedTxId: tx.id
+        };
         closeTxGroupModal();
-        openEditModal("tx", tx.id);
+        openEditModal("tx", tx.id, { returnToTxGroup: returnContext });
       });
       els.txGroupHistoryList.appendChild(row);
     });
@@ -293,6 +298,7 @@ export function closeTxGroupModal() {
   if (!els.txGroupModal || els.txGroupModal.classList.contains("hidden")) return;
   els.txGroupModal.classList.add("hidden");
   state.viewingTxGroupKey = null;
+  state.viewingTxGroupDesc = "";
   syncBodyModalLock();
 }
 
@@ -417,7 +423,8 @@ function updateEditCCRemainingHint() {
     futureNote;
 }
 
-export function openEditModal(type, id) {
+export function openEditModal(type, id, options = {}) {
+  returnToTxGroup = null;
   populateCCCardSelect();
   populateSubMethodSelect();
 
@@ -494,15 +501,36 @@ export function openEditModal(type, id) {
     return;
   }
 
+  returnToTxGroup = type === "tx" && options.returnToTxGroup
+    ? { ...options.returnToTxGroup }
+    : null;
   els.editEntryModal.classList.remove("hidden");
   syncBodyModalLock();
 }
 
 export function closeEditModal(canceled = false) {
   if (els.editEntryModal.classList.contains("hidden")) return;
+  const txGroupToRestore = returnToTxGroup;
+  returnToTxGroup = null;
   els.editEntryModal.classList.add("hidden");
   state.editing = null;
-  syncBodyModalLock();
+
+  if (txGroupToRestore) {
+    if (getGroupTransactions(txGroupToRestore.groupKey).length > 0) {
+      openTxGroupModal(txGroupToRestore.groupKey, txGroupToRestore.fallbackDesc);
+    } else {
+      const editedTx = state.transactions.find((t) => t.id === txGroupToRestore.editedTxId);
+      if (editedTx && !(editedTx.isCreditInvoice && Array.isArray(editedTx.invoicePurchases))) {
+        const nextKey = normalizeStr(editedTx.description) || editedTx.id;
+        openTxGroupModal(nextKey, editedTx.description);
+      } else {
+        syncBodyModalLock();
+      }
+    }
+  } else {
+    syncBodyModalLock();
+  }
+
   if (canceled) {
     showTopToast("Edição cancelada.", "cancel");
     setStatus("Edição cancelada.");

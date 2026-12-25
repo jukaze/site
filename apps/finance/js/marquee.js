@@ -42,10 +42,12 @@ export function updateCardMarquees() {
   }
   state.marqueeFrame = requestAnimationFrame(() => {
     state.marqueeFrame = null;
+    const isMobile = typeof window !== "undefined" && window.innerWidth <= 720;
     const isMinima = state.viewMode === "minima";
+    const useCompactKpi = isMinima || isMobile;
 
     document.querySelectorAll(".kpi-card .kpi-label, .kpi-card .kpi-value").forEach((el) => {
-      ensureKpiMarqueeTrack(el, isMinima);
+      ensureKpiMarqueeTrack(el, useCompactKpi);
     });
 
     const viewports = document.querySelectorAll(".cc-wallet-card .card-marquee-viewport, .kpi-card .card-marquee-viewport");
@@ -57,7 +59,10 @@ export function updateCardMarquees() {
       vp.style.removeProperty("--card-marquee-shift");
       vp.style.removeProperty("--card-marquee-duration");
 
-      if (!isMinima || vp.clientWidth === 0) return;
+      const isWallet = vp.closest(".cc-wallet-card") !== null;
+      if (isWallet && !isMinima) return;
+      if (!isWallet && !useCompactKpi) return;
+      if (vp.clientWidth === 0) return;
       const overflow = track.scrollWidth - vp.clientWidth;
       if (overflow > 2) {
         const shift = Math.ceil(overflow + 8);
