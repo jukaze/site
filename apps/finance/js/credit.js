@@ -502,7 +502,7 @@ function renderCCDeck(activeItems) {
 function renderCCBreakdown(activeItems, total) {
   els.ccBreakdownList.innerHTML = "";
   if (total === 0) {
-    els.ccBreakdownList.innerHTML = `<div class="empty-state" style="padding:28px;">Nenhuma compra ativa nos cartões.</div>`;
+    els.ccBreakdownList.innerHTML = `<div class="empty-state" style="padding:14px 10px;">Nenhuma compra ativa nos cartões.</div>`;
     return;
   }
 

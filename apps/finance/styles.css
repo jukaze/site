@@ -1446,7 +1446,10 @@ body[data-view="minima"] .overview-kpi-grid {
   }
 
   body:not([data-view="minima"]) #tabCredit > #ccChartsSection > .card:last-child {
-    flex: 1 0 auto;
+    flex: 0 0 auto;
+    height: auto;
+    width: 100%;
+    align-self: stretch;
   }
 }
 
@@ -1475,6 +1478,14 @@ body[data-view="minima"] .overview-kpi-grid {
   margin-bottom: 0;
 }
 
+#ccChartsSection > .card:nth-of-type(2),
+#ccBreakdownCard {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  flex: 0 0 auto;
+}
+
 @media (max-width: 980px) {
   .charts-grid {
     grid-template-columns: 1fr;
@@ -1495,16 +1506,10 @@ body[data-view="minima"] .overview-kpi-grid {
 
 #ccBreakdownList {
   height: auto;
-  min-height: 240px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-@media (max-width: 980px) {
-  #ccBreakdownList {
-    min-height: 0;
-  }
 }
 
 canvas {
