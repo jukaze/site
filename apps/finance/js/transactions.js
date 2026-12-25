@@ -16,6 +16,7 @@ import { renderDonutChart, renderMonthlyChart } from "./charts.js";
 import { updateCardMarquees } from "./marquee.js";
 import { hooks } from "./actions.js";
 import { openDatePicker, openSelectPicker } from "./pickers.js";
+import { moveTransactionToTrash } from "./trash.js";
 
 export function createTransactionRecord({ rawDate, description, category, type, rawAmount }) {
   const desc = String(description || "").trim();
@@ -40,16 +41,14 @@ export function createTransactionRecord({ rawDate, description, category, type, 
     amount: Math.abs(parsedAmount)
   };
   applyDateToTransaction(tx, dt);
-  state.transactions.push(tx);
+  state.transactions.unshift(tx);
   hooks.renderAll(true);
   setStatus(`Lançamento adicionado: ${desc}`);
   return { ok: true, message: `"${desc}" (${formatCurrency(tx.amount)}) adicionado e salvo.` };
 }
 
 export function deleteTransaction(tx) {
-  state.transactions = state.transactions.filter((t) => t.id !== tx.id);
-  hooks.renderAll(true);
-  setStatus(`Lançamento removido: ${tx.description}`);
+  moveTransactionToTrash(tx);
 }
 
 function sortFiltered() {
@@ -59,14 +58,24 @@ function sortFiltered() {
     if (key === "date") {
       const ta = a.date ? a.date.getTime() : 0;
       const tb = b.date ? b.date.getTime() : 0;
-      return (ta - tb) * dir;
+      if (ta !== tb) return (ta - tb) * dir;
+      return String(b.id || "").localeCompare(String(a.id || "")) * (dir === 1 ? -1 : 1);
     }
     if (key === "amount") {
       const va = a.type === "income" ? a.amount : -a.amount;
       const vb = b.type === "income" ? b.amount : -b.amount;
-      return (va - vb) * dir;
+      if (va !== vb) return (va - vb) * dir;
+      const ta = a.date ? a.date.getTime() : 0;
+      const tb = b.date ? b.date.getTime() : 0;
+      if (ta !== tb) return tb - ta;
+      return String(b.id || "").localeCompare(String(a.id || ""));
     }
-    return String(a[key]).localeCompare(String(b[key]), "pt-BR") * dir;
+    const cmp = String(a[key] || "").localeCompare(String(b[key] || ""), "pt-BR") * dir;
+    if (cmp !== 0) return cmp;
+    const ta = a.date ? a.date.getTime() : 0;
+    const tb = b.date ? b.date.getTime() : 0;
+    if (ta !== tb) return tb - ta;
+    return String(b.id || "").localeCompare(String(a.id || ""));
   });
 }
 
@@ -359,17 +368,20 @@ export function renderTable() {
           <td class="tabular">${escapeHTML(latest.dateStr)}</td>
           <td>
             <span class="invoice-row-title">
-              <span>${escapeHTML(entry.description)}</span>
+              <span class="table-marquee-viewport"><span class="table-marquee-track">${escapeHTML(entry.description)}</span></span>
               <span class="installment-badge tx-group-badge">${count}x</span>
             </span>
           </td>
           <td>${escapeHTML(catLabel)}</td>
           <td><span class="type-pill ${typeClass}">${typeLabel}</span></td>
           <td class="tabular ${isIncome ? "text-income" : "text-expense"}" style="text-align:right; font-weight:650;">${sign}${formatCurrency(displayAmount)}</td>
-          <td style="text-align:center;">
-            <button type="button" class="btn-icon btn-open-group" title="Abrir histórico e adicionar lançamento">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            </button>
+          <td style="text-align:center; white-space: nowrap;">
+            <div class="table-actions table-actions-dual">
+              <button type="button" class="btn-icon btn-open-group" title="Abrir histórico e adicionar lançamento">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <span class="table-action-spacer" aria-hidden="true"></span>
+            </div>
           </td>
         `;
         tr.addEventListener("click", () => {
@@ -393,17 +405,20 @@ export function renderTable() {
           <td>
             <span class="invoice-row-title">
               <span class="cc-color-dot" style="background:${escapeHTML(dotColor)}"></span>
-              <span>${escapeHTML(tx.description)}</span>
+              <span class="table-marquee-viewport"><span class="table-marquee-track">${escapeHTML(tx.description)}</span></span>
               <span class="installment-badge invoice-tx-badge">${tx.invoicePurchases.length} item(ns)</span>
             </span>
           </td>
           <td>${escapeHTML(tx.category)}</td>
           <td><span class="type-pill type-expense">Despesa</span></td>
           <td class="tabular text-expense" style="text-align:right; font-weight:650;">${sign}${formatCurrency(tx.amount)}</td>
-          <td style="text-align:center;">
-            <button type="button" class="btn-icon btn-undo-invoice" title="Desfazer lançamento da fatura e voltar para Cartão de Crédito">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
-            </button>
+          <td style="text-align:center; white-space: nowrap;">
+            <div class="table-actions ${useBetaGroup ? "table-actions-dual" : ""}">
+              <button type="button" class="btn-icon btn-undo-invoice" title="Desfazer lançamento da fatura e voltar para Cartão de Crédito">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+              </button>
+              ${useBetaGroup ? `<span class="table-action-spacer" aria-hidden="true"></span>` : ""}
+            </div>
           </td>
         `;
         tr.addEventListener("click", (e) => {
@@ -419,21 +434,23 @@ export function renderTable() {
 
       tr.innerHTML = `
         <td class="tabular"><span class="editable-cell edit-date" title="Clique para editar data">${escapeHTML(tx.dateStr)}</span></td>
-        <td><span class="editable-cell edit-desc" title="Clique para editar descrição">${escapeHTML(tx.description)}</span></td>
+        <td><span class="editable-cell edit-desc" title="Clique para editar descrição"><span class="table-marquee-viewport"><span class="table-marquee-track">${escapeHTML(tx.description)}</span></span></span></td>
         <td><span class="editable-cell edit-cat" title="Clique para editar categoria">${escapeHTML(tx.category)}</span></td>
         <td><span class="editable-cell edit-type type-pill ${isIncome ? "type-income" : "type-expense"}" title="Clique para alterar tipo">${isIncome ? "Receita" : "Despesa"}</span></td>
         <td class="tabular ${isIncome ? "text-income" : "text-expense"}" style="text-align:right; font-weight:650;">
           <span class="editable-cell edit-amount" title="Clique para editar valor">${sign}${formatCurrency(tx.amount)}</span>
         </td>
         <td style="text-align:center; white-space: nowrap;">
-          ${useBetaGroup
+          <div class="table-actions ${useBetaGroup ? "table-actions-dual" : ""}">
+            ${useBetaGroup
     ? `<button type="button" class="btn-icon btn-open-group" title="Abrir histórico e adicionar outro igual">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               </button>`
     : ""}
-          <button type="button" class="btn-icon btn-del" title="Excluir lançamento">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-          </button>
+            <button type="button" class="btn-icon btn-del" title="Excluir lançamento">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+          </div>
         </td>
       `;
 
@@ -542,6 +559,7 @@ export function renderTable() {
     : "0 lançamentos";
   els.btnPrevPage.disabled = state.page <= 1;
   els.btnNextPage.disabled = state.page >= maxPage;
+  updateCardMarquees();
 }
 
 export function applyFiltersAndRender() {

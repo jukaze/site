@@ -13,6 +13,7 @@ import { saveToStorage } from "./storage.js";
 import { applyFiltersAndRender } from "./transactions.js";
 import { renderCreditSection } from "./credit.js";
 import { renderSubscriptionsSection } from "./subscriptions.js";
+import { renderTrashSection } from "./trash.js";
 import { hooks } from "./actions.js";
 
 const THEME_ICONS = {
@@ -43,7 +44,7 @@ export function syncThemeUI() {
 }
 
 export function rerenderVisibleCharts() {
-  if (state.settingsOpen) return;
+  if (state.settingsOpen || state.trashOpen) return;
   if (state.viewMode !== "minima") {
     if (state.activeTab === "overview") {
       renderMonthlyChart();
@@ -63,7 +64,7 @@ export function applyViewMode(mode, shouldSave = false) {
     btn.classList.toggle("active", btn.dataset.viewMode === mode);
   });
 
-  if (!state.settingsOpen) {
+  if (!state.settingsOpen && !state.trashOpen) {
     if (mode !== "minima") {
       if (state.activeTab === "overview") {
         renderMonthlyChart();
@@ -94,7 +95,7 @@ export function syncDesktopHeaderNavLayout() {
   const subsEnabled = state.modules.subscriptions !== false;
   const hasOptionalModules = creditEnabled || subsEnabled;
 
-  if (state.settingsOpen || !hasOptionalModules) {
+  if (state.settingsOpen || state.trashOpen || !hasOptionalModules) {
     if (navTabs.parentElement !== navShell) {
       navShell.appendChild(navTabs);
     }
@@ -174,7 +175,9 @@ export function switchTab(tabName) {
   if (tabName === "subscriptions" && state.modules.subscriptions === false) tabName = "overview";
 
   state.settingsOpen = false;
+  state.trashOpen = false;
   if (els.settingsModal) els.settingsModal.classList.add("hidden");
+  if (els.trashPage) els.trashPage.classList.add("hidden");
   if (els.btnSettingsModal) {
     els.btnSettingsModal.classList.remove("is-active");
     els.btnSettingsModal.setAttribute("aria-expanded", "false");
@@ -254,6 +257,7 @@ export function renderAll(shouldSave = false) {
   applyFiltersAndRender();
   renderCreditSection();
   renderSubscriptionsSection();
+  renderTrashSection();
   updateBadgesAndSummary();
   updateCardMarquees();
   if (shouldSave) saveToStorage();
@@ -390,7 +394,7 @@ export function initUIEvents() {
 
   window.addEventListener("resize", () => {
     scheduleNavSync();
-    if (state.settingsOpen) return;
+    if (state.settingsOpen || state.trashOpen) return;
     if (state.viewMode !== "minima") {
       if (state.activeTab === "overview") {
         renderMonthlyChart();
@@ -418,6 +422,7 @@ export function initUIEvents() {
       state.creditPurchases = [];
       state.subscriptions = [];
       state.creditCards = [];
+      state.trash = [];
       ensureDefaultCardsIfNeeded();
       state.selectedCardId = "all";
       state.monthFilter = null;

@@ -41,6 +41,14 @@ export const els = {
   btnExportExcel: $("btnExportExcel"),
   backupDropZone: $("backupDropZone"),
   jsonFileInput: $("jsonFileInput"),
+  trashSummaryText: $("trashSummaryText"),
+  btnOpenTrashPage: $("btnOpenTrashPage"),
+  trashPage: $("trashPage"),
+  btnCloseTrashPage: $("btnCloseTrashPage"),
+  trashPageSummaryText: $("trashPageSummaryText"),
+  btnRestoreAllTrash: $("btnRestoreAllTrash"),
+  btnEmptyTrash: $("btnEmptyTrash"),
+  trashList: $("trashList"),
 
   // PDF Export Modal
   pdfExportModal: $("pdfExportModal"),

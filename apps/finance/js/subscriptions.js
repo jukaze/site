@@ -16,6 +16,7 @@ import {
 import { updateCardMarquees } from "./marquee.js";
 import { hooks } from "./actions.js";
 import { openDayOfMonthPicker, openSelectPicker } from "./pickers.js";
+import { moveSubscriptionToTrash } from "./trash.js";
 
 function buildSubMethodOptions(selectEl, selectedValue) {
   selectEl.innerHTML = "";
@@ -101,7 +102,7 @@ export function createSubscriptionRecord({ name, category, dueDay, encodedMethod
     active: true
   };
   applySubMethodValue(sub, encodedMethod);
-  state.subscriptions.push(sub);
+  state.subscriptions.unshift(sub);
   hooks.renderAll(true);
   setStatus(`Mensalidade adicionada: ${cleanName}`);
   return {
@@ -123,7 +124,7 @@ export function launchSubscription(sub) {
   const linkedCard = sub.cardId ? getCardById(sub.cardId) : null;
 
   if (linkedCard) {
-    state.creditPurchases.push({
+    state.creditPurchases.unshift({
       id: genId("cc"),
       cardId: linkedCard.id,
       item: sub.name,
@@ -153,7 +154,7 @@ export function launchSubscription(sub) {
     amount: sub.amount
   };
   applyDateToTransaction(tx, dt);
-  state.transactions.push(tx);
+  state.transactions.unshift(tx);
   sub.paid = true;
   return { target: "overview" };
 }
@@ -217,7 +218,7 @@ function renderSubsSimpleVisuals(active, totalActive, totalPaid, totalPending) {
 
 function renderCompactSubList() {
   const list = [...state.subscriptions].sort(
-    (a, b) => a.dueDay - b.dueDay || a.name.localeCompare(b.name, "pt-BR")
+    (a, b) => a.dueDay - b.dueDay || String(b.id || "").localeCompare(String(a.id || ""))
   );
 
   els.compactSubList.innerHTML = "";
@@ -280,7 +281,7 @@ function renderSubsTable() {
       const methodLabel = card ? card.name : s.method;
       return normalizeStr(`${s.name} ${s.category} ${methodLabel}`).includes(search);
     })
-    .sort((a, b) => a.dueDay - b.dueDay || a.name.localeCompare(b.name, "pt-BR"));
+    .sort((a, b) => a.dueDay - b.dueDay || String(b.id || "").localeCompare(String(a.id || "")));
 
   els.subTableBody.innerHTML = "";
   if (!list.length) {
@@ -325,7 +326,7 @@ function renderSubsTable() {
     tr.innerHTML = `
       <td>${statusBtnHTML}</td>
       <td class="tabular"><span class="editable-cell edit-sub-day" title="Clique para editar dia">Dia ${String(s.dueDay).padStart(2, "0")}</span></td>
-      <td><span class="editable-cell edit-sub-name" title="Clique para editar descrição">${escapeHTML(s.name)}</span></td>
+      <td><span class="editable-cell edit-sub-name" title="Clique para editar descrição"><span class="table-marquee-viewport"><span class="table-marquee-track">${escapeHTML(s.name)}</span></span></span></td>
       <td><span class="editable-cell edit-sub-cat" title="Clique para editar categoria">${escapeHTML(s.category)}</span></td>
       <td><span class="editable-cell edit-sub-method" title="Clique para selecionar meio de pagamento ou cartão">${methodHTML}</span></td>
       <td class="tabular text-expense" style="text-align:right; font-weight:650;">
@@ -335,10 +336,12 @@ function renderSubsTable() {
         <input type="checkbox" class="chk-sub-active" ${s.active ? "checked" : ""} title="Ativar/pausar mensalidade" style="width:16px; height:16px; accent-color:var(--primary); cursor:pointer;" />
       </td>
       <td style="text-align:center; white-space:nowrap;">
-        <button type="button" class="btn btn-xs btn-income btn-launch-sub" title="${escapeHTML(launchTitle)}">Lançar</button>
-        <button type="button" class="btn-icon btn-del-sub" title="Excluir mensalidade">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-        </button>
+        <div class="table-actions">
+          <button type="button" class="btn btn-xs btn-income btn-launch-sub" title="${escapeHTML(launchTitle)}">Lançar</button>
+          <button type="button" class="btn-icon btn-del-sub" title="Excluir mensalidade">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
       </td>
     `;
 
@@ -468,13 +471,12 @@ function renderSubsTable() {
     });
 
     tr.querySelector(".btn-del-sub").addEventListener("click", () => {
-      state.subscriptions = state.subscriptions.filter((x) => x.id !== s.id);
-      hooks.renderAll(true);
-      setStatus(`Mensalidade "${s.name}" removida.`);
+      moveSubscriptionToTrash(s);
     });
 
     els.subTableBody.appendChild(tr);
   });
+  updateCardMarquees();
 }
 
 export function renderSubscriptionsSection() {

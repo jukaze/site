@@ -41,6 +41,12 @@ import { hooks } from "./actions.js";
 import { closeActivePicker, isPickerOpen } from "./pickers.js";
 import { createTransactionRecord } from "./transactions.js";
 import { handleSimilarEscape } from "./similar.js";
+import {
+  moveCreditPurchaseToTrash,
+  moveSubscriptionToTrash,
+  moveTransactionToTrash,
+  renderTrashSection
+} from "./trash.js";
 
 const WELCOME_SEEN_KEY = "financas_welcome_seen_v1";
 
@@ -76,11 +82,16 @@ export function openSettingsModal() {
     closeSettingsModal();
     return;
   }
+  if (state.trashOpen) {
+    state.trashOpen = false;
+    if (els.trashPage) els.trashPage.classList.add("hidden");
+  }
   state.settingsOpen = true;
   els.backupSummaryText.textContent =
     `${state.transactions.length} lançamento(s) • ${state.creditPurchases.length} compra(s) no cartão • ${state.subscriptions.length} mensalidade(s)`;
   els.backupDropZone.classList.remove("dragover");
   hooks.syncThemeUI();
+  renderTrashSection();
 
   syncDesktopHeaderNavLayout();
   els.tabOverview.classList.add("hidden");
@@ -143,7 +154,13 @@ export function openInvoiceModal(txId) {
   if (!tx.invoicePurchases.length) {
     els.invoicePurchasesList.innerHTML = `<div class="empty-state">Nenhuma compra registrada nesta fatura.</div>`;
   } else {
-    tx.invoicePurchases.forEach((p) => {
+    const sortedPurchases = [...tx.invoicePurchases].sort((a, b) => {
+      const ta = a.date ? (parseDateYMD(a.date)?.getTime() || 0) : 0;
+      const tb = b.date ? (parseDateYMD(b.date)?.getTime() || 0) : 0;
+      if (ta !== tb) return tb - ta;
+      return String(b.id || "").localeCompare(String(a.id || ""));
+    });
+    sortedPurchases.forEach((p) => {
       const row = document.createElement("div");
       row.className = "invoice-purchase-row";
       const isSingle = p.totalInstallments <= 1;
@@ -191,7 +208,8 @@ function getGroupTransactions(groupKey) {
     .sort((a, b) => {
       const ta = a.date ? a.date.getTime() : 0;
       const tb = b.date ? b.date.getTime() : 0;
-      return tb - ta;
+      if (ta !== tb) return tb - ta;
+      return String(b.id || "").localeCompare(String(a.id || ""));
     });
 }
 
@@ -728,6 +746,8 @@ export function initModalEvents() {
       closePdfModal();
     } else if (els.welcomeModal && !els.welcomeModal.classList.contains("hidden")) {
       closeWelcomeModal();
+    } else if (state.trashOpen) {
+      hooks.closeTrashPage(true);
     } else if (state.settingsOpen) {
       closeSettingsModal();
     }
@@ -913,45 +933,45 @@ export function initModalEvents() {
           if (undone) closeEditModal(false);
           return;
         }
-        const ok = await requestConfirm(`Deseja excluir o lançamento "${tx.description}"?`, {
-          title: "Excluir lançamento",
-          confirmLabel: "Excluir",
-          danger: true
-        });
+        const ok = await requestConfirm(
+          `Enviar o lançamento "${tx.description}" para a lixeira? Você poderá restaurá-lo nas Configurações.`,
+          {
+            title: "Mover para a lixeira",
+            confirmLabel: "Mover para lixeira",
+            danger: true
+          }
+        );
         if (!ok) return;
-        state.transactions = state.transactions.filter((t) => t.id !== id);
-        hooks.renderAll(true);
+        moveTransactionToTrash(tx);
         closeEditModal(false);
-        showTopToast(`Lançamento "${tx.description}" excluído.`, "success");
-        setStatus(`Lançamento removido: ${tx.description}`);
       } else if (type === "cc") {
         const p = state.creditPurchases.find((item) => item.id === id);
         if (!p) return;
-        const ok = await requestConfirm(`Deseja excluir a compra "${p.item}" do cartão?`, {
-          title: "Excluir compra",
-          confirmLabel: "Excluir",
-          danger: true
-        });
+        const ok = await requestConfirm(
+          `Enviar a compra "${p.item}" para a lixeira? Você poderá restaurá-la nas Configurações.`,
+          {
+            title: "Mover para a lixeira",
+            confirmLabel: "Mover para lixeira",
+            danger: true
+          }
+        );
         if (!ok) return;
-        state.creditPurchases = state.creditPurchases.filter((item) => item.id !== id);
-        hooks.renderAll(true);
+        moveCreditPurchaseToTrash(p);
         closeEditModal(false);
-        showTopToast(`Compra "${p.item}" excluída do cartão.`, "success");
-        setStatus(`Compra "${p.item}" removida do cartão.`);
       } else if (type === "sub") {
         const s = state.subscriptions.find((item) => item.id === id);
         if (!s) return;
-        const ok = await requestConfirm(`Deseja excluir a mensalidade "${s.name}"?`, {
-          title: "Excluir mensalidade",
-          confirmLabel: "Excluir",
-          danger: true
-        });
+        const ok = await requestConfirm(
+          `Enviar a mensalidade "${s.name}" para a lixeira? Você poderá restaurá-la nas Configurações.`,
+          {
+            title: "Mover para a lixeira",
+            confirmLabel: "Mover para lixeira",
+            danger: true
+          }
+        );
         if (!ok) return;
-        state.subscriptions = state.subscriptions.filter((item) => item.id !== id);
-        hooks.renderAll(true);
+        moveSubscriptionToTrash(s);
         closeEditModal(false);
-        showTopToast(`Mensalidade "${s.name}" excluída.`, "success");
-        setStatus(`Mensalidade "${s.name}" removida.`);
       }
     });
   });

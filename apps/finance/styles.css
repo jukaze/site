@@ -275,7 +275,8 @@ body[data-view="minima"] .kpi-card:hover .card-marquee-track {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body[data-view="minima"] .card-marquee-viewport.is-overflowing > .card-marquee-track {
+  body[data-view="minima"] .card-marquee-viewport.is-overflowing > .card-marquee-track,
+  .table-marquee-viewport.is-overflowing > .table-marquee-track {
     animation: none;
   }
 }
@@ -2020,6 +2021,12 @@ th, td {
   vertical-align: middle;
 }
 
+td.tabular,
+td.tabular > .editable-cell,
+.compact-item-val {
+  white-space: nowrap;
+}
+
 tbody tr:last-child td {
   border-bottom: none;
 }
@@ -2060,8 +2067,11 @@ tbody tr.row-muted {
   align-items: center;
   padding: 3px 10px;
   border-radius: 999px;
+  border: 1px solid transparent;
   font-size: 0.74rem;
   font-weight: 650;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 .type-income {
@@ -2081,7 +2091,15 @@ tbody tr.row-muted {
   border-radius: 6px;
   cursor: pointer;
   display: inline-block;
+  vertical-align: middle;
   transition: all 0.15s ease;
+}
+
+.type-pill.editable-cell {
+  padding: 3px 10px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
 }
 
 .editable-cell:hover {
@@ -2089,6 +2107,7 @@ tbody tr.row-muted {
   background: var(--primary-soft);
 }
 
+#ccTableBody .edit-cc-card,
 #ccTableBody .edit-cc-inst {
   display: inline-flex;
   align-items: center;
@@ -2098,11 +2117,98 @@ tbody tr.row-muted {
   margin: -2px;
 }
 
+#ccTableBody .edit-cc-card .card-chip {
+  white-space: nowrap;
+}
+
 #ccTableBody .edit-cc-inst .installment-badge {
   white-space: nowrap;
   flex-shrink: 0;
   line-height: 1.35;
   padding: 3px 10px;
+}
+
+#tableBody .edit-desc,
+#ccTableBody .edit-cc-item,
+#subTableBody .edit-sub-name {
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(180px + 12px);
+  vertical-align: middle;
+}
+
+.table-marquee-viewport {
+  position: relative;
+  display: inline-block;
+  max-width: 180px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.table-marquee-track {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.table-marquee-viewport.is-overflowing {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 5px, #000 calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 5px, #000 calc(100% - 12px), transparent 100%);
+}
+
+.table-marquee-viewport.is-overflowing > .table-marquee-track {
+  animation: card-text-marquee var(--card-marquee-duration, 4s) ease-in-out infinite alternate;
+}
+
+tbody tr:hover .table-marquee-viewport.is-overflowing > .table-marquee-track {
+  animation-play-state: paused;
+}
+
+.table-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+.table-actions-dual {
+  display: inline-grid;
+  grid-template-columns: 30px 30px;
+  gap: 4px;
+  align-items: center;
+  justify-items: center;
+  vertical-align: middle;
+}
+
+.table-action-spacer {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+
+.table-actions .btn-icon {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+#ccTableBody .btn-toggle-finish {
+  min-width: 72px;
+  justify-content: center;
+}
+
+#subTableBody .status-pill {
+  white-space: nowrap;
+  justify-content: center;
+  min-width: 90px;
+}
+
+#subTableBody .edit-sub-day {
+  white-space: nowrap;
 }
 
 .inline-edit-input {
@@ -2652,6 +2758,146 @@ tbody tr.row-muted {
   background: var(--surface);
 }
 
+.settings-trash-header {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.settings-trash-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.settings-trash-bulk-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.trash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.trash-page-list {
+  max-height: none;
+  overflow-y: visible;
+  padding-right: 0;
+}
+
+.trash-page-header {
+  flex-wrap: wrap;
+}
+
+.trash-empty-state {
+  padding: 14px 12px;
+  font-size: 0.84rem;
+}
+
+.trash-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.trash-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.trash-item-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.trash-item-title {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trash-item-meta {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trash-type-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.trash-type-badge.trash-kind-tx {
+  color: var(--cyan);
+}
+
+.trash-type-badge.trash-kind-cc {
+  color: var(--purple);
+}
+
+.trash-type-badge.trash-kind-sub {
+  color: var(--warning);
+}
+
+.trash-type-badge.trash-kind-card {
+  color: var(--expense);
+}
+
+.trash-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-restore-trash {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.btn-del-trash-permanent:hover {
+  background: var(--expense-bg);
+  color: var(--expense);
+  border-color: rgba(255, 97, 136, 0.45);
+}
+
 @media (max-width: 720px) {
   .settings-page {
     gap: 14px;
@@ -2728,6 +2974,22 @@ tbody tr.row-muted {
   .settings-export-controls > .pwa-picker-wrap > .pwa-picker-trigger {
     width: 100%;
     min-height: 40px;
+  }
+
+  .trash-page-header .settings-trash-bulk-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .trash-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .trash-item-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
 
   .settings-export-btns {
@@ -2834,7 +3096,8 @@ tbody tr.row-muted {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
   font-weight: 600;
 }
 

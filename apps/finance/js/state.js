@@ -1,6 +1,7 @@
 export const state = {
   activeTab: "overview",
   settingsOpen: false,
+  trashOpen: false,
   viewMode: "simples",
   themeMode: "auto",
   modules: {
@@ -12,6 +13,7 @@ export const state = {
   creditCards: [],
   creditPurchases: [],
   subscriptions: [],
+  trash: [],
   selectedCardId: "all",
   nextId: 1,
   sortKey: "date",

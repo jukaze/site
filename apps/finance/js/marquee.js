@@ -67,5 +67,25 @@ export function updateCardMarquees() {
         vp.classList.add("is-overflowing");
       }
     });
+
+    const tableViewports = document.querySelectorAll(".table-marquee-viewport");
+    tableViewports.forEach((vp) => {
+      const track = vp.querySelector(":scope > .table-marquee-track");
+      if (!track) return;
+
+      vp.classList.remove("is-overflowing");
+      vp.style.removeProperty("--card-marquee-shift");
+      vp.style.removeProperty("--card-marquee-duration");
+
+      if (vp.clientWidth === 0) return;
+      const overflow = track.scrollWidth - vp.clientWidth;
+      if (overflow > 2) {
+        const shift = Math.ceil(overflow + 8);
+        const duration = Math.max(3.5, Math.min(10, shift / 24)).toFixed(2);
+        vp.style.setProperty("--card-marquee-shift", `-${shift}px`);
+        vp.style.setProperty("--card-marquee-duration", `${duration}s`);
+        vp.classList.add("is-overflowing");
+      }
+    });
   });
 }

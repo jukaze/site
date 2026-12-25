@@ -20,6 +20,7 @@ import {
   formatCurrency,
   monthLabel,
   normalizeStr,
+  parseDateYMD,
   parseNumber,
   requestConfirm,
   setStatus,
@@ -31,6 +32,18 @@ import { renderCCProjectionChart } from "./charts.js";
 import { updateCardMarquees } from "./marquee.js";
 import { hooks } from "./actions.js";
 import { openMonthPicker, openSelectPicker } from "./pickers.js";
+import {
+  moveCardToTrash,
+  moveCreditPurchaseToTrash,
+  moveFinishedPurchasesToTrash
+} from "./trash.js";
+
+export function sortCreditPurchasesRecentFirst(a, b) {
+  const ta = a.date ? (parseDateYMD(a.date)?.getTime() || 0) : 0;
+  const tb = b.date ? (parseDateYMD(b.date)?.getTime() || 0) : 0;
+  if (ta !== tb) return tb - ta;
+  return String(b.id || "").localeCompare(String(a.id || ""));
+}
 
 export function syncPurchaseStartCycleSelect(cardSelectEl, modeSelectEl, monthInputEl, monthWrapEl = null) {
   if (!modeSelectEl) return;
@@ -121,7 +134,7 @@ export function createCreditPurchaseRecord({
     startCycle: validStart,
     finishedCycle: ""
   };
-  state.creditPurchases.push(purchase);
+  state.creditPurchases.unshift(purchase);
   hooks.renderAll(true);
   const card = getCardById(cardId);
   const isFuture = isPurchaseFuture(purchase);
@@ -170,7 +183,7 @@ export async function undoInvoiceLaunch(tx) {
         existing.finishedCycle = "";
         count++;
       } else if (fallbackCardId) {
-        state.creditPurchases.push({
+        state.creditPurchases.unshift({
           id: snap.id || genId("cc"),
           cardId: fallbackCardId,
           item: String(snap.item || "Compra"),
@@ -462,30 +475,21 @@ function renderCCDeck(activeItems) {
       delBtn.addEventListener("click", async () => {
         const count = state.creditPurchases.filter((p) => p.cardId === card.id).length;
         const subCount = state.subscriptions.filter((s) => s.cardId === card.id).length;
-        let msg = `Excluir o cartão "${card.name}"?`;
+        let msg = `Enviar o cartão "${card.name}" para a lixeira?`;
         if (count > 0 || subCount > 0) {
-          msg = `Excluir o cartão "${card.name}" removerá ${count} compra(s) deste cartão e desvinculará ${subCount} mensalidade(s) para "PIX / Conta". Continuar?`;
+          msg = `Enviar o cartão "${card.name}" para a lixeira também moverá ${count} compra(s) deste cartão para a lixeira e desvinculará ${subCount} mensalidade(s) para "PIX / Conta". Continuar?`;
         }
         const ok = await requestConfirm(msg, {
-          title: "Excluir cartão",
-          confirmLabel: "Excluir",
+          title: "Mover cartão para lixeira",
+          confirmLabel: "Mover para lixeira",
           danger: true
         });
         if (!ok) return;
-        await withLoading("Excluindo cartão...", () => {
-          state.creditCards = state.creditCards.filter((c) => c.id !== card.id);
-          state.creditPurchases = state.creditPurchases.filter((p) => p.cardId !== card.id);
-          state.subscriptions.forEach((s) => {
-            if (s.cardId === card.id) {
-              s.cardId = "";
-              s.method = "PIX / Conta";
-            }
-          });
-          if (state.selectedCardId === card.id) state.selectedCardId = "all";
-          hooks.renderAll(true);
+        await withLoading("Movendo cartão para a lixeira...", () => {
+          moveCardToTrash(card);
         });
-        showTopToast(`Cartão "${card.name}" excluído.`, "success");
-        setStatus(`Cartão "${card.name}" removido.`);
+        showTopToast(`Cartão "${card.name}" movido para a lixeira.`, "success");
+        setStatus(`Cartão "${card.name}" movido para a lixeira.`);
       });
     }
 
@@ -527,12 +531,14 @@ function renderCCBreakdown(activeItems, total) {
 
 function renderCompactCCList() {
   const statusFilter = els.compactCCStatusFilter.value;
-  const list = state.creditPurchases.filter((p) => {
-    if (statusFilter === "active" && !isPurchaseActiveInCurrentMonth(p)) return false;
-    if (statusFilter === "future" && !isPurchaseFuture(p)) return false;
-    if (state.selectedCardId !== "all" && p.cardId !== state.selectedCardId) return false;
-    return true;
-  });
+  const list = state.creditPurchases
+    .filter((p) => {
+      if (statusFilter === "active" && !isPurchaseActiveInCurrentMonth(p)) return false;
+      if (statusFilter === "future" && !isPurchaseFuture(p)) return false;
+      if (state.selectedCardId !== "all" && p.cardId !== state.selectedCardId) return false;
+      return true;
+    })
+    .sort(sortCreditPurchasesRecentFirst);
 
   els.compactCCList.innerHTML = "";
   if (!list.length) {
@@ -589,17 +595,19 @@ function renderCCTable() {
   const search = normalizeStr(els.ccSearch.value);
   const statusFilter = els.ccStatusFilter.value;
 
-  const list = state.creditPurchases.filter((p) => {
-    if (statusFilter === "active" && !isPurchaseActiveInCurrentMonth(p)) return false;
-    if (statusFilter === "future" && !isPurchaseFuture(p)) return false;
-    if (state.selectedCardId !== "all" && p.cardId !== state.selectedCardId) return false;
-    if (search) {
-      const card = getCardById(p.cardId);
-      const hay = normalizeStr(`${p.item} ${p.category} ${card ? card.name : ""}`);
-      if (!hay.includes(search)) return false;
-    }
-    return true;
-  });
+  const list = state.creditPurchases
+    .filter((p) => {
+      if (statusFilter === "active" && !isPurchaseActiveInCurrentMonth(p)) return false;
+      if (statusFilter === "future" && !isPurchaseFuture(p)) return false;
+      if (state.selectedCardId !== "all" && p.cardId !== state.selectedCardId) return false;
+      if (search) {
+        const card = getCardById(p.cardId);
+        const hay = normalizeStr(`${p.item} ${p.category} ${card ? card.name : ""}`);
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    })
+    .sort(sortCreditPurchasesRecentFirst);
 
   els.ccTableBody.innerHTML = "";
   if (!list.length) {
@@ -639,7 +647,7 @@ function renderCCTable() {
           </span>
         </span>
       </td>
-      <td><span class="editable-cell edit-cc-item" title="Clique para editar item">${escapeHTML(p.item)}</span></td>
+      <td><span class="editable-cell edit-cc-item" title="Clique para editar item"><span class="table-marquee-viewport"><span class="table-marquee-track">${escapeHTML(p.item)}</span></span></span></td>
       <td><span class="editable-cell edit-cc-cat" title="Clique para editar categoria">${escapeHTML(p.category)}</span></td>
       <td><span class="editable-cell edit-cc-inst" title="Clique para editar parcelas (ex: 10/18)">${badgeHTML}</span></td>
       <td class="tabular text-expense" style="text-align:right; font-weight:650;">
@@ -649,10 +657,12 @@ function renderCCTable() {
         ${p.finished ? formatCurrency(0) : `${formatCurrency(remVal)} <small>(${remCount}x)</small>`}
       </td>
       <td style="text-align:center; white-space:nowrap;">
-        <button type="button" class="btn btn-xs btn-toggle-finish" title="${p.finished ? "Reativar compra" : "Marcar como quitada"}">${p.finished ? "Reativar" : "Quitar"}</button>
-        <button type="button" class="btn-icon btn-del-cc" title="Excluir compra">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-        </button>
+        <div class="table-actions">
+          <button type="button" class="btn btn-xs btn-toggle-finish" title="${p.finished ? "Reativar compra" : "Marcar como quitada"}">${p.finished ? "Reativar" : "Quitar"}</button>
+          <button type="button" class="btn-icon btn-del-cc" title="Excluir compra">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          </button>
+        </div>
       </td>
     `;
 
@@ -746,13 +756,12 @@ function renderCCTable() {
     });
 
     tr.querySelector(".btn-del-cc").addEventListener("click", () => {
-      state.creditPurchases = state.creditPurchases.filter((x) => x.id !== p.id);
-      hooks.renderAll(true);
-      setStatus(`Compra "${p.item}" removida do cartão.`);
+      moveCreditPurchaseToTrash(p);
     });
 
     els.ccTableBody.appendChild(tr);
   });
+  updateCardMarquees();
 }
 
 export function renderCreditSection() {
@@ -930,17 +939,17 @@ export function initCreditEvents() {
   els.btnClearFinishedCC.addEventListener("click", async () => {
     const count = state.creditPurchases.filter((p) => p.finished).length;
     if (!count) return;
-    const ok = await requestConfirm(`Remover permanentemente ${count} compra(s) já quitada(s)?`, {
-      title: "Limpar compras quitadas",
-      confirmLabel: "Remover",
+    const ok = await requestConfirm(`Enviar ${count} compra(s) já quitada(s) para a lixeira?`, {
+      title: "Mover compras quitadas",
+      confirmLabel: "Mover para lixeira",
       danger: true
     });
     if (!ok) return;
-    await withLoading("Removendo compras quitadas...", () => {
-      state.creditPurchases = state.creditPurchases.filter((p) => !p.finished);
-      hooks.renderAll(true);
+    await withLoading("Movendo compras quitadas...", () => {
+      moveFinishedPurchasesToTrash();
     });
-    setStatus(`${count} compra(s) quitada(s) removida(s).`);
+    showTopToast(`${count} compra(s) quitada(s) movida(s) para a lixeira.`, "success");
+    setStatus(`${count} compra(s) quitada(s) movida(s) para a lixeira.`);
   });
 
   [els.ccSearch, els.ccStatusFilter].forEach((el) => {

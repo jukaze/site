@@ -7,7 +7,9 @@ export const hooks = {
   openTxGroupModal: () => {},
   undoInvoiceLaunch: async () => false,
   closeQuickAddModal: () => {},
+  openSettingsModal: () => {},
   closeSettingsModal: () => {},
+  closeTrashPage: () => {},
   syncThemeUI: () => {},
   syncHeaderNav: () => {}
 };

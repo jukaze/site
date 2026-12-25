@@ -36,7 +36,7 @@ function serializeInvoicePurchase(p) {
   };
 }
 
-function serializeTx(tx) {
+export function serializeTx(tx) {
   const out = {
     id: tx.id,
     isoDate: tx.isoDate || "",
@@ -55,7 +55,7 @@ function serializeTx(tx) {
   return out;
 }
 
-function deserializeTx(item) {
+export function deserializeTx(item) {
   const tx = {
     id: String(item.id || genId("tx")),
     date: null,
@@ -80,7 +80,7 @@ function deserializeTx(item) {
   return tx;
 }
 
-function deserializeCard(c, idx) {
+export function deserializeCard(c, idx = 0) {
   return {
     id: String(c.id || genId("card")),
     name: String(c.name || `Cartão ${idx + 1}`),
@@ -90,7 +90,7 @@ function deserializeCard(c, idx) {
   };
 }
 
-function deserializeCreditPurchase(p, fallbackCardId) {
+export function deserializeCreditPurchase(p, fallbackCardId) {
   const tot = Math.max(1, parseInt(p.totalInstallments, 10) || 1);
   const cur = Math.min(tot, Math.max(1, parseInt(p.currentInstallment, 10) || 1));
   return {
@@ -109,7 +109,7 @@ function deserializeCreditPurchase(p, fallbackCardId) {
   };
 }
 
-function deserializeSubscription(s) {
+export function deserializeSubscription(s) {
   let cardId = s.cardId ? String(s.cardId) : "";
   let method = String(s.method || "PIX / Conta");
 
@@ -137,6 +137,61 @@ function deserializeSubscription(s) {
   };
 }
 
+function deserializeTrashEntry(raw) {
+  if (!raw || typeof raw !== "object" || !raw.data || typeof raw.data !== "object") return null;
+  const kind = raw.kind;
+  if (!["tx", "cc", "sub", "card"].includes(kind)) return null;
+
+  const entry = {
+    id: String(raw.id || genId("trash")),
+    kind,
+    deletedAt: typeof raw.deletedAt === "string" && raw.deletedAt ? raw.deletedAt : new Date().toISOString(),
+    data: null
+  };
+
+  if (kind === "tx") {
+    entry.data = serializeTx(deserializeTx(raw.data));
+  } else if (kind === "cc") {
+    entry.data = deserializeCreditPurchase(raw.data, raw.data.cardId || "");
+    if (raw.cardSnapshot && typeof raw.cardSnapshot === "object") {
+      entry.cardSnapshot = {
+        id: String(raw.cardSnapshot.id || ""),
+        name: String(raw.cardSnapshot.name || ""),
+        color: /^#[0-9a-fA-F]{6}$/.test(raw.cardSnapshot.color) ? raw.cardSnapshot.color : ""
+      };
+    }
+  } else if (kind === "sub") {
+    entry.data = {
+      id: String(raw.data.id || genId("sub")),
+      name: String(raw.data.name || "Mensalidade"),
+      category: String(raw.data.category || "Assinaturas"),
+      dueDay: Math.min(31, Math.max(1, parseInt(raw.data.dueDay, 10) || 10)),
+      cardId: raw.data.cardId ? String(raw.data.cardId) : "",
+      method: String(raw.data.method || "PIX / Conta"),
+      amount: Math.abs(Number(raw.data.amount) || 0),
+      paid: Boolean(raw.data.paid),
+      active: raw.data.active !== false
+    };
+    if (raw.cardSnapshot && typeof raw.cardSnapshot === "object") {
+      entry.cardSnapshot = {
+        id: String(raw.cardSnapshot.id || ""),
+        name: String(raw.cardSnapshot.name || ""),
+        color: /^#[0-9a-fA-F]{6}$/.test(raw.cardSnapshot.color) ? raw.cardSnapshot.color : ""
+      };
+    }
+  } else if (kind === "card") {
+    entry.data = deserializeCard(raw.data, 0);
+    entry.linkedPurchases = Array.isArray(raw.linkedPurchases)
+      ? raw.linkedPurchases.map((p) => deserializeCreditPurchase(p, entry.data.id))
+      : [];
+    entry.linkedSubIds = Array.isArray(raw.linkedSubIds)
+      ? raw.linkedSubIds.filter((id) => typeof id === "string")
+      : [];
+  }
+
+  return entry;
+}
+
 export function buildExportPayload() {
   return {
     app: "Finanças",
@@ -159,7 +214,8 @@ export function buildExportPayload() {
     transactions: state.transactions.map(serializeTx),
     creditCards: state.creditCards,
     creditPurchases: state.creditPurchases,
-    subscriptions: state.subscriptions
+    subscriptions: state.subscriptions,
+    trash: Array.isArray(state.trash) ? state.trash : []
   };
 }
 
@@ -215,6 +271,10 @@ export function applyPayload(data) {
 
   state.subscriptions = Array.isArray(data.subscriptions)
     ? data.subscriptions.map(deserializeSubscription)
+    : [];
+
+  state.trash = Array.isArray(data.trash)
+    ? data.trash.map(deserializeTrashEntry).filter(Boolean)
     : [];
 
   state.selectedCardId = "all";
