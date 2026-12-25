@@ -178,6 +178,8 @@ export function syncBodyModalLock() {
     (els.similarListModal && !els.similarListModal.classList.contains("hidden")) ||
     (els.similarDetailModal && !els.similarDetailModal.classList.contains("hidden")) ||
     (els.similarMergeModal && !els.similarMergeModal.classList.contains("hidden")) ||
+    (els.retroPickerModal && !els.retroPickerModal.classList.contains("hidden")) ||
+    (els.retroPage && !els.retroPage.classList.contains("hidden")) ||
     (els.confirmModal && !els.confirmModal.classList.contains("hidden"));
   document.body.classList.toggle("modal-open", anyOpen);
 }

@@ -166,16 +166,22 @@ export function isPickerOpen() {
   return Boolean(activeBackdrop);
 }
 
-export function closeActivePicker() {
+export function closeActivePicker({ immediate = false } = {}) {
   if (!activeBackdrop) return;
   const el = activeBackdrop;
   activeBackdrop = null;
-  el.remove();
   document.body.classList.remove("pwa-picker-open");
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (immediate || reduced) {
+    el.remove();
+    return;
+  }
+  el.classList.add("is-closing");
+  setTimeout(() => el.remove(), 130);
 }
 
 function createPickerDialog(title, dialogClass = "") {
-  closeActivePicker();
+  closeActivePicker({ immediate: true });
 
   const backdrop = document.createElement("div");
   backdrop.className = "pwa-picker-backdrop";

@@ -31,6 +31,7 @@ import {
 } from "./js/ui.js";
 import { enhanceAllNativeControls } from "./js/pickers.js";
 import { initSimilarEvents } from "./js/similar.js";
+import { initRetrospectiveEvents } from "./js/retrospective.js";
 import { initTrashEvents, closeTrashPage } from "./js/trash.js";
 
 // Registra callbacks compartilhados entre módulos
@@ -56,6 +57,7 @@ initTransactionEvents();
 initCreditEvents();
 initSubscriptionEvents();
 initSimilarEvents();
+initRetrospectiveEvents();
 initTrashEvents();
 initUIEvents();
 initPWA(() => {

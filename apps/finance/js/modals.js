@@ -41,6 +41,7 @@ import { hooks } from "./actions.js";
 import { closeActivePicker, isPickerOpen } from "./pickers.js";
 import { createTransactionRecord } from "./transactions.js";
 import { handleSimilarEscape } from "./similar.js";
+import { handleRetroEscape } from "./retrospective.js";
 import {
   moveCreditPurchaseToTrash,
   moveSubscriptionToTrash,
@@ -759,6 +760,8 @@ export function initModalEvents() {
     } else if (els.confirmModal && !els.confirmModal.classList.contains("hidden")) {
       resolveActiveConfirm(false);
     } else if (handleSimilarEscape()) {
+      return;
+    } else if (handleRetroEscape()) {
       return;
     } else if (els.txGroupModal && !els.txGroupModal.classList.contains("hidden")) {
       closeTxGroupModal();

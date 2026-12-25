@@ -1040,3 +1040,350 @@ export function exportTransactionsPdf(transactions, period, options = {}) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export function exportRetrospectivePdf(report) {
+  if (!report) return;
+
+  const now = new Date();
+  const generatedStr = `${formatDateBR(now)} às ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+
+  const DARK = "0.176 0.165 0.180";
+  const DARK_ALT = "0.220 0.208 0.227";
+  const GOLD = "1.000 0.847 0.400";
+  const WHITE = "1.000 1.000 1.000";
+  const TEXT = "0.150 0.145 0.160";
+  const MUTED = "0.430 0.415 0.450";
+  const CARD_BG = "0.965 0.961 0.973";
+  const ROW_ALT = "0.976 0.973 0.980";
+  const BORDER = "0.870 0.860 0.885";
+  const INCOME = "0.149 0.541 0.278";
+  const EXPENSE = "0.788 0.165 0.294";
+  const PURPLE = "0.463 0.325 0.722";
+  const CYAN = "0.055 0.541 0.612";
+
+  const pages = [];
+
+  // ---- Page 1: Summary, Highlights & Side-by-Side Pie Charts ----
+  const p1 = [];
+  drawRect(p1, 0, PAGE_H - 76, PAGE_W, 76, DARK);
+  drawRect(p1, 0, PAGE_H - 80, PAGE_W, 4, GOLD);
+  drawText(p1, "RETROSPECTIVA FINANCEIRA", MARGIN_X, PAGE_H - 28, 8.2, GOLD, "F2");
+  drawText(p1, truncateText(report.periodLabel, 360, 20, true), MARGIN_X, PAGE_H - 52, 20, WHITE, "F2");
+  drawText(
+    p1,
+    `${report.txCount} lançamento(s) • ${report.dateRangeLabel}`,
+    MARGIN_X,
+    PAGE_H - 67,
+    8.2,
+    "0.800 0.795 0.820",
+    "F1"
+  );
+  drawText(p1, `Gerado em ${generatedStr}`, PAGE_W - MARGIN_X, PAGE_H - 28, 7.6, "0.800 0.795 0.820", "F1", "right");
+
+  let y = PAGE_H - 98;
+
+  // 4 KPI Cards
+  const kpiGap = 10;
+  const kpiW = (CONTENT_W - kpiGap * 3) / 4;
+  const kpiH = 56;
+  const savingsLabel = report.totalIncome > 0
+    ? `${report.savingsRate.toFixed(1).replace(".", ",")}%`
+    : "—";
+  const kpis = [
+    { label: "RECEITAS", value: formatCurrency(report.totalIncome), accent: INCOME },
+    { label: "DESPESAS", value: formatCurrency(report.totalExpense), accent: EXPENSE },
+    {
+      label: "SALDO DO PERÍODO",
+      value: `${report.balance >= 0 ? "+" : "-"}${formatCurrency(Math.abs(report.balance))}`,
+      accent: report.balance >= 0 ? INCOME : EXPENSE
+    },
+    { label: "TAXA DE ECONOMIA", value: savingsLabel, accent: CYAN }
+  ];
+
+  kpis.forEach((k, i) => {
+    const kx = MARGIN_X + i * (kpiW + kpiGap);
+    drawRect(p1, kx, y - kpiH, kpiW, kpiH, CARD_BG, BORDER, 0.65);
+    drawRect(p1, kx, y - 3, kpiW, 3, k.accent);
+    drawText(p1, k.label, kx + 10, y - 19, 6.8, MUTED, "F2");
+    drawText(p1, truncateText(k.value, kpiW - 18, 12.2, true), kx + 10, y - 40, 12.2, k.accent, "F2");
+  });
+
+  y -= kpiH + 18;
+
+  // Highlights section (2x2 cards)
+  drawText(p1, "MAIORES DESTAQUES", MARGIN_X, y, 8.2, MUTED, "F2");
+  y -= 10;
+
+  const hlGap = 10;
+  const hlW = (CONTENT_W - hlGap) / 2;
+  const hlH = 54;
+  const highlights = [
+    {
+      label: "Maior categoria de despesa",
+      title: report.topExpenseCat ? report.topExpenseCat.name : "Sem despesas",
+      sub: report.topExpenseCat
+        ? `${report.topExpenseCat.sharePct.toFixed(1).replace(".", ",")}% • ${formatCurrency(report.topExpenseCat.value)}`
+        : "Nenhuma despesa registrada",
+      accent: EXPENSE
+    },
+    {
+      label: "Maior categoria de receita",
+      title: report.topIncomeCat ? report.topIncomeCat.name : "Sem receitas",
+      sub: report.topIncomeCat
+        ? `${report.topIncomeCat.sharePct.toFixed(1).replace(".", ",")}% • ${formatCurrency(report.topIncomeCat.value)}`
+        : "Nenhuma receita registrada",
+      accent: INCOME
+    },
+    {
+      label: "Maior lançamento de despesa",
+      title: report.biggestExpenseTx ? report.biggestExpenseTx.description : "—",
+      sub: report.biggestExpenseTx
+        ? `${report.biggestExpenseTx.dateStr} • ${formatCurrency(report.biggestExpenseTx.amount)}`
+        : "Nenhuma despesa no período",
+      accent: PURPLE
+    },
+    {
+      label: "Maior lançamento de receita",
+      title: report.biggestIncomeTx ? report.biggestIncomeTx.description : "—",
+      sub: report.biggestIncomeTx
+        ? `${report.biggestIncomeTx.dateStr} • ${formatCurrency(report.biggestIncomeTx.amount)}`
+        : "Nenhuma receita no período",
+      accent: CYAN
+    }
+  ];
+
+  highlights.forEach((h, i) => {
+    const colIdx = i % 2;
+    const rowIdx = Math.floor(i / 2);
+    const hx = MARGIN_X + colIdx * (hlW + hlGap);
+    const hy = y - rowIdx * (hlH + hlGap);
+    drawRect(p1, hx, hy - hlH, hlW, hlH, CARD_BG, BORDER, 0.65);
+    drawRect(p1, hx, hy - hlH, 3.2, hlH, h.accent);
+    drawText(p1, h.label.toUpperCase(), hx + 12, hy - 14, 6.7, MUTED, "F2");
+    drawText(p1, truncateText(h.title, hlW - 22, 10.2, true), hx + 12, hy - 30, 10.2, TEXT, "F2");
+    drawText(p1, truncateText(h.sub, hlW - 22, 8.2), hx + 12, hy - 44, 8.2, h.accent, "F1");
+  });
+
+  y -= hlH * 2 + hlGap + 22;
+
+  // ---- Page 1 (cont.): Category Participation Table ----
+  const startCatPage = (suffix = "") => {
+    const c = [];
+    drawRect(c, 0, PAGE_H - 42, PAGE_W, 42, DARK);
+    drawRect(c, 0, PAGE_H - 45, PAGE_W, 3, GOLD);
+    drawText(c, `Retrospectiva — Participação por Categoria${suffix}`, MARGIN_X, PAGE_H - 27, 11, WHITE, "F2");
+    drawText(c, report.periodLabel, PAGE_W - MARGIN_X, PAGE_H - 27, 8.5, GOLD, "F1", "right");
+    return c;
+  };
+
+  let curPage = p1;
+  let cy = y;
+  drawText(curPage, "PARTICIPAÇÃO POR CATEGORIA", MARGIN_X, cy, 8.2, MUTED, "F2");
+  cy -= 10;
+
+  const drawCatHeader = () => {
+    drawRect(curPage, MARGIN_X, cy - 22, CONTENT_W, 22, DARK_ALT);
+    drawText(curPage, "CATEGORIA", MARGIN_X + 10, cy - 14.5, 7.4, WHITE, "F2");
+    drawText(curPage, "PARTICIPAÇÃO", MARGIN_X + 195, cy - 14.5, 7.4, WHITE, "F2");
+    drawText(curPage, "RECEITAS", MARGIN_X + 372, cy - 14.5, 7.4, WHITE, "F2", "right");
+    drawText(curPage, "DESPESAS", MARGIN_X + 448, cy - 14.5, 7.4, WHITE, "F2", "right");
+    drawText(curPage, "TOTAL", PAGE_W - MARGIN_X - 8, cy - 14.5, 7.4, WHITE, "F2", "right");
+    cy -= 22;
+  };
+
+  if (!report.combinedCategories.length) {
+    drawRect(curPage, MARGIN_X, cy - 72, CONTENT_W, 72, CARD_BG, BORDER, 0.7);
+    drawText(curPage, "Nenhuma categoria movimentada neste período.", MARGIN_X + 16, cy - 40, 9.2, MUTED, "F1");
+  } else {
+    drawCatHeader();
+    const rowH = 23;
+    const barW = 92;
+    const barX = MARGIN_X + 195;
+
+    report.combinedCategories.forEach((item, idx) => {
+      if (cy - rowH < BOTTOM_LIMIT) {
+        pages.push(curPage);
+        curPage = startCatPage(" (cont.)");
+        cy = PAGE_H - 64;
+        drawCatHeader();
+      }
+      const rowBottom = cy - rowH;
+      if (idx % 2 === 1) drawRect(curPage, MARGIN_X, rowBottom, CONTENT_W, rowH, ROW_ALT);
+      drawLine(curPage, MARGIN_X, rowBottom, PAGE_W - MARGIN_X, rowBottom, BORDER, 0.45);
+
+      const colorRGB = hexToPdfRGB(item.color || PALETTE[idx % PALETTE.length]);
+      const ratio = Math.min(1, Math.max(0, (item.sharePct || 0) / 100));
+      drawRect(curPage, MARGIN_X + 10, cy - 15, 7, 7, colorRGB);
+      drawText(curPage, truncateText(item.name, 160, 8.2), MARGIN_X + 22, cy - 14.5, 8.2, TEXT, idx === 0 ? "F2" : "F1");
+
+      drawRect(curPage, barX, cy - 14.5, barW, 6.2, CARD_BG, BORDER, 0.4);
+      drawRect(curPage, barX, cy - 14.5, Math.max(2, barW * ratio), 6.2, colorRGB);
+      drawText(curPage, `${item.sharePct.toFixed(1).replace(".", ",")}%`, barX + barW + 6, cy - 14.5, 7.6, MUTED, "F2");
+
+      drawText(curPage, item.income > 0 ? formatCurrency(item.income) : "—", MARGIN_X + 372, cy - 14.5, 7.8, item.income > 0 ? INCOME : MUTED, "F1", "right");
+      drawText(curPage, item.expense > 0 ? formatCurrency(item.expense) : "—", MARGIN_X + 448, cy - 14.5, 7.8, item.expense > 0 ? EXPENSE : MUTED, "F1", "right");
+      drawText(curPage, formatCurrency(item.total), PAGE_W - MARGIN_X - 8, cy - 14.5, 8.0, TEXT, "F2", "right");
+      cy = rowBottom;
+    });
+  }
+
+  pages.push(curPage);
+
+  // ---- Optional Page 3 (Year mode): Monthly Participation Breakdown ----
+  if (report.mode === "year" && Array.isArray(report.monthlyBreakdown) && report.monthlyBreakdown.length) {
+    const p3 = [];
+    drawRect(p3, 0, PAGE_H - 42, PAGE_W, 42, DARK);
+    drawRect(p3, 0, PAGE_H - 45, PAGE_W, 3, GOLD);
+    drawText(p3, "Retrospectiva — Participação dos Meses", MARGIN_X, PAGE_H - 27, 11, WHITE, "F2");
+    drawText(p3, report.periodLabel, PAGE_W - MARGIN_X, PAGE_H - 27, 8.5, GOLD, "F1", "right");
+
+    let my = PAGE_H - 66;
+    const mhGap = 10;
+    const mhW = (CONTENT_W - mhGap * 2) / 3;
+    const mhH = 54;
+    const mHighlights = [
+      {
+        label: "MAIOR MOVIMENTAÇÃO",
+        title: report.topMonthByVolume ? report.topMonthByVolume.fullLabel : "—",
+        sub: report.topMonthByVolume ? `${report.topMonthByVolume.sharePct.toFixed(1).replace(".", ",")}% • ${formatCurrency(report.topMonthByVolume.total)}` : "Sem dados",
+        accent: GOLD
+      },
+      {
+        label: "MAIOR DESPESA",
+        title: report.topExpenseMonth ? report.topExpenseMonth.fullLabel : "—",
+        sub: report.topExpenseMonth ? `${report.topExpenseMonth.expenseSharePct.toFixed(1).replace(".", ",")}% • ${formatCurrency(report.topExpenseMonth.expense)}` : "Sem despesas",
+        accent: EXPENSE
+      },
+      {
+        label: "MAIOR RECEITA",
+        title: report.topIncomeMonth ? report.topIncomeMonth.fullLabel : "—",
+        sub: report.topIncomeMonth ? `${report.topIncomeMonth.incomeSharePct.toFixed(1).replace(".", ",")}% • ${formatCurrency(report.topIncomeMonth.income)}` : "Sem receitas",
+        accent: INCOME
+      }
+    ];
+    mHighlights.forEach((h, i) => {
+      const hx = MARGIN_X + i * (mhW + mhGap);
+      drawRect(p3, hx, my - mhH, mhW, mhH, CARD_BG, BORDER, 0.65);
+      drawRect(p3, hx, my - mhH, 3.2, mhH, h.accent);
+      drawText(p3, h.label, hx + 11, my - 15, 6.5, MUTED, "F2");
+      drawText(p3, truncateText(h.title, mhW - 18, 10.2, true), hx + 11, my - 30, 10.2, TEXT, "F2");
+      drawText(p3, truncateText(h.sub, mhW - 18, 7.8), hx + 11, my - 44, 7.8, i === 0 ? TEXT : h.accent, "F1");
+    });
+
+    my -= mhH + 16;
+
+    // Tower chart box
+    const towerBoxH = 224;
+    const towerBoxBottom = my - towerBoxH;
+    drawRect(p3, MARGIN_X, towerBoxBottom, CONTENT_W, towerBoxH, CARD_BG, BORDER, 0.65);
+    drawText(p3, "GRÁFICO DE TORRES — PARTICIPAÇÃO MENSAL", MARGIN_X + 14, my - 18, 7.2, MUTED, "F2");
+
+    const maxMonthTotal = Math.max(...report.monthlyBreakdown.map((m) => m.total), 1);
+    const tcLeft = MARGIN_X + 20;
+    const tcW = CONTENT_W - 40;
+    const tcTop = my - 46;
+    const tcH = 122;
+    const tcBottom = tcTop - tcH;
+
+    for (let g = 0; g <= 4; g++) {
+      const gy = tcTop - (tcH * g) / 4;
+      drawLine(p3, tcLeft, gy, tcLeft + tcW, gy, g === 4 ? MUTED : BORDER, g === 4 ? 0.8 : 0.45);
+    }
+
+    const colStep = tcW / 12;
+    const tW = Math.min(22, colStep * 0.58);
+    const NEUTRAL_BAR = "0.700 0.690 0.720";
+
+    report.monthlyBreakdown.forEach((m, idx) => {
+      const isTopVol = Boolean(report.topMonthByVolume && m.monthKey === report.topMonthByVolume.monthKey);
+      const isTopExp = Boolean(report.topExpenseMonth && m.monthKey === report.topExpenseMonth.monthKey);
+      const isTopInc = Boolean(report.topIncomeMonth && m.monthKey === report.topIncomeMonth.monthKey);
+      const barColor = isTopVol ? GOLD : isTopExp ? EXPENSE : isTopInc ? INCOME : NEUTRAL_BAR;
+      const cx = tcLeft + colStep * idx + colStep / 2;
+
+      if (m.total > 0) {
+        const bh = Math.max(4, (m.total / maxMonthTotal) * (tcH - 10));
+        drawRect(p3, cx - tW / 2, tcBottom, tW, bh, barColor);
+        const pctTxt = `${m.sharePct >= 10 ? m.sharePct.toFixed(0) : m.sharePct.toFixed(1).replace(".", ",")}%`;
+        drawText(p3, pctTxt, cx, tcBottom + bh + 4, 6.2, isTopVol || isTopExp || isTopInc ? TEXT : MUTED, "F2", "center");
+      } else {
+        drawText(p3, "-", cx, tcBottom + 4, 6.2, MUTED, "F1", "center");
+      }
+
+      drawText(p3, m.shortLabel, cx, tcBottom - 12, 6.8, isTopVol || isTopExp || isTopInc ? TEXT : MUTED, isTopVol || isTopExp || isTopInc ? "F2" : "F1", "center");
+      if (isTopVol || isTopExp || isTopInc) {
+        drawText(p3, isTopVol ? "MAIOR" : isTopExp ? "DESP." : "REC.", cx, tcBottom - 21, 5.2, isTopVol ? TEXT : barColor, "F2", "center");
+      }
+    });
+
+    // Legend inside tower box
+    const legY = towerBoxBottom + 13;
+    const legItems = [
+      { label: "Maior mov.", color: GOLD },
+      { label: "Maior desp.", color: EXPENSE },
+      { label: "Maior rec.", color: INCOME },
+      { label: "Demais meses", color: NEUTRAL_BAR }
+    ];
+    let lx = MARGIN_X + 20;
+    legItems.forEach((li) => {
+      drawRect(p3, lx, legY, 6.5, 6.5, li.color);
+      drawText(p3, li.label, lx + 10, legY + 0.8, 6.5, MUTED, "F1");
+      lx += 78;
+    });
+
+    my = towerBoxBottom - 16;
+    drawRect(p3, MARGIN_X, my - 20, CONTENT_W, 20, DARK_ALT);
+    drawText(p3, "MÊS", MARGIN_X + 10, my - 13, 7.1, WHITE, "F2");
+    drawText(p3, "PARTIC.", MARGIN_X + 160, my - 13, 7.1, WHITE, "F2", "right");
+    drawText(p3, "RECEITAS", MARGIN_X + 292, my - 13, 7.1, WHITE, "F2", "right");
+    drawText(p3, "DESPESAS", MARGIN_X + 408, my - 13, 7.1, WHITE, "F2", "right");
+    drawText(p3, "TOTAL", PAGE_W - MARGIN_X - 8, my - 13, 7.1, WHITE, "F2", "right");
+    my -= 20;
+
+    const mRowH = 22;
+    report.monthlyBreakdown.forEach((m, idx) => {
+      const rowBottom = my - mRowH;
+      if (idx % 2 === 1) drawRect(p3, MARGIN_X, rowBottom, CONTENT_W, mRowH, ROW_ALT);
+      drawLine(p3, MARGIN_X, rowBottom, PAGE_W - MARGIN_X, rowBottom, BORDER, 0.45);
+
+      const isTopVol = Boolean(report.topMonthByVolume && m.monthKey === report.topMonthByVolume.monthKey);
+      const isTopExp = Boolean(report.topExpenseMonth && m.monthKey === report.topExpenseMonth.monthKey);
+      const isTopInc = Boolean(report.topIncomeMonth && m.monthKey === report.topIncomeMonth.monthKey);
+      const barColor = isTopVol ? GOLD : isTopExp ? EXPENSE : isTopInc ? INCOME : null;
+      if (barColor) drawRect(p3, MARGIN_X, rowBottom, 3, mRowH, barColor);
+
+      const tags = [];
+      if (isTopVol) tags.push("Maior");
+      if (isTopExp) tags.push("Desp.");
+      if (isTopInc) tags.push("Rec.");
+      const nameStr = tags.length ? `${m.fullLabel} (${tags.join(" · ")})` : m.fullLabel;
+
+      drawText(p3, nameStr, MARGIN_X + 10, my - 14, 7.8, m.total > 0 ? TEXT : MUTED, barColor ? "F2" : "F1");
+      drawText(p3, `${m.sharePct.toFixed(1).replace(".", ",")}%`, MARGIN_X + 160, my - 14, 7.6, MUTED, "F2", "right");
+      drawText(p3, m.income > 0 ? formatCurrency(m.income) : "—", MARGIN_X + 292, my - 14, 7.6, m.income > 0 ? INCOME : MUTED, "F1", "right");
+      drawText(p3, m.expense > 0 ? formatCurrency(m.expense) : "—", MARGIN_X + 408, my - 14, 7.6, m.expense > 0 ? EXPENSE : MUTED, "F1", "right");
+      drawText(p3, m.total > 0 ? formatCurrency(m.total) : "—", PAGE_W - MARGIN_X - 8, my - 14, 7.8, m.total > 0 ? TEXT : MUTED, "F2", "right");
+      my = rowBottom;
+    });
+
+    pages.push(p3);
+  }
+
+  // Add footer with page numbers
+  const totalPages = pages.length;
+  const pageStreams = pages.map((pageCmds, i) => {
+    drawLine(pageCmds, MARGIN_X, FOOTER_Y + 14, PAGE_W - MARGIN_X, FOOTER_Y + 14, BORDER, 0.5);
+    drawText(pageCmds, `Finanças • Retrospectiva (${report.periodLabel}) • ${generatedStr}`, MARGIN_X, FOOTER_Y + 2, 7.5, MUTED, "F1");
+    drawText(pageCmds, `Página ${i + 1} de ${totalPages}`, PAGE_W - MARGIN_X, FOOTER_Y + 2, 7.5, MUTED, "F1", "right");
+    return pageCmds.join("\n");
+  });
+
+  const pdfBytes = buildPdfBytes(pageStreams);
+  const blob = new Blob([pdfBytes], { type: "application/pdf" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `retrospectiva_${report.fileSlug}_${timestampForFilename()}.pdf`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

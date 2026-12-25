@@ -2,6 +2,7 @@ export const state = {
   activeTab: "overview",
   settingsOpen: false,
   trashOpen: false,
+  retroOpen: false,
   viewMode: "simples",
   themeMode: "auto",
   modules: {

@@ -39,7 +39,45 @@ function drawRoundedTopBar(ctx, x, y, w, h, r) {
   ctx.fill();
 }
 
-export function renderMonthlyChart() {
+const chartRafIds = {
+  monthly: 0,
+  donut: 0,
+  ccProj: 0
+};
+
+function prefersReducedMotion() {
+  return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
+function runChartAnimation(key, durationMs, shouldAnimate, drawFrame) {
+  if (chartRafIds[key]) {
+    cancelAnimationFrame(chartRafIds[key]);
+    chartRafIds[key] = 0;
+  }
+  if (!shouldAnimate || prefersReducedMotion() || durationMs <= 0) {
+    drawFrame(1);
+    return;
+  }
+  const start = performance.now();
+  const tick = (now) => {
+    const raw = Math.min(1, (now - start) / durationMs);
+    const eased = easeOutCubic(raw);
+    drawFrame(eased);
+    if (raw < 1) {
+      chartRafIds[key] = requestAnimationFrame(tick);
+    } else {
+      chartRafIds[key] = 0;
+    }
+  };
+  chartRafIds[key] = requestAnimationFrame(tick);
+}
+
+export function renderMonthlyChart(options = {}) {
+  const { animate = true } = options;
   const setup = setupCanvas(els.monthlyCanvas, els.monthlyBox);
   if (!setup) return;
   const { ctx, w, h } = setup;
@@ -76,63 +114,37 @@ export function renderMonthlyChart() {
   const primaryCol = getCSSVar("--primary");
   const surfaceCol = getCSSVar("--surface");
 
-  const steps = 4;
-  ctx.font = "11px Inter, sans-serif";
-  ctx.textAlign = "right";
-  ctx.textBaseline = "middle";
+  const drawGridAndAxes = () => {
+    const steps = 4;
+    ctx.font = "11px Inter, sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
 
-  for (let i = 0; i <= steps; i++) {
-    const val = (maxVal / steps) * i;
-    const y = pad.top + plotH - (plotH / steps) * i;
-    ctx.strokeStyle = borderCol;
-    ctx.lineWidth = 1;
-    ctx.setLineDash(i === 0 ? [] : [4, 4]);
-    ctx.beginPath();
-    ctx.moveTo(pad.left, y);
-    ctx.lineTo(w - pad.right, y);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    for (let i = 0; i <= steps; i++) {
+      const val = (maxVal / steps) * i;
+      const y = pad.top + plotH - (plotH / steps) * i;
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = 1;
+      ctx.setLineDash(i === 0 ? [] : [4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(w - pad.right, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
 
-    ctx.fillStyle = textMuted;
-    const compact = val >= 1000 ? (val / 1000).toFixed(1) + "k" : val.toFixed(0);
-    ctx.fillText(compact, pad.left - 10, y);
-  }
+      ctx.fillStyle = textMuted;
+      const compact = val >= 1000 ? (val / 1000).toFixed(1) + "k" : val.toFixed(0);
+      ctx.fillText(compact, pad.left - 10, y);
+    }
+  };
 
   const groupW = plotW / keys.length;
   const barW = Math.min(26, Math.max(7, groupW * 0.28));
-  const linePoints = [];
-
-  keys.forEach((k, idx) => {
+  const skip = keys.length > 12 ? Math.ceil(keys.length / 10) : 1;
+  state.monthlyHitBoxes = keys.map((k, idx) => {
     const { income, expense } = map.get(k);
     const balance = income - expense;
-    const cx = pad.left + groupW * idx + groupW / 2;
-    const inH = (income / maxVal) * plotH;
-    const outH = (expense / maxVal) * plotH;
-
-    const isSelected = state.monthFilter === k;
-    const alpha = state.monthFilter && !isSelected ? 0.3 : 1;
-
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = incomeCol;
-    drawRoundedTopBar(ctx, cx - barW - 2.5, pad.top + plotH - inH, barW, inH, 5);
-    ctx.fillStyle = expenseCol;
-    drawRoundedTopBar(ctx, cx + 2.5, pad.top + plotH - outH, barW, outH, 5);
-    ctx.restore();
-
-    const skip = keys.length > 12 ? Math.ceil(keys.length / 10) : 1;
-    if (idx % skip === 0) {
-      ctx.fillStyle = isSelected ? primaryCol : textMuted;
-      ctx.font = isSelected ? "600 11px Inter, sans-serif" : "11px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      ctx.fillText(monthLabel(k), cx, pad.top + plotH + 10);
-    }
-
-    const balRatio = Math.max(0, Math.min(1, balance / maxVal));
-    linePoints.push({ x: cx, y: pad.top + plotH - balRatio * plotH });
-
-    state.monthlyHitBoxes.push({
+    return {
       x: pad.left + groupW * idx,
       y: pad.top,
       w: groupW,
@@ -141,28 +153,74 @@ export function renderMonthlyChart() {
       income,
       expense,
       balance
-    });
+    };
   });
 
-  if (linePoints.length > 1) {
-    ctx.strokeStyle = lineCol;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    linePoints.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
-    ctx.stroke();
-  }
-  linePoints.forEach((p) => {
-    ctx.fillStyle = surfaceCol;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = lineCol;
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
+  runChartAnimation("monthly", 360, animate, (progress) => {
+    ctx.clearRect(0, 0, w, h);
+    drawGridAndAxes();
+
+    const linePoints = [];
+    keys.forEach((k, idx) => {
+      const { income, expense } = map.get(k);
+      const balance = income - expense;
+      const cx = pad.left + groupW * idx + groupW / 2;
+      const inH = (income / maxVal) * plotH * progress;
+      const outH = (expense / maxVal) * plotH * progress;
+
+      const isSelected = state.monthFilter === k;
+      const alpha = state.monthFilter && !isSelected ? 0.3 : 1;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = incomeCol;
+      drawRoundedTopBar(ctx, cx - barW - 2.5, pad.top + plotH - inH, barW, inH, 5);
+      ctx.fillStyle = expenseCol;
+      drawRoundedTopBar(ctx, cx + 2.5, pad.top + plotH - outH, barW, outH, 5);
+      ctx.restore();
+
+      if (idx % skip === 0) {
+        ctx.fillStyle = isSelected ? primaryCol : textMuted;
+        ctx.font = isSelected ? "600 11px Inter, sans-serif" : "11px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(monthLabel(k), cx, pad.top + plotH + 10);
+      }
+
+      const balRatio = Math.max(0, Math.min(1, balance / maxVal));
+      linePoints.push({ x: cx, y: pad.top + plotH - balRatio * plotH * progress });
+    });
+
+    const lineAlpha = Math.max(0, Math.min(1, (progress - 0.15) / 0.6));
+    if (linePoints.length > 1 && lineAlpha > 0) {
+      ctx.save();
+      ctx.globalAlpha = lineAlpha;
+      ctx.strokeStyle = lineCol;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      linePoints.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (lineAlpha > 0) {
+      ctx.save();
+      ctx.globalAlpha = lineAlpha;
+      linePoints.forEach((p) => {
+        ctx.fillStyle = surfaceCol;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = lineCol;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
   });
 }
 
-export function renderDonutChart() {
+export function renderDonutChart(options = {}) {
+  const { animate = true } = options;
   const setup = setupCanvas(els.donutCanvas, els.donutBox);
   if (!setup) return;
   const { ctx, w, h } = setup;
@@ -199,20 +257,13 @@ export function renderDonutChart() {
 
   els.donutLegend.innerHTML = "";
 
+  const textMutedCol = getCSSVar("--text-muted");
+  const textCol = getCSSVar("--text");
+
   entries.forEach((item, idx) => {
     const sliceAngle = (item.value / total) * Math.PI * 2;
     const color = PALETTE[idx % PALETTE.length];
     const pct = ((item.value / total) * 100).toFixed(1);
-
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, radius, angle, angle + sliceAngle);
-    ctx.closePath();
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.strokeStyle = surfaceCol;
-    ctx.lineWidth = entries.length > 1 ? 2 : 0;
-    ctx.stroke();
 
     state.donutHitArcs.push({
       cx,
@@ -246,28 +297,56 @@ export function renderDonutChart() {
     els.donutLegend.appendChild(div);
   });
 
-  ctx.beginPath();
-  ctx.arc(cx, cy, innerRadius, 0, Math.PI * 2);
-  ctx.fillStyle = surfaceCol;
-  ctx.fill();
-
   const labelSize = Math.max(9.5, Math.min(11, innerRadius * 0.2));
   const valueSize = Math.max(11, Math.min(14, innerRadius * 0.25));
   const maxTextW = innerRadius * 1.8;
 
-  ctx.fillStyle = getCSSVar("--text-muted");
-  ctx.font = `${labelSize}px Inter, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "bottom";
-  ctx.fillText(targetType === "expense" ? "Total Despesas" : "Total Receitas", cx, cy - 3, maxTextW);
+  runChartAnimation("donut", 380, animate, (progress) => {
+    ctx.clearRect(0, 0, w, h);
+    const maxEnd = -Math.PI / 2 + Math.PI * 2 * progress;
+    let curAngle = -Math.PI / 2;
 
-  ctx.fillStyle = getCSSVar("--text");
-  ctx.font = `bold ${valueSize}px Inter, sans-serif`;
-  ctx.textBaseline = "top";
-  ctx.fillText(formatCurrency(total), cx, cy + 4, maxTextW);
+    entries.forEach((item, idx) => {
+      const sliceAngle = (item.value / total) * Math.PI * 2;
+      const drawEnd = Math.min(curAngle + sliceAngle, maxEnd);
+      if (drawEnd > curAngle + 0.0005) {
+        const color = PALETTE[idx % PALETTE.length];
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, curAngle, drawEnd);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = surfaceCol;
+        ctx.lineWidth = entries.length > 1 ? 2 : 0;
+        ctx.stroke();
+      }
+      curAngle += sliceAngle;
+    });
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, innerRadius, 0, Math.PI * 2);
+    ctx.fillStyle = surfaceCol;
+    ctx.fill();
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0.2, Math.min(1, progress * 1.35));
+    ctx.fillStyle = textMutedCol;
+    ctx.font = `${labelSize}px Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(targetType === "expense" ? "Total Despesas" : "Total Receitas", cx, cy - 3, maxTextW);
+
+    ctx.fillStyle = textCol;
+    ctx.font = `bold ${valueSize}px Inter, sans-serif`;
+    ctx.textBaseline = "top";
+    ctx.fillText(formatCurrency(total), cx, cy + 4, maxTextW);
+    ctx.restore();
+  });
 }
 
-export function renderCCProjectionChart() {
+export function renderCCProjectionChart(options = {}) {
+  const { animate = true } = options;
   const visibleCards = state.creditCards.filter(
     (card) => state.selectedCardId === "all" || card.id === state.selectedCardId
   );
@@ -374,86 +453,91 @@ export function renderCCProjectionChart() {
   const borderCol = getCSSVar("--border");
   const primaryCol = getCSSVar("--primary");
 
-  ctx.font = "11px Inter, sans-serif";
-  ctx.textAlign = "right";
-  ctx.textBaseline = "middle";
-  for (let i = 0; i <= 4; i++) {
-    const val = (maxVal / 4) * i;
-    const y = pad.top + plotH - (plotH / 4) * i;
-    ctx.strokeStyle = borderCol;
-    ctx.setLineDash(i === 0 ? [] : [4, 4]);
-    ctx.beginPath();
-    ctx.moveTo(pad.left, y);
-    ctx.lineTo(w - pad.right, y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = textMuted;
-    ctx.fillText(val >= 1000 ? (val / 1000).toFixed(1) + "k" : val.toFixed(0), pad.left - 8, y);
-  }
-
+  const primarySoftCol = getCSSVar("--primary-soft");
   const groupW = plotW / buckets.length;
   const barW = Math.min(44, Math.max(16, groupW * 0.56));
 
-  buckets.forEach((b, idx) => {
-    const cx = pad.left + groupW * idx + groupW / 2;
-    const x = cx - barW / 2;
-    let currentBottom = pad.top + plotH;
+  state.ccProjHitBoxes = buckets.map((b, idx) => ({
+    x: pad.left + groupW * idx,
+    y: pad.top,
+    w: groupW,
+    h: plotH,
+    bucket: b
+  }));
 
-    if (b.currentCards.length > 0) {
-      ctx.fillStyle = getCSSVar("--primary-soft");
-      ctx.fillRect(x - 4, pad.top, barW + 8, plotH);
+  runChartAnimation("ccProj", 360, animate, (progress) => {
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.font = "11px Inter, sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i <= 4; i++) {
+      const val = (maxVal / 4) * i;
+      const y = pad.top + plotH - (plotH / 4) * i;
+      ctx.strokeStyle = borderCol;
+      ctx.setLineDash(i === 0 ? [] : [4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pad.left, y);
+      ctx.lineTo(w - pad.right, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = textMuted;
+      ctx.fillText(val >= 1000 ? (val / 1000).toFixed(1) + "k" : val.toFixed(0), pad.left - 8, y);
     }
 
-    b.byCard.forEach((seg, segIdx) => {
-      const segH = (seg.value / maxVal) * plotH;
-      const y = currentBottom - segH;
-      ctx.fillStyle = seg.color;
-      if (segIdx === b.byCard.length - 1) {
-        drawRoundedTopBar(ctx, x, y, barW, segH, 5);
-      } else {
-        ctx.fillRect(x, y, barW, segH);
+    buckets.forEach((b, idx) => {
+      const cx = pad.left + groupW * idx + groupW / 2;
+      const x = cx - barW / 2;
+      let currentBottom = pad.top + plotH;
+
+      if (b.currentCards.length > 0) {
+        ctx.fillStyle = primarySoftCol;
+        ctx.fillRect(x - 4, pad.top, barW + 8, plotH);
       }
-      currentBottom = y;
-    });
 
-    const hasCurrent = b.currentCards.length > 0;
-    ctx.fillStyle = hasCurrent ? primaryCol : textMuted;
-    ctx.font = hasCurrent ? "700 10.5px Inter, sans-serif" : "10.5px Inter, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    ctx.fillText(b.label, cx, pad.top + plotH + 7);
-
-    if (hasCurrent) {
-      const dotR = 3.2;
-      const dotGap = 8;
-      const tagText = "Atual";
-      ctx.font = "600 9.5px Inter, sans-serif";
-      const tagW = ctx.measureText(tagText).width;
-      const dotsW = b.currentCards.length * dotGap;
-      const totalMarkerW = dotsW + 3 + tagW;
-      let startX = cx - totalMarkerW / 2;
-      const markerY = pad.top + plotH + 25;
-
-      b.currentCards.forEach((c) => {
-        ctx.beginPath();
-        ctx.arc(startX + dotR, markerY + 4.5, dotR, 0, Math.PI * 2);
-        ctx.fillStyle = c.color;
-        ctx.fill();
-        startX += dotGap;
+      b.byCard.forEach((seg, segIdx) => {
+        const segH = (seg.value / maxVal) * plotH * progress;
+        const y = currentBottom - segH;
+        ctx.fillStyle = seg.color;
+        if (segIdx === b.byCard.length - 1) {
+          drawRoundedTopBar(ctx, x, y, barW, segH, 5);
+        } else {
+          ctx.fillRect(x, y, barW, segH);
+        }
+        currentBottom = y;
       });
 
-      ctx.fillStyle = primaryCol;
-      ctx.textAlign = "left";
+      const hasCurrent = b.currentCards.length > 0;
+      ctx.fillStyle = hasCurrent ? primaryCol : textMuted;
+      ctx.font = hasCurrent ? "700 10.5px Inter, sans-serif" : "10.5px Inter, sans-serif";
+      ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      ctx.fillText(tagText, startX + 2, markerY);
-    }
+      ctx.fillText(b.label, cx, pad.top + plotH + 7);
 
-    state.ccProjHitBoxes.push({
-      x: pad.left + groupW * idx,
-      y: pad.top,
-      w: groupW,
-      h: plotH,
-      bucket: b
+      if (hasCurrent) {
+        const dotR = 3.2;
+        const dotGap = 8;
+        const tagText = "Atual";
+        ctx.font = "600 9.5px Inter, sans-serif";
+        const tagW = ctx.measureText(tagText).width;
+        const dotsW = b.currentCards.length * dotGap;
+        const totalMarkerW = dotsW + 3 + tagW;
+        let startX = cx - totalMarkerW / 2;
+        const markerY = pad.top + plotH + 25;
+
+        b.currentCards.forEach((c) => {
+          ctx.beginPath();
+          ctx.arc(startX + dotR, markerY + 4.5, dotR, 0, Math.PI * 2);
+          ctx.fillStyle = c.color;
+          ctx.fill();
+          startX += dotGap;
+        });
+
+        ctx.fillStyle = primaryCol;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(tagText, startX + 2, markerY);
+      }
     });
   });
 }

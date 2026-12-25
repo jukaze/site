@@ -815,6 +815,21 @@
                   </button>
                 </div>
               </div>
+              <div class="settings-row settings-row-stack-mobile">
+                <div class="settings-row-info">
+                  <div class="beta-label-row">
+                    <strong>Como foram minhas finanças?</strong>
+                    <span class="beta-badge">BETA</span>
+                  </div>
+                  <p class="card-subtitle">Veja uma retrospectiva animada de um mês ou ano com categorias, destaques e exportação em PDF ou PNG.</p>
+                </div>
+                <div class="settings-row-control">
+                  <button type="button" class="btn btn-sm btn-primary" id="btnOpenRetroPicker">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Ver retrospectiva
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1707,6 +1722,146 @@
       </div>
     </div>
   </div>
+
+  <!-- ===================================================== -->
+  <!-- MODAL: SELETOR DE PERÍODO DA RETROSPECTIVA (BETA)     -->
+  <!-- ===================================================== -->
+  <div class="modal-backdrop hidden" id="retroPickerModal" role="dialog" aria-modal="true" aria-labelledby="retroPickerModalTitle">
+    <div class="modal-dialog retro-picker-dialog">
+      <div class="modal-header">
+        <div>
+          <div class="beta-label-row">
+            <h2 class="card-title" id="retroPickerModalTitle">Como foram minhas finanças?</h2>
+            <span class="beta-badge">BETA</span>
+          </div>
+          <p class="card-subtitle">Escolha um mês ou ano para iniciar a retrospectiva animada</p>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseRetroPicker" title="Fechar (Esc)">&times;</button>
+      </div>
+
+      <div class="retro-picker-mode-tabs" role="tablist" aria-label="Tipo de período">
+        <button type="button" class="retro-mode-btn active" id="retroModeMonthBtn" data-retro-mode="month" role="tab" aria-selected="true">Por mês</button>
+        <button type="button" class="retro-mode-btn" id="retroModeYearBtn" data-retro-mode="year" role="tab" aria-selected="false">Por ano</button>
+      </div>
+
+      <div class="retro-period-list" id="retroPeriodList" role="list"></div>
+      <p class="card-subtitle retro-picker-hint" id="retroPickerHint">Toque em um período para iniciar a apresentação animada.</p>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm" data-close-retro-picker>Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================== -->
+  <!-- PÁGINA EM TELA CHEIA: RETROSPECTIVA ANIMADA (BETA)    -->
+  <!-- ===================================================== -->
+  <section class="retro-page hidden" id="retroPage" data-stage="intro" aria-label="Retrospectiva financeira">
+    <div class="retro-topbar" id="retroTopBar">
+      <button type="button" class="btn btn-sm retro-nav-btn" id="btnCloseRetroPage" title="Voltar (Esc)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        <span>Voltar</span>
+      </button>
+
+      <div class="retro-stage-dots" id="retroStageDots" role="tablist" aria-label="Etapas da retrospectiva">
+        <button type="button" class="retro-dot active" data-retro-stage-btn="intro" title="Início" aria-label="Etapa 1: Período"></button>
+        <button type="button" class="retro-dot" data-retro-stage-btn="categories" title="Categorias" aria-label="Etapa 2: Categorias"></button>
+        <button type="button" class="retro-dot" data-retro-stage-btn="bars" title="Participação" aria-label="Etapa 3: Participação"></button>
+        <button type="button" class="retro-dot hidden" id="retroMonthsDot" data-retro-stage-btn="months" title="Meses" aria-label="Etapa 4: Participação dos meses"></button>
+        <button type="button" class="retro-dot" data-retro-stage-btn="summary" title="Resumo" aria-label="Resumo final"></button>
+      </div>
+
+      <div class="retro-topbar-actions">
+        <button type="button" class="btn btn-sm retro-nav-btn" id="btnRetroReplay" title="Rever animação">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+          </svg>
+          <span class="retro-btn-label">Rever</span>
+        </button>
+        <button type="button" class="btn btn-sm btn-primary retro-nav-btn" id="btnRetroSkip">Pular</button>
+      </div>
+    </div>
+
+    <div class="retro-scroll-shell">
+      <header class="retro-hero-header" id="retroHeroHeader">
+        <span class="retro-hero-eyebrow" id="retroHeroEyebrow">Retrospectiva financeira</span>
+        <h1 class="retro-hero-title" id="retroHeroTitle">Dezembro de 2026</h1>
+        <p class="retro-hero-subtitle" id="retroHeroSubtitle"></p>
+      </header>
+
+      <div class="retro-stage-area" id="retroStageArea">
+        <!-- Etapa 2 & 3: Lista de categorias + barras de participação -->
+        <div class="retro-stage-panel retro-cat-stage" id="retroCatStage">
+          <p class="retro-stage-kicker" id="retroCatStageHeading">Categorias movimentadas no período</p>
+          <div class="retro-cat-list" id="retroCatList"></div>
+        </div>
+
+        <!-- Etapa 4 (apenas ano): Participação dos meses -->
+        <div class="retro-stage-panel retro-months-stage" id="retroMonthsStage">
+          <p class="retro-stage-kicker">Participação dos meses no ano</p>
+          <div class="retro-section-card retro-months-card-shell" id="retroMonthsCard"></div>
+        </div>
+
+        <!-- Etapa final: Resumo completo + exportação PDF / PNG -->
+        <div class="retro-stage-panel retro-summary-stage" id="retroSummaryStage">
+          <div class="retro-summary-kpis" id="retroSummaryKpis"></div>
+
+          <div class="retro-section-card">
+            <div class="retro-section-head">
+              <h2 class="retro-section-title">Maiores destaques</h2>
+              <span class="card-subtitle">Os itens que mais pesaram ou impulsionaram o período</span>
+            </div>
+            <div class="retro-highlights-grid" id="retroHighlightsGrid"></div>
+          </div>
+
+          <div class="retro-section-card hidden" id="retroSummaryMonthsSection">
+            <div class="retro-section-head">
+              <h2 class="retro-section-title">Participação dos meses</h2>
+              <span class="card-subtitle">Comparativo mensal do volume movimentado e maiores meses do ano</span>
+            </div>
+            <div id="retroSummaryMonthsCard"></div>
+          </div>
+
+          <div class="retro-section-card">
+            <div class="retro-section-head">
+              <h2 class="retro-section-title">Participação por categoria</h2>
+              <span class="card-subtitle">Volume total movimentado (receitas + despesas)</span>
+            </div>
+            <div class="retro-summary-cat-list" id="retroSummaryCatList"></div>
+          </div>
+
+          <div class="retro-export-bar">
+            <div class="retro-export-copy">
+              <strong>Exportar retrospectiva</strong>
+              <span class="card-subtitle">Salve um relatório em PDF ou imagem PNG com todos os destaques e gráficos</span>
+            </div>
+            <div class="retro-export-actions">
+              <button type="button" class="btn btn-sm btn-primary" id="btnRetroExportPdf">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Exportar PDF
+              </button>
+              <button type="button" class="btn btn-sm" id="btnRetroExportPng">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                Exportar PNG
+              </button>
+              <button type="button" class="btn btn-sm" id="btnRetroChangePeriod">Trocar período</button>
+              <button type="button" class="btn btn-sm" id="btnRetroReplayBottom">Rever animação</button>
+              <button type="button" class="btn btn-sm" id="btnRetroDone">Concluir</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-primary retro-next-fab" id="btnRetroNextFab" title="Avançar para o próximo card">
+      <span id="btnRetroNextFabLabel">Avançar</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </button>
+  </section>
 
   <div class="app-loading-overlay hidden" id="appLoadingOverlay" role="status" aria-live="polite">
     <span class="app-loading-spinner" aria-hidden="true"></span>

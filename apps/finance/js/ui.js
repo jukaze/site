@@ -397,10 +397,10 @@ export function initUIEvents() {
     if (state.settingsOpen || state.trashOpen) return;
     if (state.viewMode !== "minima") {
       if (state.activeTab === "overview") {
-        renderMonthlyChart();
-        renderDonutChart();
+        renderMonthlyChart({ animate: false });
+        renderDonutChart({ animate: false });
       } else if (state.activeTab === "credit") {
-        renderCCProjectionChart();
+        renderCCProjectionChart({ animate: false });
       }
     }
     updateCardMarquees();
