@@ -23,7 +23,6 @@ import {
   parseNumber,
   requestConfirm,
   setStatus,
-  showFeedback,
   showTopToast,
   startInlineEdit,
   withLoading
@@ -852,7 +851,7 @@ export function initCreditEvents() {
       hooks.closeQuickAddModal(false);
       showTopToast(`Inserção concluída: ${res.message}`, "success");
     } else {
-      showFeedback(els.mCardFeedback, res.message, true);
+      showTopToast(res.message, "cancel");
     }
   });
 
@@ -871,7 +870,7 @@ export function initCreditEvents() {
       rawVal: els.ccInstallmentVal.value,
       startCycle
     });
-    showFeedback(els.ccFeedback, res.message, !res.ok);
+    showTopToast(res.ok ? `Inserção concluída: ${res.message}` : res.message, res.ok ? "success" : "cancel");
     if (res.ok) {
       els.ccItem.value = "";
       els.ccInstallmentVal.value = "";
@@ -908,7 +907,7 @@ export function initCreditEvents() {
       hooks.closeQuickAddModal(false);
       showTopToast(`Inserção concluída: ${res.message}`, "success");
     } else {
-      showFeedback(els.mCCFeedback, res.message, true);
+      showTopToast(res.message, "cancel");
     }
   });
 

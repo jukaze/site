@@ -9,7 +9,6 @@ import {
   parseNumber,
   requestConfirm,
   setStatus,
-  showFeedback,
   showTopToast,
   startInlineEdit,
   withLoading
@@ -241,7 +240,8 @@ function renderCompactSubList() {
     let methodHTML = "";
     if (linkedCard) {
       const cardColor = linkedCard.color || "var(--primary)";
-      methodHTML = `<span style="color:${escapeHTML(cardColor)}; font-weight:600;">${escapeHTML(linkedCard.name)}</span>`;
+      const cardSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>`;
+      methodHTML = `<span class="status-pill sub-card-pill" style="--sub-card-color:${escapeHTML(cardColor)};">${cardSvg}<span>${escapeHTML(linkedCard.name)}</span></span>`;
     } else {
       methodHTML = `<span>${escapeHTML(s.method)}</span>`;
     }
@@ -512,7 +512,7 @@ export function initSubscriptionEvents() {
       encodedMethod: els.subMethod.value,
       rawVal: els.subAmount.value
     });
-    showFeedback(els.subFeedback, res.message, !res.ok);
+    showTopToast(res.ok ? `Inserção concluída: ${res.message}` : res.message, res.ok ? "success" : "cancel");
     if (res.ok) {
       els.subName.value = "";
       els.subAmount.value = "";
@@ -535,7 +535,7 @@ export function initSubscriptionEvents() {
       hooks.closeQuickAddModal(false);
       showTopToast(`Inserção concluída: ${res.message}`, "success");
     } else {
-      showFeedback(els.mSubFeedback, res.message, true);
+      showTopToast(res.message, "cancel");
     }
   });
 

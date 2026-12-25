@@ -963,13 +963,6 @@ input:focus, select:focus {
   }
 }
 
-.form-feedback {
-  margin-top: 10px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  min-height: 20px;
-}
-
 /* KPIs */
 .kpi-grid {
   display: grid;
@@ -1192,6 +1185,10 @@ body[data-view="minima"] .overview-kpi-grid {
   height: 250px;
 }
 
+#chartsSection > .card:nth-of-type(1) {
+  min-height: 344px;
+}
+
 #chartsSection > .card:nth-of-type(2) {
   display: flex;
   flex-direction: column;
@@ -1225,7 +1222,7 @@ body[data-view="minima"] .overview-kpi-grid {
 
 #chartsSection .donut-layout {
   height: auto;
-  min-height: 240px;
+  min-height: 248px;
 }
 
 #chartsSection .donut-canvas-box {
@@ -1241,30 +1238,21 @@ body[data-view="minima"] .overview-kpi-grid {
     align-items: stretch;
   }
 
-  body:not([data-view="minima"]) #compactTxCard {
+  body:not([data-view="minima"]) #compactTxCard,
+  body:not([data-view="minima"]) #tableCard {
     display: flex;
     flex-direction: column;
     height: 100%;
   }
 
-  body:not([data-view="minima"]) #compactTxCard .pagination {
+  body:not([data-view="minima"]) #compactTxCard .pagination,
+  body:not([data-view="minima"]) #tableCard .pagination {
     margin-top: auto;
     padding-top: 14px;
   }
 
   body:not([data-view="minima"]) .overview-side {
     height: 100%;
-  }
-
-  body[data-view="simples"] #chartsSection {
-    flex: 1;
-  }
-
-  body[data-view="simples"] #chartsSection > .card:nth-of-type(2) {
-    flex: 1 0 auto;
-    height: auto;
-    min-height: 344px;
-    max-height: none;
   }
 
   body:not([data-view="minima"]) #chartsSection .donut-layout {
@@ -1275,6 +1263,189 @@ body[data-view="minima"] .overview-kpi-grid {
 
   body:not([data-view="minima"]) #chartsSection .donut-legend {
     max-height: 100%;
+  }
+
+  /* Mensalidades (Simples e Detalhada no desktop): formulário de adição no topo (Detalhada), lista/tabela à esquerda, KPIs 2x2 e cards empilhados à direita */
+  body:not([data-view="minima"]) #tabSubscriptions:not(.hidden) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  body[data-view="detalhada"] #tabSubscriptions:not(.hidden) {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  body[data-view="detalhada"] #tabSubscriptions > #subFormCard {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  body:not([data-view="minima"]) #tabSubscriptions > #compactSubCard,
+  body[data-view="detalhada"] #tabSubscriptions > #subTableCard {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    min-width: 0;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  body[data-view="detalhada"] #tabSubscriptions > #subTableCard {
+    grid-row: 2 / 4;
+  }
+
+  body:not([data-view="minima"]) #tabSubscriptions > .kpi-grid {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 0;
+  }
+
+  body[data-view="detalhada"] #tabSubscriptions > .kpi-grid {
+    grid-row: 2;
+  }
+
+  body:not([data-view="minima"]) #tabSubscriptions > .kpi-grid .kpi-card {
+    padding: 14px 16px;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  body:not([data-view="minima"]) #tabSubscriptions > .kpi-grid .kpi-value {
+    font-size: clamp(1.08rem, 1.45vw, 1.4rem);
+    overflow-wrap: anywhere;
+  }
+
+  body:not([data-view="minima"]) #tabSubscriptions > #subChartsSection {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 0;
+  }
+
+  body[data-view="detalhada"] #tabSubscriptions > #subChartsSection {
+    grid-row: 3;
+  }
+
+  body:not([data-view="minima"]) #tabSubscriptions > #subChartsSection > .card:last-child {
+    flex: 1 0 auto;
+  }
+
+  /* Cartões de Crédito (Simples e Detalhada no desktop): adição de compra no topo (Detalhada), compras/tabela à esquerda; KPIs 2x2, Meus Cartões vertical e gráficos empilhados à direita */
+  body:not([data-view="minima"]) #tabCredit:not(.hidden) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  body[data-view="detalhada"] #tabCredit:not(.hidden) {
+    grid-template-rows: auto auto auto 1fr;
+  }
+
+  body[data-view="detalhada"] #tabCredit > #ccPurchaseCard {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  body:not([data-view="minima"]) #tabCredit > #compactCCCard,
+  body[data-view="detalhada"] #tabCredit > #ccTableCard {
+    grid-column: 1;
+    grid-row: 1 / 4;
+    min-width: 0;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  body[data-view="detalhada"] #tabCredit > #ccTableCard {
+    grid-row: 2 / 5;
+  }
+
+  body:not([data-view="minima"]) #tabCredit > .kpi-grid {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 0;
+  }
+
+  body[data-view="detalhada"] #tabCredit > .kpi-grid {
+    grid-row: 2;
+  }
+
+  body:not([data-view="minima"]) #tabCredit > .kpi-grid .kpi-card {
+    padding: 14px 16px;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  body:not([data-view="minima"]) #tabCredit > .kpi-grid .kpi-value {
+    font-size: clamp(1.08rem, 1.45vw, 1.4rem);
+    overflow-wrap: anywhere;
+  }
+
+  body:not([data-view="minima"]) #tabCredit > #ccCardsCard {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  body[data-view="detalhada"] #tabCredit > #ccCardsCard {
+    grid-row: 3;
+  }
+
+  body:not([data-view="minima"]) #tabCredit > #ccCardsCard .card-header > div:first-child {
+    min-width: 0;
+    flex: 1 1 180px;
+  }
+
+  body:not([data-view="minima"]) #tabCredit > #ccCardsCard .cards-deck {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-view="detalhada"] #tabCredit > #ccCardsCard .new-card-inline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body[data-view="detalhada"] #tabCredit > #ccCardsCard .new-card-inline > .field-group:first-child,
+  body[data-view="detalhada"] #tabCredit > #ccCardsCard .new-card-inline > button[type="submit"] {
+    grid-column: 1 / -1;
+  }
+
+  body:not([data-view="minima"]) #tabCredit > #ccChartsSection {
+    grid-column: 2;
+    grid-row: 3;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 0;
+  }
+
+  body[data-view="detalhada"] #tabCredit > #ccChartsSection {
+    grid-row: 4;
+  }
+
+  body:not([data-view="minima"]) #tabCredit > #ccChartsSection > .card:last-child {
+    flex: 1 0 auto;
   }
 }
 
@@ -1799,6 +1970,36 @@ canvas {
   border: 1px solid var(--border);
 }
 
+#compactSubList .status-pill,
+.sub-card-pill {
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  line-height: 1.35;
+  border: 1px solid transparent;
+  box-sizing: border-box;
+}
+
+#compactSubList .status-paused {
+  border-color: var(--border);
+}
+
+.sub-card-pill {
+  gap: 4px;
+  cursor: inherit;
+  color: var(--sub-card-color, var(--primary));
+  background: var(--primary-soft);
+  background: color-mix(in srgb, var(--sub-card-color, var(--primary)) 15%, transparent);
+}
+
+.sub-card-pill svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.sub-card-pill:hover {
+  transform: none;
+}
+
 /* Table */
 .table-scroll {
   overflow-x: auto;
@@ -1886,6 +2087,22 @@ tbody tr.row-muted {
 .editable-cell:hover {
   border-color: var(--primary);
   background: var(--primary-soft);
+}
+
+#ccTableBody .edit-cc-inst {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  padding: 2px;
+  margin: -2px;
+}
+
+#ccTableBody .edit-cc-inst .installment-badge {
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.35;
+  padding: 3px 10px;
 }
 
 .inline-edit-input {

@@ -18,7 +18,6 @@ import {
   requestConfirm,
   resolveActiveConfirm,
   setStatus,
-  showFeedback,
   showTopToast,
   syncBodyModalLock,
   todayISO,
@@ -267,7 +266,6 @@ export function openTxGroupModal(groupKey, fallbackDesc = "") {
   els.txGroupNewAmount.value = "";
   els.txGroupNewCategory.value = latest?.category || "Outros";
   els.txGroupNewType.value = latest?.type === "income" ? "income" : "expense";
-  els.txGroupFeedback.textContent = "";
 
   els.txGroupModal.classList.remove("hidden");
   syncBodyModalLock();
@@ -288,7 +286,6 @@ function getSelectedPdfRange() {
 function updatePdfModalHintsAndPreview() {
   const rangeKey = getSelectedPdfRange();
   els.pdfCustomDates.classList.toggle("hidden", rangeKey !== "custom");
-  els.pdfExportFeedback.textContent = "";
 
   ["this_month", "last_month", "last_3", "last_6", "last_12"].forEach((key) => {
     const hintEl = els.pdfRangeOptions.querySelector(`[data-pdf-range-hint="${key}"]`);
@@ -359,10 +356,6 @@ export function openQuickAddModal(panelName = "tx") {
   populateSubMethodSelect();
   if (els.mCcStartMode) els.mCcStartMode.value = "current";
   syncPurchaseStartCycleSelect(els.mCcCardSelect, els.mCcStartMode, els.mCcStartMonth);
-  els.mTxFeedback.textContent = "";
-  els.mCCFeedback.textContent = "";
-  els.mCardFeedback.textContent = "";
-  els.mSubFeedback.textContent = "";
   els.quickAddModal.classList.remove("hidden");
   syncBodyModalLock();
   switchModalPanel(panelName);
@@ -409,10 +402,6 @@ function updateEditCCRemainingHint() {
 export function openEditModal(type, id) {
   populateCCCardSelect();
   populateSubMethodSelect();
-
-  els.eTxFeedback.textContent = "";
-  els.eCcFeedback.textContent = "";
-  els.eSubFeedback.textContent = "";
 
   els.editPanels.forEach((form) => {
     form.classList.toggle("hidden", form.dataset.editPanel !== type);
@@ -509,11 +498,11 @@ function applyEditedSubscriptionValues(sub) {
   const val = parseNumber(els.eSubAmount.value);
 
   if (!name) {
-    showFeedback(els.eSubFeedback, "Informe a descrição da mensalidade.", true);
+    showTopToast("Informe a descrição da mensalidade.", "cancel");
     return false;
   }
   if (isNaN(val) || val <= 0) {
-    showFeedback(els.eSubFeedback, "Informe um valor mensal maior que zero.", true);
+    showTopToast("Informe um valor mensal maior que zero.", "cancel");
     return false;
   }
 
@@ -645,11 +634,12 @@ export function initModalEvents() {
         rawAmount: els.txGroupNewAmount.value
       });
 
-      showFeedback(els.txGroupFeedback, res.message, !res.ok);
       if (res.ok) {
         els.txGroupNewAmount.value = "";
         renderTxGroupContent(groupKey, lockedDesc);
         showTopToast(`Adicionado em "${lockedDesc}".`, "success");
+      } else {
+        showTopToast(res.message, "cancel");
       }
     });
   }
@@ -764,13 +754,12 @@ export function initModalEvents() {
     const rangeKey = getSelectedPdfRange();
     const period = getPdfPeriodRange(rangeKey, els.pdfCustomStart.value, els.pdfCustomEnd.value);
     if (!period.ok) {
-      showFeedback(els.pdfExportFeedback, period.message, true);
+      showTopToast(period.message, "cancel");
       return;
     }
 
     const list = filterTransactionsByRange(state.transactions, period.startIso, period.endIso);
     if (!list.length) {
-      showFeedback(els.pdfExportFeedback, "Não há lançamentos neste período para exportar.", true);
       showTopToast("Nenhum lançamento encontrado no período selecionado.", "cancel");
       return;
     }
@@ -805,15 +794,15 @@ export function initModalEvents() {
     const val = parseNumber(els.eTxAmount.value);
 
     if (!desc) {
-      showFeedback(els.eTxFeedback, "Informe uma descrição válida.", true);
+      showTopToast("Informe uma descrição válida.", "cancel");
       return;
     }
     if (!dt) {
-      showFeedback(els.eTxFeedback, "Informe uma data válida.", true);
+      showTopToast("Informe uma data válida.", "cancel");
       return;
     }
     if (isNaN(val) || val <= 0) {
-      showFeedback(els.eTxFeedback, "Informe um valor maior que zero.", true);
+      showTopToast("Informe um valor maior que zero.", "cancel");
       return;
     }
 
@@ -845,11 +834,11 @@ export function initModalEvents() {
     const finished = els.eCcFinished.value === "1";
 
     if (!item) {
-      showFeedback(els.eCcFeedback, "Informe o item ou descrição da compra.", true);
+      showTopToast("Informe o item ou descrição da compra.", "cancel");
       return;
     }
     if (isNaN(val) || val <= 0) {
-      showFeedback(els.eCcFeedback, "Informe um valor de parcela maior que zero.", true);
+      showTopToast("Informe um valor de parcela maior que zero.", "cancel");
       return;
     }
 

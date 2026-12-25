@@ -138,11 +138,6 @@ export function setStatus(msg) {
   els.statusMsg.textContent = msg;
 }
 
-export function showFeedback(el, msg, isError = false) {
-  el.className = `form-feedback ${isError ? "text-expense" : "text-income"}`;
-  el.textContent = msg;
-}
-
 export function showTopToast(message, variant = "success") {
   if (state.toastTimer) {
     clearTimeout(state.toastTimer);

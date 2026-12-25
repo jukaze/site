@@ -52,7 +52,6 @@ export const els = {
   pdfCustomEnd: $("pdfCustomEnd"),
   pdfGroupSame: $("pdfGroupSame"),
   pdfPreviewInfo: $("pdfPreviewInfo"),
-  pdfExportFeedback: $("pdfExportFeedback"),
   btnConfirmPdfExport: $("btnConfirmPdfExport"),
 
   navShell: $("navShell"),
@@ -75,7 +74,6 @@ export const els = {
   newCategory: $("newCategory"),
   newType: $("newType"),
   newAmount: $("newAmount"),
-  manualFeedback: $("manualFeedback"),
   categorySuggestions: $("categorySuggestions"),
 
   kpiIncome: $("kpiIncome"),
@@ -155,7 +153,6 @@ export const els = {
   ccStartMode: $("ccStartMode"),
   ccStartMonthWrap: $("ccStartMonthWrap"),
   ccStartMonth: $("ccStartMonth"),
-  ccFeedback: $("ccFeedback"),
   ccProjCycleBadges: $("ccProjCycleBadges"),
   ccProjCanvas: $("ccProjCanvas"),
   ccProjBox: $("ccProjChartBox"),
@@ -183,7 +180,6 @@ export const els = {
   subDay: $("subDay"),
   subMethod: $("subMethod"),
   subAmount: $("subAmount"),
-  subFeedback: $("subFeedback"),
   subSearch: $("subSearch"),
   btnLaunchPendingSubs: $("btnLaunchPendingSubs"),
   btnResetSubsMonth: $("btnResetSubsMonth"),
@@ -201,7 +197,6 @@ export const els = {
   mNewType: $("mNewType"),
   mNewCategory: $("mNewCategory"),
   mNewAmount: $("mNewAmount"),
-  mTxFeedback: $("mTxFeedback"),
 
   mCCPurchaseForm: $("mCCPurchaseForm"),
   mCcCardSelect: $("mCcCardSelect"),
@@ -213,13 +208,11 @@ export const els = {
   mCcTotInst: $("mCcTotInst"),
   mCcStartMode: $("mCcStartMode"),
   mCcStartMonth: $("mCcStartMonth"),
-  mCCFeedback: $("mCCFeedback"),
 
   mCCCardForm: $("mCCCardForm"),
   mCardName: $("mCardName"),
   mCardColor: $("mCardColor"),
   mCardDueDay: $("mCardDueDay"),
-  mCardFeedback: $("mCardFeedback"),
 
   mSubForm: $("mSubForm"),
   mSubName: $("mSubName"),
@@ -227,7 +220,6 @@ export const els = {
   mSubDay: $("mSubDay"),
   mSubMethod: $("mSubMethod"),
   mSubAmount: $("mSubAmount"),
-  mSubFeedback: $("mSubFeedback"),
 
   // Edit / Detail Modal
   editEntryModal: $("editEntryModal"),
@@ -243,7 +235,6 @@ export const els = {
   eTxType: $("eTxType"),
   eTxCategory: $("eTxCategory"),
   eTxAmount: $("eTxAmount"),
-  eTxFeedback: $("eTxFeedback"),
 
   editCCForm: $("editCCForm"),
   eCcItem: $("eCcItem"),
@@ -256,7 +247,6 @@ export const els = {
   eCcStartMode: $("eCcStartMode"),
   eCcStartCycle: $("eCcStartCycle"),
   eCcRemainingHint: $("eCcRemainingHint"),
-  eCcFeedback: $("eCcFeedback"),
 
   editSubForm: $("editSubForm"),
   eSubName: $("eSubName"),
@@ -267,7 +257,6 @@ export const els = {
   eSubPaid: $("eSubPaid"),
   eSubActive: $("eSubActive"),
   btnLaunchSubFromEdit: $("btnLaunchSubFromEdit"),
-  eSubFeedback: $("eSubFeedback"),
 
   // Invoice Detail Modal (compras referentes a uma fatura lançada)
   invoiceDetailModal: $("invoiceDetailModal"),
@@ -296,7 +285,6 @@ export const els = {
   txGroupNewAmount: $("txGroupNewAmount"),
   txGroupNewCategory: $("txGroupNewCategory"),
   txGroupNewType: $("txGroupNewType"),
-  txGroupFeedback: $("txGroupFeedback"),
 
   // Modais de Lançamentos Similares (Beta)
   similarListModal: $("similarListModal"),

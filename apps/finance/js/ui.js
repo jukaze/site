@@ -424,9 +424,6 @@ export function initUIEvents() {
       state.ignoredSimilarGroups = [];
       state.page = 1;
       state.compactTxPage = 1;
-      els.manualFeedback.textContent = "";
-      els.ccFeedback.textContent = "";
-      els.subFeedback.textContent = "";
       renderAll(true);
       hooks.closeSettingsModal();
     });

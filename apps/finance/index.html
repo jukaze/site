@@ -132,7 +132,6 @@
             </div>
             <button type="submit" class="btn btn-primary">+ Adicionar</button>
           </div>
-          <div class="form-feedback" id="manualFeedback"></div>
         </form>
       </section>
 
@@ -485,7 +484,6 @@
             </div>
             <button type="submit" class="btn btn-primary">+ Adicionar</button>
           </div>
-          <div class="form-feedback" id="ccFeedback"></div>
         </form>
       </div>
 
@@ -600,12 +598,11 @@
         </div>
       </div>
 
-      <div class="charts-grid view-simples-only" id="subChartsSection">
+      <div class="charts-grid view-chart-section" id="subChartsSection">
         <div class="card">
           <div class="card-header">
             <div>
               <div class="card-title">Mensalidades por Categoria</div>
-              <div class="card-subtitle">Distribuição das mensalidades ativas por categoria</div>
             </div>
           </div>
           <div id="subCategoryBreakdown" style="display:flex; flex-direction:column; gap:12px;"></div>
@@ -615,7 +612,6 @@
           <div class="card-header">
             <div>
               <div class="card-title">Progresso do Mês</div>
-              <div class="card-subtitle">Pago vs Pendente entre mensalidades ativas</div>
             </div>
           </div>
           <div id="subPaymentProgress" style="display:flex; flex-direction:column; gap:14px;"></div>
@@ -667,7 +663,6 @@
             </div>
             <button type="submit" class="btn btn-primary">+ Adicionar</button>
           </div>
-          <div class="form-feedback" id="subFeedback"></div>
         </form>
       </div>
 
@@ -1148,7 +1143,6 @@
             </select>
           </div>
         </div>
-        <div class="form-feedback" id="txGroupFeedback"></div>
         <div class="modal-footer modal-footer-split">
           <button type="button" class="btn btn-sm" data-close-tx-group-modal>Fechar</button>
           <button type="submit" class="btn btn-sm btn-primary">+ Adicionar Lançamento</button>
@@ -1326,7 +1320,6 @@
         <div class="edit-info-box" id="pdfPreviewInfo" style="margin-top: 12px;">
           0 lançamento(s) encontrado(s) no período selecionado.
         </div>
-        <div class="form-feedback" id="pdfExportFeedback"></div>
 
         <div class="modal-footer">
           <button type="button" class="btn btn-sm" data-close-pdf-modal>Cancelar</button>
@@ -1386,7 +1379,6 @@
             <input type="text" id="mNewAmount" placeholder="0,00" required />
           </div>
         </div>
-        <div class="form-feedback" id="mTxFeedback"></div>
         <div class="modal-footer">
           <button type="button" class="btn btn-sm" data-close-modal>Cancelar</button>
           <button type="submit" class="btn btn-sm btn-primary">+ Adicionar Lançamento</button>
@@ -1437,7 +1429,6 @@
             </div>
           </div>
         </div>
-        <div class="form-feedback" id="mCCFeedback"></div>
         <div class="modal-footer">
           <button type="button" class="btn btn-sm" data-close-modal>Cancelar</button>
           <button type="submit" class="btn btn-sm btn-primary">+ Adicionar Compra</button>
@@ -1460,7 +1451,6 @@
             <input type="number" id="mCardDueDay" min="1" max="31" value="10" required />
           </div>
         </div>
-        <div class="form-feedback" id="mCardFeedback"></div>
         <div class="modal-footer">
           <button type="button" class="btn btn-sm" data-close-modal>Cancelar</button>
           <button type="submit" class="btn btn-sm btn-primary">+ Salvar Cartão</button>
@@ -1491,7 +1481,6 @@
             <input type="text" id="mSubAmount" placeholder="0,00" required />
           </div>
         </div>
-        <div class="form-feedback" id="mSubFeedback"></div>
         <div class="modal-footer">
           <button type="button" class="btn btn-sm" data-close-modal>Cancelar</button>
           <button type="submit" class="btn btn-sm btn-primary">+ Adicionar Mensalidade</button>
@@ -1544,7 +1533,6 @@
               <input type="text" id="eTxAmount" class="tabular" required />
             </div>
           </div>
-          <div class="form-feedback" id="eTxFeedback"></div>
           <div class="modal-footer modal-footer-split">
             <button type="button" class="btn btn-sm btn-ghost-danger" data-delete-current>Excluir Lançamento</button>
             <div class="header-actions">
@@ -1602,7 +1590,6 @@
               <div class="edit-info-box tabular" id="eCcRemainingHint"></div>
             </div>
           </div>
-          <div class="form-feedback" id="eCcFeedback"></div>
           <div class="modal-footer modal-footer-split">
             <button type="button" class="btn btn-sm btn-ghost-danger" data-delete-current>Excluir Compra</button>
             <div class="header-actions">
@@ -1650,7 +1637,6 @@
               </select>
             </div>
           </div>
-          <div class="form-feedback" id="eSubFeedback"></div>
           <div class="modal-footer modal-footer-split">
             <div class="header-actions">
               <button type="button" class="btn btn-sm btn-ghost-danger" data-delete-current>Excluir</button>

@@ -9,7 +9,6 @@ import {
   parseDateYMD,
   parseNumber,
   setStatus,
-  showFeedback,
   showTopToast,
   startInlineEdit
 } from "./utils.js";
@@ -587,7 +586,7 @@ export function initTransactionEvents() {
       type: els.newType.value,
       rawAmount: els.newAmount.value
     });
-    showFeedback(els.manualFeedback, res.message, !res.ok);
+    showTopToast(res.ok ? `Inserção concluída: ${res.message}` : res.message, res.ok ? "success" : "cancel");
     if (res.ok) {
       els.newDesc.value = "";
       els.newAmount.value = "";
@@ -610,7 +609,7 @@ export function initTransactionEvents() {
       hooks.closeQuickAddModal(false);
       showTopToast(`Inserção concluída: ${res.message}`, "success");
     } else {
-      showFeedback(els.mTxFeedback, res.message, true);
+      showTopToast(res.message, "cancel");
     }
   });
 
