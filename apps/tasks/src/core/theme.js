@@ -1,4 +1,5 @@
-const THEME_KEY = 'tarefas_theme_v1';
+import { getMeta, META_THEME, setMeta } from './db.js';
+
 const THEME_CYCLE = ['auto', 'light', 'dark'];
 const THEME_LABELS = {
   auto: 'Automático',
@@ -26,9 +27,9 @@ class ThemeManager {
     return null;
   }
 
-  init() {
+  async init() {
     try {
-      const saved = localStorage.getItem(THEME_KEY);
+      const saved = await getMeta(META_THEME, 'auto');
       if (saved === 'auto' || saved === 'light' || saved === 'dark') {
         this.mode = saved;
       } else {
@@ -85,11 +86,7 @@ class ThemeManager {
   setMode(mode) {
     if (!THEME_CYCLE.includes(mode)) return;
     this.mode = mode;
-    try {
-      localStorage.setItem(THEME_KEY, this.mode);
-    } catch {
-      // ignore storage errors
-    }
+    setMeta(META_THEME, this.mode);
     this._apply();
     this._notify();
   }

@@ -1,4 +1,5 @@
 import { PALETTE, STORAGE_KEY, VALID_THEME_MODES, VALID_VIEWS } from "./constants.js";
+import { idbGet, idbSet, isIndexedDBAvailable } from "./db.js";
 import { els } from "./dom.js";
 import {
   currentMonthKey,
@@ -283,28 +284,72 @@ export function applyPayload(data) {
   state.compactTxPage = 1;
 }
 
-export function saveToStorage() {
+let storageWriteQueue = Promise.resolve();
+
+function readLegacyLocalStorage(key) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(buildExportPayload()));
+    return typeof localStorage !== "undefined" ? localStorage.getItem(key) : null;
   } catch {
-    setStatus("Aviso: não foi possível gravar no armazenamento local do navegador.");
+    return null;
   }
 }
 
-export function loadFromStorage() {
+function removeLegacyLocalStorage(key) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
+    if (typeof localStorage !== "undefined") localStorage.removeItem(key);
+  } catch {}
+}
+
+export function saveToStorage() {
+  const payload = buildExportPayload();
+  storageWriteQueue = storageWriteQueue
+    .catch(() => {})
+    .then(() => idbSet(STORAGE_KEY, payload))
+    .catch(() => {
+      setStatus("Aviso: não foi possível gravar no armazenamento local (IndexedDB).");
+    });
+  return storageWriteQueue;
+}
+
+export async function loadFromStorage() {
+  if (isIndexedDBAvailable()) {
+    try {
+      const stored = await idbGet(STORAGE_KEY);
+      if (stored && typeof stored === "object") {
+        applyPayload(stored);
+        setStatus("Sessão restaurada automaticamente do IndexedDB.");
+        return true;
+      }
+    } catch {
+      // Tenta migração/leitura de legado abaixo se o IndexedDB falhar na abertura
+    }
+  }
+
+  // Migração automática única de dados antigos do localStorage para o IndexedDB
+  try {
+    const legacyRaw = readLegacyLocalStorage(STORAGE_KEY);
+    if (!legacyRaw) {
       ensureDefaultCardsIfNeeded();
       return false;
     }
-    const data = JSON.parse(raw);
-    if (!data || typeof data !== "object") {
+    const legacyData = JSON.parse(legacyRaw);
+    if (!legacyData || typeof legacyData !== "object") {
       ensureDefaultCardsIfNeeded();
       return false;
     }
-    applyPayload(data);
-    setStatus("Sessão restaurada automaticamente do navegador.");
+    applyPayload(legacyData);
+
+    if (isIndexedDBAvailable()) {
+      try {
+        await idbSet(STORAGE_KEY, buildExportPayload());
+        removeLegacyLocalStorage(STORAGE_KEY);
+        setStatus("Dados migrados automaticamente para IndexedDB.");
+      } catch {
+        setStatus("Sessão restaurada do armazenamento legado (falha ao migrar para IndexedDB).");
+      }
+    } else {
+      setStatus("Sessão restaurada automaticamente do navegador.");
+    }
     return true;
   } catch {
     ensureDefaultCardsIfNeeded();

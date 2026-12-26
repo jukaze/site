@@ -56,7 +56,7 @@ Depois abra `http://localhost:8080` no navegador.
 Ao acessar o app em HTTPS ou `localhost`, utilize o botão **Instalar App** no cabeçalho (ou a opção de instalação do próprio navegador) para adicioná-lo à tela inicial/desktop e usá-lo offline.
 
 ### 3. Fazendo backup dos seus dados
-Como o armazenamento é local no navegador (`localStorage`), limpezas de cache/dados do site podem apagar os registros. Para manter seus dados seguros:
+Como o armazenamento é local no navegador (`IndexedDB`), limpezas de cache/dados do site podem apagar os registros. Para manter seus dados seguros:
 1. Clique em **Importar / Exportar** no cabeçalho.
 2. Clique em **Baixar JSON** para salvar um backup completo, **Baixar CSV** para abrir em planilhas ou **Exportar PDF** para gerar um relatório formatado.
 3. Para restaurar em outro dispositivo ou navegador, selecione ou arraste o arquivo `.json` salvo na área **Importar Backup (.JSON)**.
@@ -82,7 +82,8 @@ Como o armazenamento é local no navegador (`localStorage`), limpezas de cache/d
 │   ├── pdf.js             # Gerador puro de PDF com gráficos por categoria
 │   ├── pwa.js             # Registro do Service Worker e instalação
 │   ├── state.js           # Estado compartilhado e helpers de IDs/cartões
-│   ├── storage.js         # Persistência localStorage e JSON/CSV
+│   ├── db.js              # Camada de persistência IndexedDB
+│   ├── storage.js         # Persistência IndexedDB e JSON/CSV
 │   ├── subscriptions.js   # Lógica de mensalidades e assinaturas
 │   ├── transactions.js    # Lógica de lançamentos, KPIs e filtros
 │   ├── ui.js              # Abas, modos de visualização, tema e eventos globais

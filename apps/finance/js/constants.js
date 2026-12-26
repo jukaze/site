@@ -1,4 +1,5 @@
 export const STORAGE_KEY = "financas_completo_v2";
+export const WELCOME_SEEN_KEY = "financas_welcome_seen_v1";
 export const VALID_VIEWS = ["minima", "simples", "detalhada"];
 export const VALID_THEME_MODES = ["auto", "light", "dark"];
 

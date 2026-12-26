@@ -23,12 +23,7 @@
   <script>
     (function () {
       try {
-        var raw = localStorage.getItem("financas_completo_v2");
-        var data = raw ? JSON.parse(raw) : null;
-        var mode = data && data.prefs ? (data.prefs.themeMode || data.prefs.theme || "auto") : "auto";
-        var effective = mode === "light" || mode === "dark"
-          ? mode
-          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        var effective = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", effective);
         var meta = document.getElementById("metaThemeColor");
         if (meta) meta.setAttribute("content", effective === "dark" ? "#2d2a2e" : "#faf4f2");

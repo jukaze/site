@@ -19,14 +19,10 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('tarefas_theme_v1');
-          var mode = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : 'auto';
           var resolved =
-            mode === 'auto'
-              ? window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
-                ? 'light'
-                : 'dark'
-              : mode;
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark';
           document.documentElement.dataset.theme = resolved;
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute('content', resolved === 'light' ? '#f3f0ea' : '#221f22');

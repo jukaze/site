@@ -1,4 +1,4 @@
-import { STORAGE_KEY } from './constants.js';
+import { loadAppState, saveAppState } from './db.js';
 import { el } from './dom.js';
 import { uid, formatRelativeTime, showToast } from './utils.js';
 import { normalizeTagList } from './tags.js';
@@ -122,49 +122,52 @@ export function resetToSeedData() {
   state.searchQuery = '';
   state.activeTagFilter = '';
   ui.editingBlockIndex = null;
-  saveState();
+  return saveState();
 }
 
-export function loadState() {
+export async function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed.folders) && Array.isArray(parsed.notes)) {
-        state.folders = parsed.folders.map((f) => ({ ...f, parentId: f.parentId || null }));
-        state.notes = parsed.notes.map((n) => ({ ...n, tags: normalizeTagList(n.tags) }));
-        state.trash = Array.isArray(parsed.trash) ? parsed.trash : [];
-        state.activeNoteId = parsed.activeNoteId || (state.notes[0] ? state.notes[0].id : null);
-        state.viewMode = ['inline', 'split', 'preview', 'raw'].includes(parsed.viewMode) ? parsed.viewMode : 'inline';
-        state.theme = ['auto', 'light', 'dark'].includes(parsed.theme) ? parsed.theme : 'auto';
-        return;
-      }
+    const parsed = await loadAppState();
+    if (parsed && Array.isArray(parsed.folders) && Array.isArray(parsed.notes)) {
+      state.folders = parsed.folders.map((f) => ({ ...f, parentId: f.parentId || null }));
+      state.notes = parsed.notes.map((n) => ({ ...n, tags: normalizeTagList(n.tags) }));
+      state.trash = Array.isArray(parsed.trash) ? parsed.trash : [];
+      state.activeNoteId = parsed.activeNoteId || (state.notes[0] ? state.notes[0].id : null);
+      state.viewMode = ['inline', 'split', 'preview', 'raw'].includes(parsed.viewMode) ? parsed.viewMode : 'inline';
+      state.theme = ['auto', 'light', 'dark'].includes(parsed.theme) ? parsed.theme : 'auto';
+      return;
     }
   } catch (err) {
-    console.error('Erro ao carregar dados:', err);
+    console.error('Erro ao carregar dados do IndexedDB:', err);
+    showToast('Erro ao abrir o armazenamento local (IndexedDB).', true);
   }
-  resetToSeedData();
+  await resetToSeedData();
 }
 
 export function saveState(updateStatusLabel = false) {
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        folders: state.folders,
-        notes: state.notes,
-        trash: state.trash,
-        activeNoteId: state.activeNoteId,
-        viewMode: state.viewMode,
-        theme: state.theme
-      })
-    );
-    if (updateStatusLabel) {
-      el.statusSaveTime.textContent = 'Salvo agora';
-    }
-  } catch {
-    showToast('Espaço de armazenamento local cheio!', true);
-  }
+  const snapshot = {
+    folders: state.folders,
+    notes: state.notes,
+    trash: state.trash,
+    activeNoteId: state.activeNoteId,
+    viewMode: state.viewMode,
+    theme: state.theme
+  };
+
+  return saveAppState(snapshot)
+    .then(() => {
+      if (updateStatusLabel) {
+        el.statusSaveTime.textContent = 'Salvo agora';
+      }
+    })
+    .catch((err) => {
+      console.error('Erro ao salvar no IndexedDB:', err);
+      const isQuota = err && err.name === 'QuotaExceededError';
+      showToast(
+        isQuota ? 'Espaço de armazenamento local cheio!' : 'Erro ao salvar dados localmente!',
+        true
+      );
+    });
 }
 
 export function getActiveNote() {

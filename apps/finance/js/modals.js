@@ -1,3 +1,5 @@
+import { WELCOME_SEEN_KEY } from "./constants.js";
+import { idbGet, idbSet, isIndexedDBAvailable } from "./db.js";
 import { els } from "./dom.js";
 import {
   getCardById,
@@ -49,20 +51,47 @@ import {
   renderTrashSection
 } from "./trash.js";
 
-const WELCOME_SEEN_KEY = "financas_welcome_seen_v1";
 let returnToTxGroup = null;
+let welcomeSeenCache = null;
 
-export function hasSeenWelcome() {
-  try {
-    return localStorage.getItem(WELCOME_SEEN_KEY) === "1";
-  } catch {
-    return false;
+export async function hasSeenWelcome() {
+  if (welcomeSeenCache === true) return true;
+
+  if (isIndexedDBAvailable()) {
+    try {
+      const seen = await idbGet(WELCOME_SEEN_KEY);
+      if (seen === true || seen === "1") {
+        welcomeSeenCache = true;
+        return true;
+      }
+    } catch {}
   }
+
+  // Migração única da flag antiga no localStorage
+  try {
+    if (typeof localStorage !== "undefined" && localStorage.getItem(WELCOME_SEEN_KEY) === "1") {
+      welcomeSeenCache = true;
+      if (isIndexedDBAvailable()) {
+        try {
+          await idbSet(WELCOME_SEEN_KEY, true);
+          localStorage.removeItem(WELCOME_SEEN_KEY);
+        } catch {}
+      }
+      return true;
+    }
+  } catch {}
+
+  welcomeSeenCache = false;
+  return false;
 }
 
 export function markWelcomeSeen() {
+  welcomeSeenCache = true;
+  if (isIndexedDBAvailable()) {
+    idbSet(WELCOME_SEEN_KEY, true).catch(() => {});
+  }
   try {
-    localStorage.setItem(WELCOME_SEEN_KEY, "1");
+    if (typeof localStorage !== "undefined") localStorage.removeItem(WELCOME_SEEN_KEY);
   } catch {}
 }
 

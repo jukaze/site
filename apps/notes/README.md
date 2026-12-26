@@ -1,6 +1,6 @@
 # Anotações
 
-**Anotações** é um Progressive Web App (PWA) de anotações em Markdown feito com **HTML, CSS e JavaScript puro (ES Modules)**, sem dependências de runtime. Todos os dados são salvos localmente no navegador (`localStorage`), funcionando offline e com caminhos relativos (`./`) para publicação em qualquer raiz ou subdiretório.
+**Anotações** é um Progressive Web App (PWA) de anotações em Markdown feito com **HTML, CSS e JavaScript puro (ES Modules)**, sem dependências de runtime. Todos os dados são salvos localmente no navegador (`IndexedDB`), funcionando offline e com caminhos relativos (`./`) para publicação em qualquer raiz ou subdiretório.
 
 ## Recursos
 
@@ -47,7 +47,8 @@ Todos os arquivos ficam organizados a partir da raiz com caminhos relativos (`./
     ├── pwa-maskable-512x512.png
     └── js/
         ├── main.js             # Ponto de entrada, eventos e inicialização
-        ├── constants.js        # Chave de armazenamento local
+        ├── constants.js        # Configurações e nomes do banco IndexedDB
+        ├── db.js               # Persistência local via IndexedDB
         ├── dom.js              # Referências centralizadas aos elementos do DOM
         ├── state.js            # Estado, dados iniciais, persistência e hierarquia
         ├── utils.js            # Utilitários gerais, toast e navegação mobile

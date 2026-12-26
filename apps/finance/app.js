@@ -67,17 +67,21 @@ initPWA(() => {
 // Substitui seletores nativos pelos componentes do PWA
 enhanceAllNativeControls();
 
-// Bootstrap inicial
-els.newDate.value = todayISO();
-els.mNewDate.value = todayISO();
-const restored = loadFromStorage();
-if (!restored) {
-  applyThemeMode("auto");
-} else {
-  syncThemeUI();
+// Bootstrap inicial (IndexedDB assíncrono)
+async function bootstrapApp() {
+  els.newDate.value = todayISO();
+  els.mNewDate.value = todayISO();
+  const restored = await loadFromStorage();
+  if (!restored) {
+    applyThemeMode("auto");
+  } else {
+    syncThemeUI();
+  }
+  updateConnectivityStatus();
+  renderAll(false);
+  if (!(await hasSeenWelcome())) {
+    openWelcomeModal();
+  }
 }
-updateConnectivityStatus();
-renderAll(false);
-if (!hasSeenWelcome()) {
-  openWelcomeModal();
-}
+
+bootstrapApp();

@@ -353,9 +353,13 @@ function bindEvents() {
   setupDragAndDrop();
 }
 
-loadState();
-applyTheme(state.theme);
-bindEvents();
-renderFolderTree();
-renderEditor();
-registerServiceWorker();
+async function initApp() {
+  await loadState();
+  applyTheme(state.theme);
+  bindEvents();
+  renderFolderTree();
+  renderEditor();
+  registerServiceWorker();
+}
+
+initApp();

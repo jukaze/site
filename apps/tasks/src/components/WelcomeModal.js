@@ -1,3 +1,4 @@
+import { getMeta, META_WELCOMED, setMeta } from '../core/db.js';
 import { ICONS } from '../core/icons.js';
 import { store } from '../core/store.js';
 import { el, iconEl } from '../core/utils.js';
@@ -7,9 +8,7 @@ export const WELCOME_STORAGE_KEY = 'monotask_welcomed_v1';
 
 export function openWelcomeModal(options = {}) {
   const markWelcomed = () => {
-    try {
-      localStorage.setItem(WELCOME_STORAGE_KEY, 'true');
-    } catch (_) {}
+    setMeta(META_WELCOMED, true);
   };
 
   const featureCards = [
@@ -116,9 +115,9 @@ export function openWelcomeModal(options = {}) {
   });
 }
 
-export function checkAutoWelcome() {
+export async function checkAutoWelcome() {
   try {
-    const welcomed = localStorage.getItem(WELCOME_STORAGE_KEY);
+    const welcomed = await getMeta(META_WELCOMED, false);
     if (!welcomed) {
       openWelcomeModal();
     }

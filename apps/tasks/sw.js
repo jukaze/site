@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'tarefas-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}v23`;
+const CACHE_NAME = `${CACHE_PREFIX}v24`;
 const APP_SHELL = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const APP_SHELL = [
   './src/styles/components.css',
   './src/core/conflicts.js',
   './src/core/dates.js',
+  './src/core/db.js',
   './src/core/icons.js',
   './src/core/nlp.js',
   './src/core/notifications.js',

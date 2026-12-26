@@ -13,9 +13,13 @@ import {
   sanitizeRecurrence,
   todayStr,
 } from './dates.js';
+import { loadAppState, migrateLegacyLocalStorage, saveAppState } from './db.js';
 import { uid } from './utils.js';
 
-const STORAGE_KEY = 'monotask_pwa_state_v1';
+const LEGACY_STATE_KEY = 'monotask_pwa_state_v1';
+const LEGACY_NOTIFICATIONS_KEY = 'monotask_notifications_v1';
+const LEGACY_THEME_KEY = 'tarefas_theme_v1';
+const LEGACY_WELCOMED_KEY = 'monotask_welcomed_v1';
 
 export const PRIORITIES = {
   low: {
@@ -191,7 +195,8 @@ function createSeedState() {
 class TaskStore {
   constructor() {
     this.listeners = new Set();
-    this.data = this._load();
+    this.ready = false;
+    this.data = { tasks: [], tags: [] };
     this.ui = {
       activeCategory: 'today',
       searchQuery: '',
@@ -199,33 +204,37 @@ class TaskStore {
       editingTaskId: null,
       mobileOverlay: null, // null | 'search' | 'menu'
     };
-    this.purgeExpiredTrash(false);
-    this.syncOverdueCounts(false);
   }
 
-  _load() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.tasks) && Array.isArray(parsed.tags)) {
-          return parsed;
-        }
-      }
-    } catch {
-      // Fallback to fresh seed if storage is corrupted
+  async init() {
+    if (this.ready) return this;
+    await migrateLegacyLocalStorage({
+      stateKey: LEGACY_STATE_KEY,
+      notificationsKey: LEGACY_NOTIFICATIONS_KEY,
+      themeKey: LEGACY_THEME_KEY,
+      welcomedKey: LEGACY_WELCOMED_KEY,
+    });
+
+    const persisted = await loadAppState();
+    if (persisted && persisted.initialized) {
+      this.data = {
+        tasks: Array.isArray(persisted.tasks) ? persisted.tasks : [],
+        tags: Array.isArray(persisted.tags) ? persisted.tags : [],
+      };
+    } else {
+      const seed = createSeedState();
+      this.data = seed;
+      await this._save(seed);
     }
-    const seed = createSeedState();
-    this._save(seed);
-    return seed;
+
+    this.ready = true;
+    this.purgeExpiredTrash(false);
+    this.syncOverdueCounts(false);
+    return this;
   }
 
   _save(data = this.data) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    } catch {
-      // Quota exceeded or restricted storage
-    }
+    return saveAppState(data);
   }
 
   subscribe(fn) {
@@ -234,7 +243,9 @@ class TaskStore {
   }
 
   emit() {
-    this._save();
+    if (this.ready) {
+      this._save();
+    }
     for (const fn of this.listeners) fn(this);
   }
 

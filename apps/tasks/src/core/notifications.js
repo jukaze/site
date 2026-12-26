@@ -1,7 +1,7 @@
 import { isTaskOverdue, parseDateStr } from './dates.js';
+import { getMeta, META_NOTIFICATIONS, setMeta } from './db.js';
 import { PRIORITIES, store } from './store.js';
 
-const PREFS_KEY = 'monotask_notifications_v1';
 export const OVERDUE_REMINDER_INTERVAL_MS = 60 * 60 * 1000; // 1 hora
 export const SCHEDULED_GRACE_WINDOW_MS = 15 * 60 * 1000; // 15 min de tolerância
 const NOTIFIED_HISTORY_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 dias
@@ -23,7 +23,7 @@ export function getTaskOccurrenceKey(task) {
 class NotificationManager {
   constructor() {
     this.listeners = new Set();
-    this.prefs = this._loadPrefs();
+    this.prefs = { enabled: true, lastNotifiedAt: 0, notifiedTasks: {} };
     this.timerId = null;
     this.nextDueTimerId = null;
     this._inFlight = false;
@@ -47,32 +47,29 @@ class NotificationManager {
     return Number.isFinite(this.prefs.lastNotifiedAt) ? this.prefs.lastNotifiedAt : 0;
   }
 
-  _loadPrefs() {
+  async _loadPrefs() {
     try {
-      const raw = localStorage.getItem(PREFS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          const rawMap =
-            parsed.notifiedTasks && typeof parsed.notifiedTasks === 'object'
-              ? parsed.notifiedTasks
-              : {};
-          const notifiedTasks = {};
-          const cutoff = Date.now() - NOTIFIED_HISTORY_TTL_MS;
-          for (const [k, ts] of Object.entries(rawMap)) {
-            if (typeof ts === 'number' && ts >= cutoff) {
-              notifiedTasks[k] = ts;
-            }
+      const parsed = await getMeta(META_NOTIFICATIONS, null);
+      if (parsed && typeof parsed === 'object') {
+        const rawMap =
+          parsed.notifiedTasks && typeof parsed.notifiedTasks === 'object'
+            ? parsed.notifiedTasks
+            : {};
+        const notifiedTasks = {};
+        const cutoff = Date.now() - NOTIFIED_HISTORY_TTL_MS;
+        for (const [k, ts] of Object.entries(rawMap)) {
+          if (typeof ts === 'number' && ts >= cutoff) {
+            notifiedTasks[k] = ts;
           }
-          return {
-            enabled: parsed.enabled !== false,
-            lastNotifiedAt:
-              typeof parsed.lastNotifiedAt === 'number' && parsed.lastNotifiedAt >= 0
-                ? parsed.lastNotifiedAt
-                : 0,
-            notifiedTasks,
-          };
         }
+        return {
+          enabled: parsed.enabled !== false,
+          lastNotifiedAt:
+            typeof parsed.lastNotifiedAt === 'number' && parsed.lastNotifiedAt >= 0
+              ? parsed.lastNotifiedAt
+              : 0,
+          notifiedTasks,
+        };
       }
     } catch {
       // Ignore malformed storage
@@ -90,9 +87,9 @@ class NotificationManager {
         }
       }
       this.prefs.notifiedTasks = pruned;
-      localStorage.setItem(PREFS_KEY, JSON.stringify(this.prefs));
+      return setMeta(META_NOTIFICATIONS, this.prefs);
     } catch {
-      // Storage unavailable
+      return Promise.resolve(false);
     }
   }
 
@@ -400,7 +397,8 @@ class NotificationManager {
     return { status: 'paused' };
   }
 
-  init() {
+  async init() {
+    this.prefs = await this._loadPrefs();
     if (!this.isSupported) return;
 
     if (!this.timerId) {

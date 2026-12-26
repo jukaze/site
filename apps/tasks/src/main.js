@@ -197,12 +197,13 @@ document.addEventListener('keydown', (e) => {
 
 // Re-check expired trash items & overdue recurring counts periodically
 setInterval(() => {
+  if (!store.ready) return;
   store.purgeExpiredTrash(true);
   store.syncOverdueCounts(true);
 }, 60 * 1000);
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') {
+  if (document.visibilityState === 'visible' && store.ready) {
     store.syncOverdueCounts(true);
   }
 });
@@ -372,9 +373,18 @@ function setupVirtualKeyboardHandling() {
 
 setupVirtualKeyboardHandling();
 
-// Initialize theme, PWA, notifications, check first-time welcome and render app
-theme.init();
-pwa.init();
-notifications.init();
-render();
-checkAutoWelcome();
+// Initialize IndexedDB store (with one-time legacy migration), theme, PWA, notifications, and render app
+async function bootstrap() {
+  try {
+    await store.init();
+  } catch (err) {
+    console.warn('Falha ao inicializar banco de dados local:', err);
+  }
+  await theme.init();
+  pwa.init();
+  await notifications.init();
+  render();
+  await checkAutoWelcome();
+}
+
+bootstrap();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'anotacoes-monokai-v19';
+const CACHE_NAME = 'anotacoes-monokai-v20';
 const CACHE_PREFIX = 'anotacoes-monokai-';
 const ASSETS = [
   './',
@@ -13,6 +13,7 @@ const ASSETS = [
   './assets/pwa-maskable-512x512.png',
   './assets/js/backup.js',
   './assets/js/constants.js',
+  './assets/js/db.js',
   './assets/js/dnd.js',
   './assets/js/dom.js',
   './assets/js/editor.js',

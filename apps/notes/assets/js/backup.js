@@ -148,7 +148,9 @@ export function handleImportFile(file) {
       }));
 
       const cleanTrash = Array.isArray(parsed.trash)
-        ? parsed.trash.filter((t) => t && (t.kind === 'note' || t.kind === 'folder'))
+        ? parsed.trash
+            .filter((t) => t && (t.kind === 'note' || t.kind === 'folder'))
+            .map((t) => ({ ...t, id: String(t.id || uid('tr')) }))
         : [];
 
       if (mode === 'replace') {
