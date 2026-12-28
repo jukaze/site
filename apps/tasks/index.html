@@ -7,6 +7,7 @@
   <meta name="description" content="App de tarefas com tema Monokai Pro, agendamento em linguagem natural, prioridades, tags, recorrência e lixeira de 30 dias." />
   <meta property="og:title" content="Tarefas" />
   <meta property="og:description" content="App de tarefas com tema Monokai Pro, agendamento em linguagem natural, prioridades, tags, recorrência e lixeira de 30 dias." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><defs><linearGradient id='bg' x1='0' y1='0' x2='24' y2='24' gradientUnits='userSpaceOnUse'><stop offset='0' stop-color='%232D2A2E'/><stop offset='1' stop-color='%2319181A'/></linearGradient><linearGradient id='ring' x1='4.4' y1='4.4' x2='19.6' y2='19.6' gradientUnits='userSpaceOnUse'><stop offset='0' stop-color='%23FFD866'/><stop offset='0.55' stop-color='%23A9DC76'/><stop offset='1' stop-color='%2378DCE8'/></linearGradient></defs><rect width='24' height='24' rx='5.5' fill='url(%23bg)'/><circle cx='12' cy='12' r='7.4' stroke='url(%23ring)' stroke-width='2' fill='none'/><path d='M8.4 12.2L10.9 14.7L15.7 9.6' stroke='%23FCFCFA' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' fill='none'/><circle cx='17.2' cy='6.8' r='1.55' fill='%23FF6188'/></svg>" />
   <style>
     :root {
       --bg-chrome: #1E1C1F;
@@ -5085,7 +5086,7 @@
         col.appendChild(dataCard);
 
         // 4. Sobre e Guia
-        const aboutCard = makeSettingsCard("SOBRE E GUIA", "Réplica web fiel em HTML, CSS e JavaScript puros.");
+        const aboutCard = makeSettingsCard("SOBRE E GUIA", "App de tarefas com linguagem natural");
         const guideBtn = makeChipButton("sparkles", "Abrir guia rápido", "var(--bg-input)", "var(--text-primary)", "var(--border-subtle)", () => showWelcomeDialog());
         guideBtn.style.cssText += ";width:100%;padding:10px 16px;margin-bottom:10px;";
         aboutCard.appendChild(guideBtn);
