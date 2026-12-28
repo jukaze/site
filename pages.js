@@ -140,18 +140,45 @@ Estes são alguns PWAs que fiz na base do Vibe-coding.
 => /apps/notes Anotações simples
 => /apps/tasks Gerenciador de afazeres
 
+## Código-fonte
+O código-fonte deles está disponível junto com o código-fonte do meu site:
+
+=> https://codefloe.com/tukain/pages/src/branch/master/apps
+
 ## Licenciamento
 Todos os PWAs listados aqui serão licensiados sob domínio público. Como eles
 foram gerados por IA, acho justo não tomar autoria por nada que está presente
 no código-fonte destes apps, por mais que eu tenha feito/vou fazer algumas
 modificações neles eventualmente.
 
-O código-fonte de cada um deles está disponível nestes repositórios:
+Esta é a licensa usada nestes apps:
+'''
+This is free and unencumbered software released into the public domain.
 
-=> https://codefloe.com/tukain/finance
-=> https://codefloe.com/tukain/notes
-=> https://codefloe.com/tukain/tasks
-=> https://codefloe.com/tukain/sos-anilhas
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <https://unlicense.org>
+'''
+
         `
     },
 ];
