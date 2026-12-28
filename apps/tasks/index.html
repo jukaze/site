@@ -249,6 +249,7 @@
       .tablet-sidebar { display: flex; }
       .mobile-header { display: none; }
       .wide-header { display: flex; }
+      .drawer-scrim { display: none; }
       .content-inner,
       .settings-inner {
         width: 100%;
@@ -1018,9 +1019,9 @@
       background: var(--switch-thumb-on);
     }
 
-    /* Fullscreen Overlays (Search & Task Detail) */
+    /* Main-pane Overlays (Search & Task Detail) */
     .full-overlay {
-      position: fixed;
+      position: absolute;
       inset: 0;
       z-index: 50;
       background: var(--bg-canvas);
@@ -1316,6 +1317,8 @@
         <header id="wide-header" class="wide-header"></header>
         <section id="content-host" class="content-host"></section>
         <div id="composer-dock" class="composer-dock"></div>
+        <div id="search-overlay" class="full-overlay"></div>
+        <div id="detail-overlay" class="full-overlay"></div>
       </main>
     </div>
 
@@ -1323,8 +1326,6 @@
       <aside id="drawer-panel" class="drawer-panel"></aside>
     </div>
 
-    <div id="search-overlay" class="full-overlay"></div>
-    <div id="detail-overlay" class="full-overlay"></div>
     <div id="modal-root"></div>
     <div id="dropdown-root"></div>
     <div id="toast-host" class="toast-host"></div>
@@ -2686,6 +2687,39 @@
 
         getTagMap() {
           return new Map(this.tags.map((g) => [g.id, g]));
+        }
+
+        getTagUsageCount(tagId) {
+          let count = 0;
+          for (const t of this.tasks) {
+            if (t.deletedAt == null && (t.tags || []).includes(tagId)) count++;
+          }
+          return count;
+        }
+
+        renameTag(tagId, newName) {
+          const clean = String(newName || "").replace(/^#+/, "").trim();
+          if (!clean) return -1;
+          const dup = this.tags.some((g) => g.id !== tagId && g.name.toLowerCase() === clean.toLowerCase());
+          if (dup) return 0;
+          const tag = this.tags.find((g) => g.id === tagId);
+          if (!tag) return -1;
+          tag.name = clean;
+          this.saveData();
+          return 1;
+        }
+
+        deleteTag(tagId) {
+          this.tags = this.tags.filter((g) => g.id !== tagId);
+          for (const t of this.tasks) {
+            if (Array.isArray(t.tags)) {
+              t.tags = t.tags.filter((id) => id !== tagId);
+            }
+          }
+          if (state.tagFilterId === tagId) {
+            state.tagFilterId = null;
+          }
+          this.saveData();
         }
 
         addTask(task) {
@@ -4061,6 +4095,8 @@
       });
 
       function selectCategory(cat) {
+        if (state.selectedTaskId) closeTaskDetail(true);
+        if (state.searchOpen) closeSearch();
         state.activeCategory = cat;
         if (cat !== "today" && cat !== "scheduled" && cat !== "drafts" && cat !== "recurring" && cat !== "archived" && cat !== "trash") {
           state.tagFilterId = null;
@@ -4179,7 +4215,7 @@
       }
 
       function makeMenuItem(item) {
-        const active = state.activeCategory === item.id;
+        const active = state.activeCategory === item.id || (item.id === "settings" && state.activeCategory === "tags");
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "menu-item" + (active ? " active" : "");
@@ -4215,23 +4251,28 @@
           recurring: ["Recorrentes", ""],
           archived: ["Arquivadas", ""],
           trash: ["Lixeira", ""],
-          settings: ["Configurações", ""]
+          settings: ["Configurações", ""],
+          tags: ["Gerenciar tags", ""]
         };
         return map[state.activeCategory] || ["Tarefas", ""];
       }
 
       function renderHeaders() {
         const [title, sub] = getCategoryTitleAndSub();
+        const isTagsSubpage = state.activeCategory === "tags";
 
         // Mobile Header
         elMobileHeader.innerHTML = "";
-        const searchBtn = document.createElement("button");
-        searchBtn.type = "button";
-        searchBtn.className = "header-icon-btn";
-        searchBtn.setAttribute("aria-label", "Pesquisar");
-        searchBtn.innerHTML = svgIcon("search", 20, "var(--text-primary)");
-        searchBtn.addEventListener("click", () => openSearch());
-        elMobileHeader.appendChild(searchBtn);
+        const leftBtn = document.createElement("button");
+        leftBtn.type = "button";
+        leftBtn.className = "header-icon-btn";
+        leftBtn.setAttribute("aria-label", isTagsSubpage ? "Voltar" : "Pesquisar");
+        leftBtn.innerHTML = svgIcon(isTagsSubpage ? "arrowLeft" : "search", 20, "var(--text-primary)");
+        leftBtn.addEventListener("click", () => {
+          if (isTagsSubpage) selectCategory("settings");
+          else openSearch();
+        });
+        elMobileHeader.appendChild(leftBtn);
 
         const titleCol = document.createElement("div");
         titleCol.className = "mobile-title-col";
@@ -4257,6 +4298,16 @@
 
         // Wide Header
         elWideHeader.innerHTML = "";
+        if (isTagsSubpage) {
+          const wideBackBtn = document.createElement("button");
+          wideBackBtn.type = "button";
+          wideBackBtn.className = "header-icon-btn";
+          wideBackBtn.style.marginRight = "10px";
+          wideBackBtn.setAttribute("aria-label", "Voltar para configurações");
+          wideBackBtn.innerHTML = svgIcon("arrowLeft", 20, "var(--text-primary)");
+          wideBackBtn.addEventListener("click", () => selectCategory("settings"));
+          elWideHeader.appendChild(wideBackBtn);
+        }
         const wCol = document.createElement("div");
         wCol.style.flex = "1";
         const wt = document.createElement("div");
@@ -5063,7 +5114,20 @@
         notifCard.appendChild(nRow);
         col.appendChild(notifCard);
 
-        // 3. IndexedDB & Portabilidade JSON v3
+        // 3. Tags
+        const tagCount = store.tags.length;
+        const tagsDesc = tagCount === 0
+          ? "Nenhuma tag criada ainda. Crie, renomeie ou remova tags usadas nas suas tarefas."
+          : `${tagCount} ${tagCount === 1 ? "tag criada" : "tags criadas"}. Crie, renomeie ou remova tags usadas nas suas tarefas.`;
+        const tagsCard = makeSettingsCard("TAGS", tagsDesc);
+        const manageTagsBtn = makeChipButton("tag", "Gerenciar tags", "var(--mono-purple-soft)", "var(--mono-purple)", "var(--mono-purple-border)", () => {
+          selectCategory("tags");
+        });
+        manageTagsBtn.style.cssText += ";width:100%;padding:11px 16px;";
+        tagsCard.appendChild(manageTagsBtn);
+        col.appendChild(tagsCard);
+
+        // 4. IndexedDB & Portabilidade JSON v3
         const dataCard = makeSettingsCard(
           "ARMAZENAMENTO & PORTABILIDADE JSON (v3)",
           "Dados persistidos localmente no IndexedDB do navegador. Exporte ou restaure arquivos .json a qualquer momento."
@@ -5085,7 +5149,7 @@
         dataCard.appendChild(jsonBtn);
         col.appendChild(dataCard);
 
-        // 4. Sobre e Guia
+        // 5. Sobre e Guia
         const aboutCard = makeSettingsCard("SOBRE E GUIA", "App de tarefas com linguagem natural");
         const guideBtn = makeChipButton("sparkles", "Abrir guia rápido", "var(--bg-input)", "var(--text-primary)", "var(--border-subtle)", () => showWelcomeDialog());
         guideBtn.style.cssText += ";width:100%;padding:10px 16px;margin-bottom:10px;";
@@ -5105,6 +5169,180 @@
         clearBtn.style.cssText += ";width:100%;padding:10px 16px;";
         aboutCard.appendChild(clearBtn);
         col.appendChild(aboutCard);
+      }
+
+      function showRenameTagDialog(tag) {
+        openExpressiveModal("Renomear tag", (body, dismiss) => {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "modal-input";
+          inp.placeholder = "Nome da tag";
+          inp.value = tag.name;
+          inp.style.marginBottom = "8px";
+          body.appendChild(inp);
+
+          const errEl = document.createElement("div");
+          errEl.style.cssText = "font-size:12.5px;color:var(--mono-red);min-height:18px;";
+          body.appendChild(errEl);
+
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;justify-content:flex-end;gap:10px;margin-top:14px;";
+
+          const cancelBtn = makeChipButton(null, "Cancelar", "var(--bg-input)", "var(--text-secondary)", "var(--border-subtle)", dismiss);
+          cancelBtn.style.padding = "10px 16px";
+          row.appendChild(cancelBtn);
+
+          const submitRename = () => {
+            const val = inp.value.replace(/^#+/, "").trim();
+            if (!val) {
+              errEl.textContent = "Digite um nome válido para a tag.";
+              return;
+            }
+            if (val === tag.name) {
+              dismiss();
+              return;
+            }
+            const res = store.renameTag(tag.id, val);
+            if (res === 0) {
+              errEl.textContent = `Já existe uma tag chamada #${val}.`;
+              return;
+            }
+            if (res < 0) {
+              errEl.textContent = "Não foi possível renomear esta tag.";
+              return;
+            }
+            dismiss();
+            renderAll();
+            showToast(`Tag renomeada para #${val}`);
+          };
+
+          const okBtn = makeChipButton("check", "Salvar", "var(--accent-btn-bg)", "var(--accent-btn-fg)", "transparent", submitRename);
+          okBtn.style.padding = "10px 18px";
+          row.appendChild(okBtn);
+          body.appendChild(row);
+
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              submitRename();
+            }
+          });
+          requestAnimationFrame(() => {
+            inp.focus();
+            inp.select();
+          });
+        });
+      }
+
+      function renderTagsManagerView() {
+        const col = document.createElement("div");
+        col.className = "settings-inner";
+        elContentHost.appendChild(col);
+
+        // Create card
+        const createCard = makeSettingsCard("NOVA TAG", "Adicione uma nova tag para organizar suas tarefas.");
+        const addRow = document.createElement("div");
+        addRow.style.cssText = "display:flex;gap:8px;align-items:center;";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "modal-input";
+        inp.placeholder = "Nome da tag (ex: trabalho)";
+        inp.style.flex = "1";
+
+        const handleCreate = () => {
+          const clean = inp.value.replace(/^#+/, "").trim();
+          if (!clean) return;
+          const exists = store.tags.some((g) => g.name.toLowerCase() === clean.toLowerCase());
+          if (exists) {
+            showToast(`A tag #${clean} já existe.`);
+            return;
+          }
+          const created = store.ensureTagByName(clean);
+          inp.value = "";
+          if (created) {
+            renderAll();
+            showToast(`Tag #${created.name} criada!`);
+          }
+        };
+
+        const addBtn = makeChipButton("plus", "Criar", "var(--mono-purple-soft)", "var(--mono-purple)", "var(--mono-purple-border)", handleCreate);
+        addBtn.style.padding = "10px 14px";
+        addRow.appendChild(inp);
+        addRow.appendChild(addBtn);
+        createCard.appendChild(addRow);
+        col.appendChild(createCard);
+
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            handleCreate();
+          }
+        });
+
+        const sorted = store.tags.slice().sort((a, b) => a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" }));
+        const secLbl = document.createElement("div");
+        secLbl.className = "menu-section-label";
+        secLbl.style.cssText = "padding:4px 4px 10px 4px;";
+        secLbl.textContent = `TAGS CRIADAS (${sorted.length})`;
+        col.appendChild(secLbl);
+
+        if (sorted.length === 0) {
+          col.appendChild(renderEmptyState("tag", "Nenhuma tag criada ainda", "Crie uma tag acima ou use #tag ao adicionar tarefas."));
+          return;
+        }
+
+        for (const tg of sorted) {
+          const count = store.getTagUsageCount(tg.id);
+          const row = document.createElement("div");
+          row.className = "settings-card";
+          row.style.cssText = "display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;margin-bottom:8px;";
+
+          const iconWrap = document.createElement("div");
+          iconWrap.style.cssText = "width:36px;height:36px;border-radius:12px;background:var(--mono-purple-soft);border:1px solid var(--mono-purple-border);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;";
+          iconWrap.innerHTML = svgIcon("tag", 17, "var(--mono-purple)");
+          row.appendChild(iconWrap);
+
+          const info = document.createElement("div");
+          info.style.cssText = "flex:1;min-width:0;";
+          const nameEl = document.createElement("div");
+          nameEl.style.cssText = "font-size:15px;font-weight:700;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+          nameEl.textContent = `#${tg.name}`;
+          const countEl = document.createElement("div");
+          countEl.style.cssText = "font-size:12px;color:var(--text-muted);margin-top:2px;";
+          countEl.textContent = count === 1 ? "1 tarefa associada" : `${count} tarefas associadas`;
+          info.appendChild(nameEl);
+          info.appendChild(countEl);
+          row.appendChild(info);
+
+          const renameBtn = document.createElement("button");
+          renameBtn.type = "button";
+          renameBtn.className = "header-icon-btn";
+          renameBtn.style.cssText = "width:34px;height:34px;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-subtle);";
+          renameBtn.setAttribute("aria-label", `Renomear tag ${tg.name}`);
+          renameBtn.innerHTML = svgIcon("edit", 15, "var(--text-secondary)");
+          renameBtn.addEventListener("click", () => showRenameTagDialog(tg));
+          row.appendChild(renameBtn);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "header-icon-btn";
+          delBtn.style.cssText = "width:34px;height:34px;border-radius:12px;background:var(--mono-red-soft);border:1px solid var(--mono-red-border);";
+          delBtn.setAttribute("aria-label", `Excluir tag ${tg.name}`);
+          delBtn.innerHTML = svgIcon("trash", 15, "var(--mono-red)");
+          delBtn.addEventListener("click", () => {
+            const msg = count > 0
+              ? `A tag #${tg.name} será removida de ${count} ${count === 1 ? "tarefa" : "tarefas"}.`
+              : `Deseja excluir a tag #${tg.name}?`;
+            showConfirmDialog("Excluir tag?", msg, "Excluir", true, () => {
+              store.deleteTag(tg.id);
+              renderAll();
+              showToast(`Tag #${tg.name} excluída.`);
+            });
+          });
+          row.appendChild(delBtn);
+
+          col.appendChild(row);
+        }
       }
 
       function makeSettingsCard(title, desc) {
@@ -5205,6 +5443,7 @@
 
       // ==================== SEARCH OVERLAY ====================
       function openSearch() {
+        if (state.selectedTaskId) closeTaskDetail(true);
         state.searchOpen = true;
         renderSearchOverlay(true);
       }
@@ -5996,11 +6235,13 @@
           renderCalendarView();
         } else if (state.activeCategory === "settings") {
           renderSettingsView();
+        } else if (state.activeCategory === "tags") {
+          renderTagsManagerView();
         } else {
           renderTaskListView();
         }
 
-        const showComposer = !["archived", "trash", "settings"].includes(state.activeCategory);
+        const showComposer = !["archived", "trash", "settings", "tags"].includes(state.activeCategory);
         elComposerDock.classList.toggle("hidden", !showComposer);
         if (showComposer) {
           if (!composerRefs) buildComposerDom();
@@ -6016,6 +6257,7 @@
           if (state.selectedTaskId) { closeTaskDetail(true); return; }
           if (state.searchOpen) { closeSearch(); return; }
           if (state.drawerOpen) { toggleDrawer(false); return; }
+          if (state.activeCategory === "tags") { selectCategory("settings"); return; }
         }
       });
 
