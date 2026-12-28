@@ -4215,7 +4215,7 @@
       }
 
       function makeMenuItem(item) {
-        const active = state.activeCategory === item.id || (item.id === "settings" && state.activeCategory === "tags");
+        const active = state.activeCategory === item.id || (item.id === "settings" && (state.activeCategory === "tags" || state.activeCategory === "changelog"));
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "menu-item" + (active ? " active" : "");
@@ -4252,24 +4252,25 @@
           archived: ["Arquivadas", ""],
           trash: ["Lixeira", ""],
           settings: ["Configurações", ""],
-          tags: ["Gerenciar tags", ""]
+          tags: ["Gerenciar tags", ""],
+          changelog: ["Changelog", "Versão 2.1.0"]
         };
         return map[state.activeCategory] || ["Tarefas", ""];
       }
 
       function renderHeaders() {
         const [title, sub] = getCategoryTitleAndSub();
-        const isTagsSubpage = state.activeCategory === "tags";
+        const isSettingsSubpage = state.activeCategory === "tags" || state.activeCategory === "changelog";
 
         // Mobile Header
         elMobileHeader.innerHTML = "";
         const leftBtn = document.createElement("button");
         leftBtn.type = "button";
         leftBtn.className = "header-icon-btn";
-        leftBtn.setAttribute("aria-label", isTagsSubpage ? "Voltar" : "Pesquisar");
-        leftBtn.innerHTML = svgIcon(isTagsSubpage ? "arrowLeft" : "search", 20, "var(--text-primary)");
+        leftBtn.setAttribute("aria-label", isSettingsSubpage ? "Voltar" : "Pesquisar");
+        leftBtn.innerHTML = svgIcon(isSettingsSubpage ? "arrowLeft" : "search", 20, "var(--text-primary)");
         leftBtn.addEventListener("click", () => {
-          if (isTagsSubpage) selectCategory("settings");
+          if (isSettingsSubpage) selectCategory("settings");
           else openSearch();
         });
         elMobileHeader.appendChild(leftBtn);
@@ -4298,7 +4299,7 @@
 
         // Wide Header
         elWideHeader.innerHTML = "";
-        if (isTagsSubpage) {
+        if (isSettingsSubpage) {
           const wideBackBtn = document.createElement("button");
           wideBackBtn.type = "button";
           wideBackBtn.className = "header-icon-btn";
@@ -5150,10 +5151,16 @@
         col.appendChild(dataCard);
 
         // 5. Sobre e Guia
-        const aboutCard = makeSettingsCard("SOBRE E GUIA", "App de tarefas com linguagem natural");
+        const aboutCard = makeSettingsCard("SOBRE E GUIA", "App de tarefas com linguagem natural · Versão 2.1.0");
         const guideBtn = makeChipButton("sparkles", "Abrir guia rápido", "var(--bg-input)", "var(--text-primary)", "var(--border-subtle)", () => showWelcomeDialog());
         guideBtn.style.cssText += ";width:100%;padding:10px 16px;margin-bottom:10px;";
         aboutCard.appendChild(guideBtn);
+
+        const changelogBtn = makeChipButton("fileText", "Ver changelog", "var(--bg-input)", "var(--text-primary)", "var(--border-subtle)", () => {
+          selectCategory("changelog");
+        });
+        changelogBtn.style.cssText += ";width:100%;padding:10px 16px;margin-bottom:10px;";
+        aboutCard.appendChild(changelogBtn);
 
         const clearBtn = makeChipButton("trash", "Apagar todos os dados", "var(--mono-red-soft)", "var(--mono-red)", "var(--mono-red-border)", () => {
           showConfirmDialog("Apagar todos os dados", "Isso removerá permanentemente todas as tarefas e tags locais. Deseja continuar?", "Apagar tudo", true, () => {
@@ -5169,6 +5176,195 @@
         clearBtn.style.cssText += ";width:100%;padding:10px 16px;";
         aboutCard.appendChild(clearBtn);
         col.appendChild(aboutCard);
+      }
+
+      const CHANGELOG_MD = `# Changelog
+
+## 2026-12-28 - 08:51: 3 mudanças
+- Criação do \`CHANGELOG.md\` com o histórico completo do app
+- Acesso ao changelog dentro do app com formatação Markdown preservada
+  - Nova página **Changelog** acessível em Configurações
+  - Suporte a títulos, listas, sub-itens, negrito e código em Web e Android
+- Atualização sincronizada da versão para \`2.1.0\`
+
+## 2026-12-28 - 08:06: 2 mudanças
+- Nova página **Gerenciar tags** acessível por Configurações
+  - Criação, renomeação com validação e exclusão de tags
+  - Exibição da contagem de tarefas associadas por tag
+- Atualização sincronizada da versão para \`2.0.0\`
+
+## 2026-12-28 - 08:02: 2 mudanças
+- Barra lateral mantida sempre visível em telas maiores (\`>= 720px/dp\`)
+  - Telas de busca e detalhes exibidas dentro do painel principal
+  - Troca de visão pela barra lateral salva e fecha telas sobrepostas
+- Atualização sincronizada da versão para \`1.3.0\`
+
+## 2026-12-28 - 07:29: 2 mudanças
+- Logo do app adicionada como favicon SVG no \`index.html\`
+- Atualização sincronizada da versão para \`1.2.1\`
+
+## 2026-12-28 - 07:19: 3 mudanças
+- Abertura do menu da tarefa ao clicar com botão direito ou tocar e segurar
+- Largura reduzida e centralizada (\`680px/dp\`) nas telas de busca e detalhes
+- Atualização sincronizada da versão para \`1.2.0\`
+
+## 2026-12-28 - 07:10: 2 mudanças
+- Reorganização da barra lateral em telas maiores
+  - Ocultação dos subtítulos de seção (\`VISÕES\` e \`ARQUIVO\`)
+  - Centralização vertical dos botões de visões
+  - Reposicionamento de Arquivadas, Lixeira e Progresso de hoje
+- Sincronização garantida entre Web e Android (\`v1.1.2\`)
+
+## 2026-12-28 - 06:55: 2 mudanças
+- Largura reduzida e centralizada (\`680px/dp\`) no conteúdo e compositor em telas maiores
+- Correção do cursor sobrepondo letras com sintaxe natural no \`index.html\`
+
+## 2026-12-28 - 06:40: 1 mudança
+- Criação da réplica web em arquivo único \`index.html\` com armazenamento no IndexedDB
+
+## 2026-12-28 - 06:15: 3 mudanças
+- Confirmação ao concluir tarefa com passos pendentes
+  - Opção para cancelar ou concluir tarefa e passos juntos
+- Texto centralizado no seletor de aparência em Configurações
+- Maior espaçamento entre botões no campo de entrada de tarefas
+
+## 2026-12-28 - 05:42: 6 mudanças
+- Lançamento do app Android em Java puro com tema Monokai Pro (claro, escuro e automático)
+- Entrada de tarefas com linguagem natural
+  - Reconhecimento de datas, horários, recorrência, prioridades (\`:1\`, \`:2\`, \`:3\`) e \`#tags\`
+  - Detecção de conflitos de horário e rascunhos
+- Visões Hoje, Agendadas, Calendário, Rascunhos, Recorrentes, Arquivadas e Lixeira (30 dias)
+- Cartões com deslize horizontal, etapas expansíveis e tela de edição
+- Busca global por texto, tags, prioridade e status
+- Exportação/importação JSON (v3), notificações locais e layout para tablets`;
+
+      function appendFormattedInlineMd(parent, text) {
+        const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+        let last = 0;
+        let match;
+        while ((match = re.exec(text)) !== null) {
+          if (match.index > last) {
+            parent.appendChild(document.createTextNode(text.slice(last, match.index)));
+          }
+          const tok = match[0];
+          if (tok.startsWith("**") && tok.endsWith("**")) {
+            const strong = document.createElement("strong");
+            strong.style.cssText = "font-weight:700;color:var(--text-primary);";
+            strong.textContent = tok.slice(2, -2);
+            parent.appendChild(strong);
+          } else if (tok.startsWith("`") && tok.endsWith("`")) {
+            const code = document.createElement("code");
+            code.style.cssText = "background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:6px;padding:1px 5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.88em;color:var(--mono-yellow);";
+            code.textContent = tok.slice(1, -1);
+            parent.appendChild(code);
+          }
+          last = re.lastIndex;
+        }
+        if (last < text.length) {
+          parent.appendChild(document.createTextNode(text.slice(last)));
+        }
+      }
+
+      function renderChangelogMarkdown(container, mdText) {
+        container.innerHTML = "";
+        const lines = String(mdText || "").replace(/\r\n/g, "\n").split("\n");
+        let currentCard = null;
+        let currentList = null;
+
+        for (const rawLine of lines) {
+          const trimmed = rawLine.trim();
+          if (!trimmed) continue;
+
+          if (trimmed.startsWith("# ")) {
+            const hdrRow = document.createElement("div");
+            hdrRow.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px 2px;";
+            const h1 = document.createElement("div");
+            h1.style.cssText = "font-size:18px;font-weight:700;color:var(--text-primary);";
+            h1.textContent = trimmed.slice(2).trim();
+            const verPill = document.createElement("span");
+            verPill.style.cssText = "font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--mono-yellow-soft);color:var(--mono-yellow);border:1px solid var(--mono-yellow-border);";
+            verPill.textContent = "v2.1.0";
+            hdrRow.appendChild(h1);
+            hdrRow.appendChild(verPill);
+            container.appendChild(hdrRow);
+            currentCard = null;
+            currentList = null;
+            continue;
+          }
+
+          if (trimmed.startsWith("## ")) {
+            currentCard = document.createElement("div");
+            currentCard.className = "settings-card";
+            currentCard.style.padding = "14px 16px";
+            const h2 = document.createElement("div");
+            h2.style.cssText = "font-size:14px;font-weight:700;color:var(--mono-yellow);padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--border-subtle);";
+            h2.textContent = trimmed.slice(3).trim();
+            currentCard.appendChild(h2);
+            currentList = document.createElement("div");
+            currentList.style.cssText = "display:flex;flex-direction:column;gap:6px;";
+            currentCard.appendChild(currentList);
+            container.appendChild(currentCard);
+            continue;
+          }
+
+          const subMatch = rawLine.match(/^\s{2,}-\s+(.*)$/);
+          if (subMatch) {
+            if (!currentList) {
+              currentList = document.createElement("div");
+              currentList.style.cssText = "display:flex;flex-direction:column;gap:6px;";
+              container.appendChild(currentList);
+            }
+            const subRow = document.createElement("div");
+            subRow.style.cssText = "display:flex;align-items:flex-start;gap:8px;margin-left:18px;";
+            const bullet = document.createElement("span");
+            bullet.style.cssText = "color:var(--text-dim);font-weight:700;line-height:1.42;flex-shrink:0;";
+            bullet.textContent = "◦";
+            const txt = document.createElement("span");
+            txt.style.cssText = "flex:1;min-width:0;font-size:12.8px;line-height:1.42;color:var(--text-muted);";
+            appendFormattedInlineMd(txt, subMatch[1].trim());
+            subRow.appendChild(bullet);
+            subRow.appendChild(txt);
+            currentList.appendChild(subRow);
+            continue;
+          }
+
+          const itemMatch = trimmed.match(/^-\s+(.*)$/);
+          if (itemMatch) {
+            if (!currentList) {
+              currentList = document.createElement("div");
+              currentList.style.cssText = "display:flex;flex-direction:column;gap:6px;";
+              container.appendChild(currentList);
+            }
+            const row = document.createElement("div");
+            row.style.cssText = "display:flex;align-items:flex-start;gap:8px;";
+            const bullet = document.createElement("span");
+            bullet.style.cssText = "color:var(--mono-cyan);font-weight:700;line-height:1.45;flex-shrink:0;";
+            bullet.textContent = "•";
+            const txt = document.createElement("span");
+            txt.style.cssText = "flex:1;min-width:0;font-size:13.5px;line-height:1.45;color:var(--text-secondary);";
+            appendFormattedInlineMd(txt, itemMatch[1].trim());
+            row.appendChild(bullet);
+            row.appendChild(txt);
+            currentList.appendChild(row);
+          }
+        }
+      }
+
+      function renderChangelogView() {
+        const col = document.createElement("div");
+        col.className = "settings-inner";
+        elContentHost.appendChild(col);
+        renderChangelogMarkdown(col, CHANGELOG_MD);
+        if (window.location && /^https?:$/i.test(window.location.protocol)) {
+          fetch("/CHANGELOG.md", { cache: "no-store" })
+            .then((r) => (r.ok ? r.text() : null))
+            .then((txt) => {
+              if (txt && state.activeCategory === "changelog" && col.isConnected && txt.trim() !== CHANGELOG_MD.trim()) {
+                renderChangelogMarkdown(col, txt);
+              }
+            })
+            .catch(() => {});
+        }
       }
 
       function showRenameTagDialog(tag) {
@@ -6237,11 +6433,13 @@
           renderSettingsView();
         } else if (state.activeCategory === "tags") {
           renderTagsManagerView();
+        } else if (state.activeCategory === "changelog") {
+          renderChangelogView();
         } else {
           renderTaskListView();
         }
 
-        const showComposer = !["archived", "trash", "settings", "tags"].includes(state.activeCategory);
+        const showComposer = !["archived", "trash", "settings", "tags", "changelog"].includes(state.activeCategory);
         elComposerDock.classList.toggle("hidden", !showComposer);
         if (showComposer) {
           if (!composerRefs) buildComposerDom();
@@ -6257,7 +6455,7 @@
           if (state.selectedTaskId) { closeTaskDetail(true); return; }
           if (state.searchOpen) { closeSearch(); return; }
           if (state.drawerOpen) { toggleDrawer(false); return; }
-          if (state.activeCategory === "tags") { selectCategory("settings"); return; }
+          if (state.activeCategory === "tags" || state.activeCategory === "changelog") { selectCategory("settings"); return; }
         }
       });
 
