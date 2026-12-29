@@ -1275,23 +1275,45 @@
     }
     .retro-preview-canvas {
       width: 100%;
-      max-width: 390px;
+      max-width: 420px;
       height: auto;
       border-radius: 16px;
       border: 1px solid var(--border-strong);
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
     }
+    .retro-intro-kpis {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 16px auto 0;
+      width: 100%;
+    }
+    .retro-intro-kpis .kpi-card {
+      flex: 1 1 170px;
+      max-width: 225px;
+      align-items: center;
+      text-align: center;
+    }
+    .retro-month-block {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 12px 10px;
+    }
+    .retro-month-block + .retro-month-block { margin-top: 12px; }
     .retro-tower-grid {
       display: grid;
       grid-template-columns: repeat(12, 1fr);
       gap: 5px;
       align-items: end;
-      height: 175px;
-      padding: 14px 6px 4px;
+      height: 176px;
+      padding: 12px 4px 4px;
       border-bottom: 1px solid var(--border-strong);
     }
     .retro-tower-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
-    .retro-tower-bar { width: 100%; max-width: 30px; height: 0px; border-radius: 5px 5px 0 0; transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .retro-tower-val { font-size: 0.58rem; font-weight: 700; color: var(--text-muted); line-height: 1; white-space: nowrap; }
+    .retro-tower-bar { width: 100%; max-width: 32px; height: 0px; border-radius: 5px 5px 0 0; transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
     .tx-group-add {
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -1389,7 +1411,7 @@
           </div>
           <div class="brand-title-wrap">
             <span class="brand-title">Finanças</span>
-            <span class="brand-version">v3.1.0</span>
+            <span class="brand-version">v3.1.2</span>
           </div>
         </div>
         <button type="button" class="sidebar-close" id="btnCloseSidebar" aria-label="Fechar menu"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -1855,7 +1877,7 @@
               <div class="card-title">Histórico de Alterações (CHANGELOG.md)</div>
               <div class="card-subtitle">Registro sincronizado entre Android e Web</div>
             </div>
-            <span class="badge purple">v3.1.0</span>
+            <span class="badge purple">v3.1.2</span>
           </div>
           <div class="changelog-box" id="changelogContainer"></div>
         </section>
@@ -2061,7 +2083,7 @@
       </main>
 
       <footer class="footer-bar">
-        <span>Finanças v3.1.0 · Tema Monokai Pro</span>
+        <span>Finanças v3.1.2 · Tema Monokai Pro</span>
         <span>Armazenamento local offline</span>
       </footer>
     </div>
@@ -2076,7 +2098,7 @@
     <div class="modal-dialog wide">
       <div class="modal-header">
         <div>
-          <div class="card-title" style="font-size:1.15rem">Bem-vindo ao Finanças v3.1.0</div>
+          <div class="card-title" style="font-size:1.15rem">Bem-vindo ao Finanças v3.1.2</div>
           <div class="card-subtitle">Controle financeiro pessoal, offline e unificado no tema Monokai Pro</div>
         </div>
         <button type="button" class="modal-close" data-close="welcomeModal"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -2529,7 +2551,7 @@
   (function () {
     "use strict";
 
-    const APP_VERSION = "3.1.0";
+    const APP_VERSION = "3.1.2";
     const STORAGE_KEY = "financas_data_v3";
     const WELCOME_KEY = "financas_welcome_seen_v2";
     const PAGE_SIZE = 15;
@@ -2547,6 +2569,29 @@
 
     const CHANGELOG_MD = [
       "# Changelog",
+      "",
+      "## 3.1.2 - 2026-12-29 - 14:50: 4 mudanças",
+      "",
+      "- Centralização dos cartões iniciais da Retrospectiva",
+      "  - Cartões de Receitas, Despesas e Saldo Líquido na primeira etapa da Retrospectiva agora ficam centralizados horizontalmente e com alinhamento interno simétrico",
+      "- Evolução Mensal de Receitas na Retrospectiva anual (Web e Android)",
+      "  - Etapa anual de torres passa a exibir ambos os gráficos empilhados: Evolução Mensal de Receitas e Evolução Mensal de Despesas com maior e menor mês",
+      "  - Cartão anual exportável em PNG e PDF (1080×1920) agora inclui a Evolução Mensal de Receitas acima da Evolução Mensal de Despesas com linhas de referência, valores compactos e destaque de pico",
+      "- Erros/bugs corrigidos nesta versão: 1",
+      "  - Corrigido alinhamento descentrado dos 3 cartões KPI iniciais dentro da etapa introdutória da Retrospectiva na Web",
+      "",
+      "## 3.1.1 - 2026-12-29 - 14:44: 4 mudanças",
+      "",
+      "- Ajustes visuais no cartão da Retrospectiva (Web e Android)",
+      "  - Aumentada a altura do cartão exportado (1080×1600) e o espaçamento interno entre blocos para evitar elementos apertados",
+      "  - Gráfico anual de torres redesenhado com altura maior, linhas de referência, rótulos numéricos compactos e destaque do mês de pico para evidenciar diferenças entre meses",
+      "- Correção de recorte e limpeza do cartão",
+      "  - Faixa colorida superior estritamente recortada dentro das bordas arredondadas do cartão sem vazar para fora",
+      "  - Removidos os textos \"Monokai Pro\" e \"Gerado offline em Finanças\" do rodapé do cartão",
+      "- Erros/bugs corrigidos nesta versão: 3",
+      "  - Corrigida proporção das torres no gráfico anual da retrospectiva (Web e Android)",
+      "  - Corrigido vazamento da barra colorida superior fora dos cantos arredondados do cartão",
+      "  - Corrigido espaçamento apertado entre seções no cartão exportado em PNG e PDF",
       "",
       "## 3.1.0 - 2026-12-29 - 13:52: 6 mudanças",
       "",
@@ -5884,6 +5929,8 @@
       const activeMonths = monthly.filter((m) => m.exp > 0 || m.inc > 0);
       const peakMonth = monthly.reduce((best, m) => (m.exp > best.exp ? m : best), monthly[0]);
       const lowMonth = activeMonths.length ? activeMonths.reduce((best, m) => (m.exp < best.exp ? m : best), activeMonths[0]) : null;
+      const peakIncMonth = monthly.reduce((best, m) => (m.inc > best.inc ? m : best), monthly[0]);
+      const lowIncMonth = activeMonths.length ? activeMonths.reduce((best, m) => (m.inc < best.inc ? m : best), activeMonths[0]) : null;
       const avgTx = txs.length ? (inc + exp) / txs.length : 0;
       const savingsRate = inc > 0 ? Math.round(((inc - exp) / inc) * 100) : 0;
       return {
@@ -5891,7 +5938,7 @@
         label: mode === "year" ? `Retrospectiva ${key}` : formatYMLong(key),
         count: txs.length, inc, exp, bal: inc - exp,
         avgTx, savingsRate, maxInc, maxExp, peakDay, peakMonth, lowMonth,
-        topCats, monthly
+        peakIncMonth, lowIncMonth, topCats, monthly
       };
     }
 
@@ -5948,8 +5995,18 @@
       ctx.closePath();
     }
 
+    function fmtCompactChartVal(v) {
+      const n = Math.abs(Number(v) || 0);
+      if (n <= 0) return "";
+      if (n >= 1000000) return (n / 1000000).toFixed(1).replace(".", ",").replace(",0", "") + "M";
+      if (n >= 10000) return Math.round(n / 1000) + "k";
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(".", ",").replace(",0", "") + "k";
+      return String(Math.round(n));
+    }
+
     function buildRetroCardCanvas(d) {
-      const W = 1080, H = 1350;
+      const isYear = d.mode === "year";
+      const W = 1080, H = isYear ? 1920 : 1600;
       const cv = document.createElement("canvas");
       cv.width = W; cv.height = H;
       const ctx = cv.getContext("2d");
@@ -5966,7 +6023,7 @@
       g1.addColorStop(0, "rgba(171,157,242,0.18)");
       g1.addColorStop(1, "rgba(171,157,242,0)");
       ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
-      const g2 = ctx.createRadialGradient(940, 1180, 20, 940, 1180, 420);
+      const g2 = ctx.createRadialGradient(940, H - 180, 20, 940, H - 180, 440);
       g2.addColorStop(0, "rgba(120,220,232,0.15)");
       g2.addColorStop(1, "rgba(120,220,232,0)");
       ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
@@ -5975,13 +6032,10 @@
       drawRoundRect(ctx, 48, 48, W - 96, H - 96, 36);
       ctx.fillStyle = "#2d2a2e";
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.09)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
 
-      // Top Monokai gradient bar
+      // Top gradient bar strictly clipped inside the card's rounded geometry
       ctx.save();
-      drawRoundRect(ctx, 48, 48, W - 96, 14, 14);
+      drawRoundRect(ctx, 48, 48, W - 96, H - 96, 36);
       ctx.clip();
       const topG = ctx.createLinearGradient(48, 0, W - 48, 0);
       topG.addColorStop(0, "#ffd866");
@@ -5990,19 +6044,25 @@
       topG.addColorStop(0.78, "#ab9df2");
       topG.addColorStop(1, "#78dce8");
       ctx.fillStyle = topG;
-      ctx.fillRect(48, 48, W - 96, 14);
+      ctx.fillRect(48, 48, W - 96, 12);
       ctx.restore();
+
+      // Card border over the clipped accent strip
+      drawRoundRect(ctx, 48, 48, W - 96, H - 96, 36);
+      ctx.strokeStyle = "rgba(255,255,255,0.09)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
 
       // Header
       ctx.fillStyle = "#ffd866";
       ctx.font = "bold 24px sans-serif";
-      ctx.fillText("FINANÇAS  ·  RETROSPECTIVA", 96, 126);
+      ctx.fillText("FINANÇAS  ·  RETROSPECTIVA", 96, 124);
       ctx.fillStyle = "#fcfcfa";
       ctx.font = "bold 54px sans-serif";
       ctx.fillText(d.label, 96, 192);
       ctx.fillStyle = "#939293";
       ctx.font = "24px sans-serif";
-      ctx.fillText(`${d.count} lançamentos analisados  ·  ${d.mode === "year" ? "Resumo Anual" : "Resumo Mensal"}`, 96, 232);
+      ctx.fillText(`${d.count} lançamentos analisados  ·  ${d.mode === "year" ? "Resumo Anual" : "Resumo Mensal"}`, 96, 236);
 
       // KPI 2x2 Grid
       const kpis = [
@@ -6011,22 +6071,22 @@
         { lbl: "SALDO LÍQUIDO", val: fmtMoney(d.bal), col: d.bal >= 0 ? "#78dce8" : "#fc9867", bg: d.bal >= 0 ? "rgba(120,220,232,0.10)" : "rgba(252,152,103,0.10)" },
         { lbl: "ECONOMIA", val: `${d.savingsRate}%`, col: "#ab9df2", bg: "rgba(171,157,242,0.10)" }
       ];
-      const kx = 96, ky = 272, kw = 432, kh = 116, gap = 24;
+      const kx = 96, ky = 282, kw = 432, kh = 132, gap = 24;
       kpis.forEach((k, i) => {
         const cx = kx + (i % 2) * (kw + gap);
-        const cy = ky + Math.floor(i / 2) * (kh + 20);
+        const cy = ky + Math.floor(i / 2) * (kh + 22);
         drawRoundRect(ctx, cx, cy, kw, kh, 20);
         ctx.fillStyle = k.bg; ctx.fill();
         ctx.strokeStyle = "rgba(255,255,255,0.08)"; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.fillStyle = "#c1c0c0"; ctx.font = "bold 20px sans-serif";
-        ctx.fillText(k.lbl, cx + 26, cy + 40);
+        ctx.fillText(k.lbl, cx + 28, cy + 44);
         ctx.fillStyle = k.col; ctx.font = "bold 40px sans-serif";
-        ctx.fillText(k.val, cx + 26, cy + 90);
+        ctx.fillText(k.val, cx + 28, cy + 98);
       });
 
       // Highlights Row
-      const hy = 552;
-      drawRoundRect(ctx, 96, hy, W - 192, 134, 20);
+      const hy = 602;
+      drawRoundRect(ctx, 96, hy, W - 192, 150, 20);
       ctx.fillStyle = "#363338"; ctx.fill();
       ctx.strokeStyle = "rgba(255,255,255,0.07)"; ctx.stroke();
       const hls = [
@@ -6040,97 +6100,124 @@
         const hx = 96 + i * hw + 22;
         if (i > 0) {
           ctx.strokeStyle = "rgba(255,255,255,0.08)";
-          ctx.beginPath(); ctx.moveTo(96 + i * hw, hy + 24); ctx.lineTo(96 + i * hw, hy + 110); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(96 + i * hw, hy + 26); ctx.lineTo(96 + i * hw, hy + 124); ctx.stroke();
         }
-        ctx.fillStyle = "#939293"; ctx.font = "bold 16px sans-serif"; ctx.fillText(h.lbl, hx, hy + 42);
-        ctx.fillStyle = "#fcfcfa"; ctx.font = "bold 26px sans-serif"; ctx.fillText(h.val, hx, hy + 80);
-        ctx.fillStyle = "#c1c0c0"; ctx.font = "18px sans-serif"; ctx.fillText(h.sub, hx, hy + 110);
+        ctx.fillStyle = "#939293"; ctx.font = "bold 16px sans-serif"; ctx.fillText(h.lbl, hx, hy + 46);
+        ctx.fillStyle = "#fcfcfa"; ctx.font = "bold 26px sans-serif"; ctx.fillText(h.val, hx, hy + 88);
+        ctx.fillStyle = "#c1c0c0"; ctx.font = "18px sans-serif"; ctx.fillText(h.sub, hx, hy + 120);
       });
 
       // Top Categories
-      let curY = 738;
+      let curY = 812;
       ctx.fillStyle = "#fcfcfa"; ctx.font = "bold 28px sans-serif";
       ctx.fillText("Top Categorias de Despesa", 96, curY);
-      curY += 32;
+      curY += 36;
       if (!d.topCats.length) {
         ctx.fillStyle = "#939293"; ctx.font = "24px sans-serif";
-        ctx.fillText("Nenhuma despesa registrada neste período.", 96, curY + 34);
-        curY += 90;
+        ctx.fillText("Nenhuma despesa registrada neste período.", 96, curY + 38);
+        curY += 100;
       } else {
         const barMaxW = W - 192;
         d.topCats.forEach(([cat, val], i) => {
           const pct = d.exp > 0 ? Math.round((val / d.exp) * 100) : 0;
           const col = COLOR_PALETTE[i % COLOR_PALETTE.length];
           ctx.fillStyle = "#fcfcfa"; ctx.font = "bold 23px sans-serif";
-          ctx.fillText(`${i + 1}. ${cat.slice(0, 28)}`, 96, curY + 20);
+          ctx.fillText(`${i + 1}. ${cat.slice(0, 28)}`, 96, curY + 22);
           ctx.textAlign = "right";
           ctx.fillStyle = col; ctx.font = "bold 23px sans-serif";
-          ctx.fillText(`${fmtMoney(val)}  (${pct}%)`, W - 96, curY + 20);
+          ctx.fillText(`${fmtMoney(val)}  (${pct}%)`, W - 96, curY + 22);
           ctx.textAlign = "left";
-          drawRoundRect(ctx, 96, curY + 32, barMaxW, 14, 7);
+          drawRoundRect(ctx, 96, curY + 36, barMaxW, 16, 8);
           ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fill();
           if (pct > 0) {
-            drawRoundRect(ctx, 96, curY + 32, Math.max(18, (barMaxW * pct) / 100), 14, 7);
+            drawRoundRect(ctx, 96, curY + 36, Math.max(18, (barMaxW * pct) / 100), 16, 8);
             ctx.fillStyle = col; ctx.fill();
           }
-          curY += 66;
+          curY += 74;
         });
       }
 
-      // Optional Annual Monthly Towers
-      if (d.mode === "year") {
-        const chartY = Math.max(curY + 22, 1080);
-        ctx.fillStyle = "#fcfcfa"; ctx.font = "bold 24px sans-serif";
-        ctx.fillText("Evolução Mensal de Despesas", 96, chartY);
-        const maxM = Math.max(10, ...d.monthly.map((m) => m.exp));
-        const baseY = 1218;
-        const maxH = 92;
-        const colW = (W - 192) / 12;
-        d.monthly.forEach((m, i) => {
-          const bh = Math.max(6, Math.round((m.exp / maxM) * maxH));
-          const bx = 96 + i * colW + 10;
-          drawRoundRect(ctx, bx, baseY - bh, colW - 20, bh, 6);
-          ctx.fillStyle = m.exp === maxM && m.exp > 0 ? "#ff6188" : "rgba(255,97,136,0.68)";
-          ctx.fill();
-          ctx.fillStyle = "#939293"; ctx.font = "17px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(MONTH_SHORT[i], bx + (colW - 20) / 2, baseY + 22);
-        });
-        ctx.textAlign = "left";
+      // Annual Monthly Towers (Income + Expense) or Monthly Comparison
+      if (isYear) {
+        const drawAnnualTowerChart = (title, values, chartY, baseY, peakColor, activeColor) => {
+          ctx.fillStyle = "#fcfcfa"; ctx.font = "bold 26px sans-serif";
+          ctx.fillText(title, 96, chartY);
+          const realMax = Math.max(0, ...values);
+          const peakIdx = realMax > 0 ? values.indexOf(realMax) : -1;
+          if (realMax > 0 && peakIdx >= 0) {
+            ctx.textAlign = "right";
+            ctx.fillStyle = peakColor; ctx.font = "bold 20px sans-serif";
+            ctx.fillText(`Pico: ${MONTH_SHORT[peakIdx]} (${fmtMoney(realMax)})`, W - 96, chartY);
+            ctx.textAlign = "left";
+          }
+
+          const plotTop = chartY + 48;
+          const maxH = Math.max(140, baseY - plotTop);
+          const colW = (W - 192) / 12;
+
+          [0, 0.5, 1].forEach((ratio) => {
+            const gy = Math.round(baseY - maxH * ratio);
+            ctx.strokeStyle = ratio === 0 ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.06)";
+            ctx.lineWidth = ratio === 0 ? 1.5 : 1;
+            ctx.beginPath(); ctx.moveTo(96, gy); ctx.lineTo(W - 96, gy); ctx.stroke();
+          });
+
+          values.forEach((val, i) => {
+            const bx = 96 + i * colW + 10;
+            const bw = colW - 20;
+            const isZero = val <= 0 || realMax <= 0;
+            const isPeak = !isZero && val === realMax;
+            const bh = isZero ? 4 : Math.max(10, Math.round((val / realMax) * maxH));
+            drawRoundRect(ctx, bx, baseY - bh, bw, bh, isZero ? 2 : 7);
+            ctx.fillStyle = isZero ? "rgba(255,255,255,0.12)" : (isPeak ? peakColor : activeColor);
+            ctx.fill();
+
+            if (!isZero) {
+              ctx.fillStyle = isPeak ? "#fcfcfa" : "#c1c0c0";
+              ctx.font = (isPeak ? "bold " : "") + "15px sans-serif";
+              ctx.textAlign = "center";
+              ctx.fillText(fmtCompactChartVal(val), bx + bw / 2, baseY - bh - 9);
+            }
+            ctx.fillStyle = isPeak ? peakColor : "#939293";
+            ctx.font = (isPeak ? "bold " : "") + "18px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(MONTH_SHORT[i], bx + bw / 2, baseY + 28);
+          });
+          ctx.textAlign = "left";
+        };
+
+        const incChartY = Math.max(curY + 38, 1254);
+        const incBaseY = incChartY + 226;
+        drawAnnualTowerChart("Evolução Mensal de Receitas", d.monthly.map((m) => m.inc), incChartY, incBaseY, "#a9dc76", "rgba(169,220,118,0.62)");
+
+        const expChartY = incBaseY + 98;
+        const expBaseY = H - 114;
+        drawAnnualTowerChart("Evolução Mensal de Despesas", d.monthly.map((m) => m.exp), expChartY, expBaseY, "#ff6188", "#fc9867");
       } else {
-        // Horizontal comparison bar for monthly mode
-        const barY = 1106;
-        ctx.fillStyle = "#fcfcfa"; ctx.font = "bold 24px sans-serif";
+        const barY = Math.max(curY + 46, 1286);
+        ctx.fillStyle = "#fcfcfa"; ctx.font = "bold 26px sans-serif";
         ctx.fillText("Comparativo Receitas vs Despesas", 96, barY);
         const maxV = Math.max(10, d.inc, d.exp);
         const barW = W - 192;
-        drawRoundRect(ctx, 96, barY + 22, barW, 24, 12);
+        drawRoundRect(ctx, 96, barY + 32, barW, 30, 15);
         ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fill();
         if (d.inc > 0) {
-          drawRoundRect(ctx, 96, barY + 22, Math.max(20, (barW * d.inc) / maxV), 24, 12);
+          drawRoundRect(ctx, 96, barY + 32, Math.max(24, (barW * d.inc) / maxV), 30, 15);
           ctx.fillStyle = "#a9dc76"; ctx.fill();
         }
-        drawRoundRect(ctx, 96, barY + 58, barW, 24, 12);
+        drawRoundRect(ctx, 96, barY + 82, barW, 30, 15);
         ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fill();
         if (d.exp > 0) {
-          drawRoundRect(ctx, 96, barY + 58, Math.max(20, (barW * d.exp) / maxV), 24, 12);
+          drawRoundRect(ctx, 96, barY + 82, Math.max(24, (barW * d.exp) / maxV), 30, 15);
           ctx.fillStyle = "#ff6188"; ctx.fill();
         }
-        ctx.fillStyle = "#c1c0c0"; ctx.font = "19px sans-serif";
-        ctx.fillText(`Receitas (${fmtMoney(d.inc)})`, 96, barY + 112);
+        ctx.fillStyle = "#c1c0c0"; ctx.font = "bold 20px sans-serif";
+        ctx.fillText(`Receitas (${fmtMoney(d.inc)})`, 96, barY + 148);
         ctx.textAlign = "right";
-        ctx.fillText(`Despesas (${fmtMoney(d.exp)})`, W - 96, barY + 112);
+        ctx.fillText(`Despesas (${fmtMoney(d.exp)})`, W - 96, barY + 148);
         ctx.textAlign = "left";
       }
 
-      // Footer
-      ctx.strokeStyle = "rgba(255,255,255,0.08)";
-      ctx.beginPath(); ctx.moveTo(96, H - 118); ctx.lineTo(W - 96, H - 118); ctx.stroke();
-      ctx.fillStyle = "#939293"; ctx.font = "21px sans-serif";
-      ctx.fillText("Gerado offline em Finanças v" + APP_VERSION, 96, H - 78);
-      ctx.textAlign = "right";
-      ctx.fillStyle = "#ffd866"; ctx.font = "bold 21px sans-serif";
-      ctx.fillText("Monokai Pro", W - 96, H - 78);
-      ctx.textAlign = "left";
       return cv;
     }
 
@@ -6156,7 +6243,7 @@
           <div class="badge purple retro-stagger" style="margin-bottom:10px;animation-delay:20ms">Resumo do Período</div>
           <h2 class="retro-stagger" style="font-size:1.85rem;margin:0 0 8px;animation-delay:70ms">${esc(data.label)}</h2>
           <p class="text-muted retro-stagger" style="animation-delay:120ms">Você registrou <strong data-count-int="${data.count}">${data.count}</strong> lançamentos financeiros.</p>
-          <div class="kpi-grid retro-stagger" style="margin-top:16px;animation-delay:170ms">
+          <div class="kpi-grid retro-intro-kpis retro-stagger" style="animation-delay:170ms">
             <div class="kpi-card"><span class="kpi-label">Receitas</span><span class="kpi-value income tabular" data-count-money="${data.inc}">${fmtMoney(data.inc)}</span></div>
             <div class="kpi-card"><span class="kpi-label">Despesas</span><span class="kpi-value expense tabular" data-count-money="${data.exp}">${fmtMoney(data.exp)}</span></div>
             <div class="kpi-card"><span class="kpi-label">Saldo Líquido</span><span class="kpi-value tabular ${data.bal >= 0 ? "cyan" : "warning"}" data-count-money="${data.bal}">${fmtMoney(data.bal)}</span></div>
@@ -6205,17 +6292,31 @@
             <span style="font-size:0.92rem">Economia: <strong class="tabular purple" data-count-int="${data.savingsRate}" data-count-suffix="%">${data.savingsRate}%</strong></span>
           </div>`;
       } else if (kind === "months") {
-        const maxM = Math.max(10, ...data.monthly.map((m) => m.exp));
-        card.innerHTML = `<div class="card-title retro-stagger" style="margin-bottom:8px">Gastos por Mês (${esc(data.key)})</div>
-          <div class="retro-tower-grid">${data.monthly.map((m, i) => {
-            const h = Math.max(6, Math.round((m.exp / maxM) * 135));
-            const peak = data.peakMonth && m.m === data.peakMonth.m && m.exp > 0;
-            return `<div class="retro-tower-col"><div class="retro-tower-bar" data-target-h="${h}px" style="height:0px;transition-delay:${i * 28}ms;background:${peak ? "var(--expense)" : "rgba(255,97,136,0.68)"}"></div><span style="font-size:0.65rem;color:var(--text-muted)">${MONTH_SHORT[m.m]}</span></div>`;
-          }).join("")}</div>
-          <div class="retro-stagger" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:0.82rem;color:var(--text-soft);animation-delay:180ms">
-            <span>Maior mês: <strong class="expense">${data.peakMonth && data.peakMonth.exp > 0 ? `${MONTH_SHORT[data.peakMonth.m]} (${fmtMoney(data.peakMonth.exp)})` : "—"}</strong></span>
-            <span>Menor mês: <strong class="income">${data.lowMonth ? `${MONTH_SHORT[data.lowMonth.m]} (${fmtMoney(data.lowMonth.exp)})` : "—"}</strong></span>
+        const buildTowerSection = (title, field, peakObj, lowObj, peakVar, normalColor, normalOpacity, delayBase) => {
+          const realMax = Math.max(0, ...data.monthly.map((m) => m[field]));
+          const colsHtml = data.monthly.map((m, i) => {
+            const val = m[field];
+            const isZero = val <= 0 || realMax <= 0;
+            const h = isZero ? 3 : Math.max(8, Math.round((val / realMax) * 118));
+            const peak = !isZero && peakObj && m.m === peakObj.m;
+            const valTxt = isZero ? "" : fmtCompactChartVal(val);
+            const barStyle = isZero
+              ? `height:0px;transition-delay:${delayBase + i * 24}ms;background:rgba(255,255,255,0.14)`
+              : `height:0px;transition-delay:${delayBase + i * 24}ms;background:${peak ? peakVar : normalColor};opacity:${peak ? 1 : normalOpacity}`;
+            return `<div class="retro-tower-col" title="${MONTH_SHORT[m.m]}: ${fmtMoney(val)}"><span class="retro-tower-val">${esc(valTxt)}</span><div class="retro-tower-bar" data-target-h="${h}px" style="${barStyle}"></div><span style="font-size:0.65rem;color:${peak ? peakVar : "var(--text-muted)"};font-weight:${peak ? "700" : "400"}">${MONTH_SHORT[m.m]}</span></div>`;
+          }).join("");
+          return `<div class="retro-month-block retro-stagger" style="animation-delay:${delayBase}ms">
+            <div class="card-title" style="margin-bottom:4px">${title} (${esc(data.key)})</div>
+            <div class="retro-tower-grid">${colsHtml}</div>
+            <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:0.8rem;color:var(--text-soft)">
+              <span>Maior mês: <strong style="color:${peakVar}">${peakObj && peakObj[field] > 0 ? `${MONTH_SHORT[peakObj.m]} (${fmtMoney(peakObj[field])})` : "—"}</strong></span>
+              <span>Menor mês: <strong class="text-muted">${lowObj ? `${MONTH_SHORT[lowObj.m]} (${fmtMoney(lowObj[field])})` : "—"}</strong></span>
+            </div>
           </div>`;
+        };
+        card.innerHTML =
+          buildTowerSection("Evolução Mensal de Receitas", "inc", data.peakIncMonth, data.lowIncMonth, "var(--income)", "var(--income)", "0.62", 20) +
+          buildTowerSection("Evolução Mensal de Despesas", "exp", data.peakMonth, data.lowMonth, "var(--expense)", "var(--warning)", "1", 120);
       } else {
         const cardCanvas = buildRetroCardCanvas(data);
         card.innerHTML = `<div class="retro-preview-wrap retro-stagger" style="animation-delay:40ms">
