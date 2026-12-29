@@ -1317,6 +1317,34 @@
       .tx-group-add-row { grid-template-columns: 1fr 1fr; }
       .tx-group-add-row .btn-primary { grid-column: 1 / -1; }
     }
+    .sim-step-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .sim-multi-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      background: var(--primary-soft); border: 1px solid var(--primary);
+      margin-bottom: 12px;
+    }
+    .sim-queue-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-alt);
+    }
+    .sim-queue-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+    .sim-queue-route { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.86rem; font-weight: 700; }
+    .sim-collapsible-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-alt); color: var(--text); font-family: inherit;
+      font-size: 0.86rem; font-weight: 700; cursor: pointer;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .sim-collapsible-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .sim-warn-box {
+      padding: 10px 12px; border-radius: 10px;
+      background: var(--warning-bg); border: 1px solid var(--warning);
+      color: var(--text); font-size: 0.8rem; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
 
     .footer-bar {
       margin-top: auto;
@@ -1361,7 +1389,7 @@
           </div>
           <div class="brand-title-wrap">
             <span class="brand-title">Finanças</span>
-            <span class="brand-version">v3.0.1</span>
+            <span class="brand-version">v3.1.0</span>
           </div>
         </div>
         <button type="button" class="sidebar-close" id="btnCloseSidebar" aria-label="Fechar menu"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -1794,6 +1822,11 @@
       </main>
 
       <!-- ===================================================== -->
+      <!-- PÁGINA 3B: LANÇAMENTOS SIMILARES (BETA)               -->
+      <!-- ===================================================== -->
+      <main id="pageSimilar" class="page-view hidden"></main>
+
+      <!-- ===================================================== -->
       <!-- PÁGINA 4: LIXEIRA                                      -->
       <!-- ===================================================== -->
       <main id="pageTrash" class="page-view hidden">
@@ -1822,7 +1855,7 @@
               <div class="card-title">Histórico de Alterações (CHANGELOG.md)</div>
               <div class="card-subtitle">Registro sincronizado entre Android e Web</div>
             </div>
-            <span class="badge purple">v3.0.1</span>
+            <span class="badge purple">v3.1.0</span>
           </div>
           <div class="changelog-box" id="changelogContainer"></div>
         </section>
@@ -2028,7 +2061,7 @@
       </main>
 
       <footer class="footer-bar">
-        <span>Finanças v3.0.1 · Tema Monokai Pro</span>
+        <span>Finanças v3.1.0 · Tema Monokai Pro</span>
         <span>Armazenamento local offline</span>
       </footer>
     </div>
@@ -2043,7 +2076,7 @@
     <div class="modal-dialog wide">
       <div class="modal-header">
         <div>
-          <div class="card-title" style="font-size:1.15rem">Bem-vindo ao Finanças v3.0.1</div>
+          <div class="card-title" style="font-size:1.15rem">Bem-vindo ao Finanças v3.1.0</div>
           <div class="card-subtitle">Controle financeiro pessoal, offline e unificado no tema Monokai Pro</div>
         </div>
         <button type="button" class="modal-close" data-close="welcomeModal"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
@@ -2203,48 +2236,14 @@
     </div>
   </div>
 
-  <!-- Similar 3-Step Modals (BETA) -->
-  <div class="modal-backdrop hidden" id="similarListModal">
-    <div class="modal-dialog wide">
-      <div class="modal-header">
-        <div>
-          <div class="card-title">Lançamentos Similares <span class="beta-tag">BETA</span></div>
-          <div class="card-subtitle">Detecta descrições parecidas para unificar</div>
-        </div>
-        <button type="button" class="modal-close" data-close="similarListModal"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-      </div>
-      <div class="compact-list" id="similarGroupsList"></div>
-      <div class="modal-footer split">
-        <button type="button" class="btn btn-sm" id="btnSimRestoreIgnored">Restaurar Ignorados</button>
-        <button type="button" class="btn" data-close="similarListModal">Fechar</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop hidden" id="similarDetailModal">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <div>
-          <div class="card-title">Comparar Grupo</div>
-          <div class="card-subtitle" id="simDetailSub"></div>
-        </div>
-        <button type="button" class="modal-close" data-close="similarDetailModal"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-      </div>
-      <div class="compact-list" id="simDetailItems"></div>
-      <div class="modal-footer split">
-        <button type="button" class="btn" id="btnSimIgnore">Ignorar Grupo</button>
-        <div style="display:flex;gap:8px">
-          <button type="button" class="btn" id="btnSimBackList">Voltar</button>
-          <button type="button" class="btn btn-primary" id="btnSimGoMerge">Mesclar Nomes</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  <!-- Similar Group Name Picker Modal (BETA) -->
   <div class="modal-backdrop hidden" id="similarMergeModal">
     <div class="modal-dialog">
       <div class="modal-header">
-        <div class="card-title">Escolher Nome Unificado</div>
+        <div>
+          <div class="card-title">Escolher Nome Unificado</div>
+          <div class="card-subtitle" id="simMergeSub">Defina como os lançamentos deste grupo serão nomeados na fila</div>
+        </div>
         <button type="button" class="modal-close" data-close="similarMergeModal"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <div class="compact-list" id="simMergeChoices" style="margin-bottom:10px"></div>
@@ -2252,9 +2251,9 @@
         <label for="simMergeCustom">Ou digite um nome personalizado</label>
         <input type="text" id="simMergeCustom" placeholder="Ex: Supermercado" />
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn" id="btnSimBackDetail">Voltar</button>
-        <button type="button" class="btn btn-primary" id="btnSimConfirmMerge">Confirmar Mesclagem</button>
+      <div class="modal-footer split">
+        <button type="button" class="btn" data-close="similarMergeModal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnSimConfirmMerge">Adicionar à Fila</button>
       </div>
     </div>
   </div>
@@ -2530,7 +2529,7 @@
   (function () {
     "use strict";
 
-    const APP_VERSION = "3.0.1";
+    const APP_VERSION = "3.1.0";
     const STORAGE_KEY = "financas_data_v3";
     const WELCOME_KEY = "financas_welcome_seen_v2";
     const PAGE_SIZE = 15;
@@ -2548,6 +2547,20 @@
 
     const CHANGELOG_MD = [
       "# Changelog",
+      "",
+      "## 3.1.0 - 2026-12-29 - 13:52: 6 mudanças",
+      "",
+      "- Nova página dedicada para Lançamentos Similares (BETA)",
+      "  - Substitui o antigo popup por uma página própria mantendo a detecção por similaridade existente",
+      "  - Suporte a modo de seleção múltipla na etapa inicial para selecionar e ignorar diversos grupos de uma só vez",
+      "- Fila de modificações pendentes e revisão em etapas",
+      "  - As unificações escolhidas vão para uma fila aguardando confirmação final, com opção de editar ou remover itens da fila",
+      "  - Etapa de revisão exibindo todas as modificações que serão aplicadas nos lançamentos e mantendo os itens ignorados ocultos por padrão com botão para mostrar/ocultar",
+      "  - Permite remover itens da lista de modificações (movendo-os para ignorados) e mover itens ignorados para modificações abrindo o popup de escolha do nome unificado",
+      "- Confirmação final de ação irreversível",
+      "  - Janela final antes de aplicar alertando que as alterações são irreversíveis com opções de cancelar ou confirmar mudanças",
+      "- Erros/bugs corrigidos nesta versão: 0",
+      "  - Melhoria completa de fluxo sincronizada entre Web e Android",
       "",
       "## 3.0.1 - 2026-12-29 - 13:28: 4 mudanças",
       "",
@@ -2797,8 +2810,16 @@
     let pdfGroupSimilar = true;
     let pendingImportData = null;
     let activeInvoiceTxId = null;
-    let activeSimilarGroups = [];
-    let currentSimilarIdx = -1;
+    let simState = {
+      stage: "select",
+      allGroups: [],
+      queue: new Map(),
+      stagedIgnored: new Set(),
+      multiMode: false,
+      multiSelected: new Set(),
+      showIgnoredInReview: false,
+      activeSig: null
+    };
     let retroState = { mode: "month", key: currentYM(), stage: 0, stages: [], data: null };
     let inlineDraft = { date: todayISO(), type: "expense" };
     let qaDraft = { tab: "tx", txType: "expense", txDate: todayISO(), ccCardId: null, ccMonth: currentYM(), subDay: 10, subPay: "PIX / Conta", cardDue: 10, cardColor: "#ab9df2" };
@@ -5426,7 +5447,7 @@
       return false;
     }
 
-    function detectSimilarGroups() {
+    function detectSimilarGroups(includeIgnored = false) {
       const uniq = new Map();
       state.transactions.forEach((t) => {
         if (t.source === "cc_invoice") return;
@@ -5449,50 +5470,42 @@
           }
         }
         if (cluster.length > 1) {
+          cluster.sort((a, b) => b.count - a.count);
           const sig = cluster.map((c) => c.norm).sort().join("||");
-          if (!ignored.has(sig)) groups.push({ sig, items: cluster });
+          const totalCount = cluster.reduce((s, x) => s + x.count, 0);
+          if (includeIgnored || !ignored.has(sig)) groups.push({ sig, items: cluster, totalCount });
         }
       }
+      groups.sort((a, b) => b.totalCount - a.totalCount);
       return groups;
     }
 
-    function openSimilarFlow() {
+    function simGroupBySig(sig) {
+      return simState.allGroups.find((g) => g.sig === sig) || null;
+    }
+
+    function openSimilarPage() {
       runWithLoading("Analisando lançamentos similares...", () => {
-        activeSimilarGroups = detectSimilarGroups();
-        const el = $("similarGroupsList");
-        if (!activeSimilarGroups.length) {
-          el.innerHTML = `<div class="empty-state">Nenhum grupo de lançamentos similares encontrado.</div>`;
-        } else {
-          el.innerHTML = "";
-          activeSimilarGroups.forEach((g, idx) => {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.className = "compact-item";
-            const totalOcc = g.items.reduce((s, x) => s + x.count, 0);
-            b.innerHTML = `<div class="compact-main"><div class="compact-title">${esc(g.items.map((x) => x.label).join(" · "))}</div><div class="compact-meta"><span class="badge purple">${g.items.length} variações</span><span>${totalOcc} lançamentos</span></div></div><span class="chev" style="display:inline-flex"><svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></span>`;
-            b.addEventListener("click", () => openSimilarDetail(idx));
-            el.appendChild(b);
-          });
-        }
-        openModal("similarListModal");
+        simState.allGroups = detectSimilarGroups(true);
+        simState.stage = "select";
+        simState.queue = new Map();
+        simState.stagedIgnored = new Set(state.prefs.ignoredSimilarGroups || []);
+        simState.multiMode = false;
+        simState.multiSelected = new Set();
+        simState.showIgnoredInReview = false;
+        simState.activeSig = null;
+        navigate("similar");
       });
     }
 
-    function openSimilarDetail(idx) {
-      currentSimilarIdx = idx;
-      const g = activeSimilarGroups[idx];
+    function openSimilarNameModal(sig) {
+      const g = simGroupBySig(sig);
       if (!g) return;
-      $("simDetailSub").textContent = `${g.items.length} nomes similares encontrados`;
-      $("simDetailItems").innerHTML = g.items.map((it) => `<div class="compact-item" style="cursor:default"><div class="compact-main"><div class="compact-title">${esc(it.label)}</div></div><span class="badge">${it.count}x</span></div>`).join("");
-      closeModal("similarListModal");
-      openModal("similarDetailModal");
-    }
-
-    function openSimilarMerge() {
-      const g = activeSimilarGroups[currentSimilarIdx];
-      if (!g) return;
-      let chosen = g.items.sort((a, b) => b.count - a.count)[0].label;
+      simState.activeSig = sig;
+      let chosen = simState.queue.has(sig) ? simState.queue.get(sig) : g.items[0].label;
+      $("simMergeSub").textContent = `${g.items.length} variações · ${g.totalCount} lançamento(s)`;
       $("simMergeCustom").value = chosen;
+      $("btnSimConfirmMerge").textContent = simState.queue.has(sig) ? "Atualizar na Fila" : "Adicionar à Fila";
       const wrap = $("simMergeChoices");
       function paint() {
         wrap.innerHTML = "";
@@ -5506,8 +5519,309 @@
         });
       }
       paint();
-      closeModal("similarDetailModal");
       openModal("similarMergeModal");
+    }
+
+    function renderSimilarPage() {
+      const root = $("pageSimilar");
+      if (!root) return;
+      const activeGroups = simState.allGroups.filter((g) => !simState.stagedIgnored.has(g.sig));
+      const ignoredGroups = simState.allGroups.filter((g) => simState.stagedIgnored.has(g.sig));
+
+      if (simState.stage === "review") {
+        const queuedEntries = Array.from(simState.queue.entries())
+          .map(([sig, targetName]) => ({ group: simGroupBySig(sig), targetName }))
+          .filter((x) => x.group);
+        const totalAffected = queuedEntries.reduce((s, x) => s + x.group.totalCount, 0);
+
+        root.innerHTML = `
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Revisão das Modificações <span class="beta-tag">BETA</span></div>
+                <div class="card-subtitle">Etapa 2 de 2 · Nenhuma mudança foi aplicada aos seus lançamentos ainda</div>
+                <div class="sim-step-pills">
+                  <span class="badge cyan">${queuedEntries.length} modificação(ões) na fila</span>
+                  <span class="badge purple">${totalAffected} lançamento(s) afetado(s)</span>
+                  <span class="badge">${ignoredGroups.length} ignorado(s)</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn" id="btnSimReviewBack">Voltar</button>
+                <button type="button" class="btn btn-primary" id="btnSimReviewContinue">Continuar</button>
+              </div>
+            </div>
+            <div class="compact-list" id="simReviewQueueList"></div>
+          </section>
+
+          <section class="card">
+            <button type="button" class="sim-collapsible-btn" id="btnSimToggleIgnored">
+              <span>Itens Ignorados (${ignoredGroups.length})</span>
+              <span class="badge">${simState.showIgnoredInReview ? "Ocultar" : "Mostrar"}</span>
+            </button>
+            <div id="simReviewIgnoredWrap" class="${simState.showIgnoredInReview ? "" : "hidden"}" style="margin-top:12px">
+              <div class="compact-list" id="simReviewIgnoredList"></div>
+            </div>
+          </section>
+        `;
+
+        const qList = $("simReviewQueueList");
+        if (!queuedEntries.length) {
+          qList.innerHTML = `<div class="empty-state">Nenhuma modificação agendada. Volte para selecionar grupos ou mova um item ignorado abaixo.</div>`;
+        } else {
+          queuedEntries.forEach(({ group, targetName }) => {
+            const item = document.createElement("div");
+            item.className = "sim-queue-item";
+            item.innerHTML = `
+              <div class="sim-queue-main">
+                <div class="sim-queue-route">
+                  <span class="text-muted" style="font-weight:500">${esc(group.items.map((x) => x.label).join(" · "))}</span>
+                  <span class="badge income">${esc(targetName)}</span>
+                </div>
+                <div class="compact-meta">
+                  <span class="badge purple">${group.items.length} variações</span>
+                  <span>${group.totalCount} lançamento(s) serão unificados</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="btn btn-sm" data-sim-edit="${esc(group.sig)}">Alterar Nome</button>
+                <button type="button" class="btn btn-sm btn-danger" data-sim-ignore-review="${esc(group.sig)}">Remover</button>
+              </div>
+            `;
+            item.querySelector("[data-sim-edit]").addEventListener("click", () => openSimilarNameModal(group.sig));
+            item.querySelector("[data-sim-ignore-review]").addEventListener("click", () => {
+              simState.queue.delete(group.sig);
+              simState.stagedIgnored.add(group.sig);
+              showToast("Movido para itens ignorados", "info");
+              renderSimilarPage();
+            });
+            qList.appendChild(item);
+          });
+        }
+
+        const igList = $("simReviewIgnoredList");
+        if (!ignoredGroups.length) {
+          igList.innerHTML = `<div class="empty-state">Nenhum grupo ignorado nesta análise.</div>`;
+        } else {
+          ignoredGroups.forEach((g) => {
+            const item = document.createElement("div");
+            item.className = "sim-queue-item";
+            item.innerHTML = `
+              <div class="sim-queue-main">
+                <div class="compact-title">${esc(g.items.map((x) => x.label).join(" · "))}</div>
+                <div class="compact-meta">
+                  <span class="badge">${g.items.length} variações</span>
+                  <span>${g.totalCount} lançamento(s)</span>
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary">Mover para Modificações</button>
+            `;
+            item.querySelector("button").addEventListener("click", () => openSimilarNameModal(g.sig));
+            igList.appendChild(item);
+          });
+        }
+
+        $("btnSimToggleIgnored").addEventListener("click", () => {
+          simState.showIgnoredInReview = !simState.showIgnoredInReview;
+          renderSimilarPage();
+        });
+        $("btnSimReviewBack").addEventListener("click", () => {
+          simState.stage = "select";
+          renderSimilarPage();
+        });
+        $("btnSimReviewContinue").addEventListener("click", confirmSimilarFinalCommit);
+        return;
+      }
+
+      // Stage 1: Select & Queue
+      const queuedEntries = Array.from(simState.queue.entries())
+        .map(([sig, targetName]) => ({ group: simGroupBySig(sig), targetName }))
+        .filter((x) => x.group);
+
+      root.innerHTML = `
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Lançamentos Similares <span class="beta-tag">BETA</span></div>
+              <div class="card-subtitle">Etapa 1 de 2 · Selecione grupos para unificar na fila ou ignore múltiplos itens</div>
+              <div class="sim-step-pills">
+                <span class="badge purple">${activeGroups.length} grupo(s) ativo(s)</span>
+                <span class="badge income">${queuedEntries.length} na fila</span>
+                <span class="badge">${ignoredGroups.length} ignorado(s)</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-sm" id="btnSimRescan">Atualizar</button>
+              <button type="button" class="btn btn-sm ${simState.multiMode ? "btn-primary" : ""}" id="btnSimMultiToggle">${simState.multiMode ? "Cancelar Seleção" : "Seleção Múltipla"}</button>
+              <button type="button" class="btn btn-primary" id="btnSimGoReview">Continuar</button>
+            </div>
+          </div>
+          ${simState.multiMode ? `
+            <div class="sim-multi-bar">
+              <strong style="font-size:0.84rem">${simState.multiSelected.size} grupo(s) selecionado(s)</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="btn btn-sm" id="btnSimSelectAll">${simState.multiSelected.size === activeGroups.length && activeGroups.length > 0 ? "Limpar Seleção" : "Selecionar Todos"}</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btnSimIgnoreMulti" ${simState.multiSelected.size === 0 ? "disabled" : ""}>Ignorar Selecionados (${simState.multiSelected.size})</button>
+              </div>
+            </div>
+          ` : ""}
+          <div class="compact-list" id="simActiveGroupsList"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Fila de Modificações (${queuedEntries.length})</div>
+              <div class="card-subtitle">As alterações só serão aplicadas após a confirmação final</div>
+            </div>
+          </div>
+          <div class="compact-list" id="simPendingQueueList"></div>
+        </section>
+      `;
+
+      const activeList = $("simActiveGroupsList");
+      if (!activeGroups.length) {
+        activeList.innerHTML = `<div class="empty-state">${simState.allGroups.length ? "Todos os grupos encontrados estão ignorados. Clique em Continuar para revisar ou restaurar itens ignorados." : "Nenhum grupo de lançamentos similares encontrado."}</div>`;
+      } else {
+        activeGroups.forEach((g) => {
+          const isQueued = simState.queue.has(g.sig);
+          const isSelected = simState.multiSelected.has(g.sig);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "compact-item";
+          if (simState.multiMode && isSelected) btn.style.borderColor = "var(--primary)";
+          btn.innerHTML = `
+            ${simState.multiMode ? `<div class="custom-check ${isSelected ? "checked" : ""}"></div>` : ""}
+            <div class="compact-main">
+              <div class="compact-title">${esc(g.items.map((x) => x.label).join(" · "))}</div>
+              <div class="compact-meta">
+                <span class="badge purple">${g.items.length} variações</span>
+                <span>${g.totalCount} lançamento(s)</span>
+                ${isQueued ? `<span class="badge income">Na fila: ${esc(simState.queue.get(g.sig))}</span>` : ""}
+              </div>
+            </div>
+            <span class="chev" style="display:inline-flex">
+              <svg class="ui-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+          `;
+          btn.addEventListener("click", () => {
+            if (simState.multiMode) {
+              if (simState.multiSelected.has(g.sig)) simState.multiSelected.delete(g.sig);
+              else simState.multiSelected.add(g.sig);
+              renderSimilarPage();
+            } else {
+              openSimilarNameModal(g.sig);
+            }
+          });
+          activeList.appendChild(btn);
+        });
+      }
+
+      const qList = $("simPendingQueueList");
+      if (!queuedEntries.length) {
+        qList.innerHTML = `<div class="empty-state">Nenhum item na fila ainda. Toque em um grupo acima para escolher o nome unificado.</div>`;
+      } else {
+        queuedEntries.forEach(({ group, targetName }) => {
+          const row = document.createElement("div");
+          row.className = "sim-queue-item";
+          row.innerHTML = `
+            <div class="sim-queue-main">
+              <div class="sim-queue-route">
+                <span class="badge income">${esc(targetName)}</span>
+                <span class="text-muted" style="font-weight:500">${esc(group.items.map((x) => x.label).join(" · "))}</span>
+              </div>
+              <div class="compact-meta">
+                <span>${group.totalCount} lançamento(s) na fila</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn btn-sm" data-q-edit="${esc(group.sig)}">Editar</button>
+              <button type="button" class="btn btn-sm btn-danger" data-q-remove="${esc(group.sig)}">Remover da fila</button>
+            </div>
+          `;
+          row.querySelector("[data-q-edit]").addEventListener("click", () => openSimilarNameModal(group.sig));
+          row.querySelector("[data-q-remove]").addEventListener("click", () => {
+            simState.queue.delete(group.sig);
+            showToast("Removido da fila", "info");
+            renderSimilarPage();
+          });
+          qList.appendChild(row);
+        });
+      }
+
+      $("btnSimRescan").addEventListener("click", openSimilarPage);
+      $("btnSimMultiToggle").addEventListener("click", () => {
+        simState.multiMode = !simState.multiMode;
+        if (!simState.multiMode) simState.multiSelected.clear();
+        renderSimilarPage();
+      });
+      if ($("btnSimSelectAll")) {
+        $("btnSimSelectAll").addEventListener("click", () => {
+          if (simState.multiSelected.size === activeGroups.length) simState.multiSelected.clear();
+          else activeGroups.forEach((g) => simState.multiSelected.add(g.sig));
+          renderSimilarPage();
+        });
+      }
+      if ($("btnSimIgnoreMulti")) {
+        $("btnSimIgnoreMulti").addEventListener("click", () => {
+          const count = simState.multiSelected.size;
+          if (!count) return;
+          simState.multiSelected.forEach((sig) => {
+            simState.stagedIgnored.add(sig);
+            simState.queue.delete(sig);
+          });
+          simState.multiSelected.clear();
+          simState.multiMode = false;
+          showToast(`${count} grupo(s) ignorado(s)`, "info");
+          renderSimilarPage();
+        });
+      }
+      $("btnSimGoReview").addEventListener("click", () => {
+        simState.stage = "review";
+        simState.showIgnoredInReview = false;
+        renderSimilarPage();
+      });
+    }
+
+    async function confirmSimilarFinalCommit() {
+      const queuedEntries = Array.from(simState.queue.entries())
+        .map(([sig, targetName]) => ({ group: simGroupBySig(sig), targetName }))
+        .filter((x) => x.group);
+      const prevIgnored = new Set(state.prefs.ignoredSimilarGroups || []);
+      const ignoredChanged = prevIgnored.size !== simState.stagedIgnored.size ||
+        Array.from(simState.stagedIgnored).some((s) => !prevIgnored.has(s));
+
+      if (!queuedEntries.length && !ignoredChanged) {
+        showToast("Nenhuma modificação para aplicar", "info");
+        return;
+      }
+
+      const totalTx = queuedEntries.reduce((s, x) => s + x.group.totalCount, 0);
+      const msg = queuedEntries.length > 0
+        ? `Esta ação é irreversível! ${queuedEntries.length} grupo(s) serão unificados (${totalTx} lançamento(s) alterados)${simState.stagedIgnored.size > 0 ? ` e ${simState.stagedIgnored.size} grupo(s) ficarão ignorados` : ""}. Deseja confirmar as mudanças?`
+        : `Esta ação atualizará os grupos ignorados (${simState.stagedIgnored.size} item(ns)) de forma permanente nesta análise. Deseja confirmar?`;
+
+      const ok = await showConfirm("Confirmar modificações?", msg, "Confirmar Mudanças", true);
+      if (!ok) return;
+
+      runWithLoading("Aplicando modificações...", () => {
+        queuedEntries.forEach(({ group, targetName }) => {
+          const idSet = new Set();
+          group.items.forEach((it) => it.ids.forEach((id) => idSet.add(id)));
+          state.transactions.forEach((t) => { if (idSet.has(t.id)) t.desc = targetName; });
+        });
+        state.prefs.ignoredSimilarGroups = Array.from(simState.stagedIgnored);
+        saveState();
+        simState.queue.clear();
+        simState.stage = "select";
+        simState.multiMode = false;
+        simState.multiSelected.clear();
+        simState.showIgnoredInReview = false;
+        simState.allGroups = detectSimilarGroups(true);
+        renderAll();
+        renderSimilarPage();
+        showToast(queuedEntries.length > 0 ? `${queuedEntries.length} grupo(s) unificado(s)!` : "Preferências de similares salvas!");
+      });
     }
 
     // =====================================================
@@ -6053,6 +6367,7 @@
       overview: "Visão Geral & Lançamentos",
       credit: "Cartão de Crédito",
       subscriptions: "Mensalidades",
+      similar: "Lançamentos Similares (BETA)",
       trash: "Lixeira",
       changelog: "Changelog",
       settings: "Configurações"
@@ -6074,15 +6389,17 @@
       document.querySelectorAll(".page-view").forEach((el) => el.classList.add("hidden"));
       const map = {
         overview: "pageOverview", credit: "pageCredit", subscriptions: "pageSubscriptions",
-        trash: "pageTrash", changelog: "pageChangelog", settings: "pageSettings"
+        similar: "pageSimilar", trash: "pageTrash", changelog: "pageChangelog", settings: "pageSettings"
       };
       $(map[page] || "pageOverview").classList.remove("hidden");
       $("pageHeading").textContent = PAGE_TITLES[page] || "Finanças";
       document.querySelectorAll(".nav-item[data-nav]").forEach((btn) => btn.classList.toggle("active", btn.getAttribute("data-nav") === page));
+      if ($("navSimilar")) $("navSimilar").classList.toggle("active", page === "similar");
       closeSidebar();
       if (page === "overview") renderOverview();
       if (page === "credit") renderCredit();
       if (page === "subscriptions") renderSubscriptions();
+      if (page === "similar") renderSimilarPage();
       if (page === "trash") renderTrash();
       if (page === "changelog") renderChangelog();
       if (page === "settings") renderSettings();
@@ -6193,7 +6510,7 @@
     $("btnCloseSidebar").addEventListener("click", closeSidebar);
     $("sidebarBackdrop").addEventListener("click", closeSidebar);
     document.querySelectorAll(".nav-item[data-nav]").forEach((btn) => btn.addEventListener("click", () => navigate(btn.getAttribute("data-nav"))));
-    $("navSimilar").addEventListener("click", () => { closeSidebar(); openSimilarFlow(); });
+    $("navSimilar").addEventListener("click", () => { closeSidebar(); openSimilarPage(); });
     $("navRetro").addEventListener("click", () => { closeSidebar(); openRetroPicker(); });
     $("navQuickTx").addEventListener("click", () => { closeSidebar(); openQuickAdd("tx"); });
     $("navQuickExportMonth").addEventListener("click", () => {
@@ -6348,30 +6665,17 @@
       });
     });
 
-    // Similar modal actions
-    $("btnSimBackList").addEventListener("click", () => { closeModal("similarDetailModal"); openSimilarFlow(); });
-    $("btnSimGoMerge").addEventListener("click", openSimilarMerge);
-    $("btnSimBackDetail").addEventListener("click", () => { closeModal("similarMergeModal"); openModal("similarDetailModal"); });
-    $("btnSimIgnore").addEventListener("click", () => {
-      const g = activeSimilarGroups[currentSimilarIdx];
-      if (!g) return;
-      state.prefs.ignoredSimilarGroups.push(g.sig);
-      saveState(); closeModal("similarDetailModal"); showToast("Grupo ignorado", "info"); openSimilarFlow();
-    });
-    $("btnSimRestoreIgnored").addEventListener("click", () => {
-      state.prefs.ignoredSimilarGroups = [];
-      saveState(); showToast("Grupos ignorados restaurados"); openSimilarFlow();
-    });
+    // Similar name picker modal action (adds to pending queue)
     $("btnSimConfirmMerge").addEventListener("click", () => {
-      const g = activeSimilarGroups[currentSimilarIdx];
+      const g = simGroupBySig(simState.activeSig);
       const newName = $("simMergeCustom").value.trim();
       if (!g || !newName) { showToast("Informe um nome válido", "cancel"); return; }
-      runWithLoading("Mesclando lançamentos...", () => {
-        const idSet = new Set();
-        g.items.forEach((it) => it.ids.forEach((id) => idSet.add(id)));
-        state.transactions.forEach((t) => { if (idSet.has(t.id)) t.desc = newName; });
-        saveState(); closeModal("similarMergeModal"); renderAll(); showToast(`Mesclado para "${newName}"`);
-      });
+      simState.stagedIgnored.delete(g.sig);
+      simState.multiSelected.delete(g.sig);
+      simState.queue.set(g.sig, newName);
+      closeModal("similarMergeModal");
+      renderSimilarPage();
+      showToast(`Adicionado à fila: "${newName}"`);
     });
 
     // Retrospective controls
@@ -6514,7 +6818,7 @@
     $("csvScopeBtn").addEventListener("click", () => openPicker("Escopo do CSV", Object.entries(CSV_SCOPES).map(([value, label]) => ({ value, label })), csvScope, (v, l) => { csvScope = v; $("csvScopeLbl").textContent = l; }));
     $("btnExportCsv").addEventListener("click", () => exportCsv(csvScope));
     $("btnExportCsvQuick").addEventListener("click", () => exportCsv("filtered"));
-    $("btnSettingsSimilar").addEventListener("click", openSimilarFlow);
+    $("btnSettingsSimilar").addEventListener("click", openSimilarPage);
     $("btnSettingsRetro").addEventListener("click", openRetroPicker);
     $("btnSettingsWelcome").addEventListener("click", () => openModal("welcomeModal"));
     $("btnSettingsChangelog").addEventListener("click", () => navigate("changelog"));
