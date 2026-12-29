@@ -1,6 +1,0 @@
-{
-  "name": "Anotações",
-  "description": "PWA de anotações em Markdown com pastas, subpastas, lixeira, drag-and-drop, modo claro/escuro e exportação JSON.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
