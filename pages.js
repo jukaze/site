@@ -136,14 +136,14 @@ Páginas lidas: 15/404
 Estes são alguns PWAs que fiz na base do Vibe-coding.
 
 => /apps/sos-anilhas Calculadora simétrica de anilhas
-=> /apps/finance Dashboard de finanças
-=> /apps/notes Anotações simples
-=> /apps/tasks Gerenciador de afazeres
+=> https://jukaze.github.io/tasks Gerenciador de afazeres com linguagem natural
+=> https://jukaze.github.io/finance Dashboard de finanças
+=> https://jukaze.github.io/notes Anotações simples
 
 ## Código-fonte
-O código-fonte deles está disponível junto com o código-fonte do meu site:
+O código-fonte deles está disponível no perfil do Github que criei para hospedá-los:
 
-=> https://codefloe.com/tukain/pages/src/branch/master/apps
+=> https://github.com/jukaze
 
 ## Licenciamento
 Todos os PWAs listados aqui serão licensiados sob domínio público. Como eles
