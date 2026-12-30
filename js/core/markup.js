@@ -69,7 +69,7 @@ export function markup(text) {
         const line = rawLine.trim();
 
         if (mode === "pre") {
-            if (line === "'''") {
+            if (line === "```") {
                 out.push(renderCodeBlock(codeLines.join("\n"), codeLang));
                 codeLines = [];
                 codeLang = "";
@@ -80,7 +80,7 @@ export function markup(text) {
             continue;
         }
 
-        if (line.startsWith("'''")) {
+        if (line.startsWith("```")) {
             flushParagraph();
             flushList();
             codeLang = line.slice(3).trim();

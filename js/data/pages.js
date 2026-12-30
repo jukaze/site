@@ -152,7 +152,7 @@ no código-fonte destes apps, por mais que eu tenha feito/vou fazer algumas
 modificações neles eventualmente.
 
 Esta é a licensa usada nestes apps:
-'''
+\`\`\`
 This is free and unencumbered software released into the public domain.
 
 Anyone is free to copy, modify, publish, use, compile, sell, or
@@ -177,7 +177,7 @@ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
 For more information, please refer to <https://unlicense.org>
-'''
+\`\`\`
 
         `
     },

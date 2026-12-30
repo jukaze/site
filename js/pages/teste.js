@@ -49,7 +49,7 @@ um
 
 ## Syntax Highlighting
 
-'''javascript
+\`\`\`javascript
 export function tag(name, attributes, ...content) {
     const element = document.createElement(name);
 
@@ -59,9 +59,9 @@ export function tag(name, attributes, ...content) {
 
     return element;
 }
-'''
+\`\`\`
 
-'''typescript
+\`\`\`typescript
 interface User {
     id: number;
     name: string;
@@ -69,17 +69,17 @@ interface User {
 }
 
 const greet = (user: User): string => \`Olá, \${user.name}!\`;
-'''
+\`\`\`
 
-'''python
+\`\`\`python
 # Exemplo em Python
 def fatorial(n: int) -> int:
     if n <= 1:
         return 1
     return n * fatorial(n - 1)
-'''
+\`\`\`
 
-'''ruby
+\`\`\`ruby
 # Exemplo em Ruby
 class Pessoa
   attr_reader :nome
@@ -88,19 +88,19 @@ class Pessoa
     @nome = nome
   end
 end
-'''
+\`\`\`
 
-'''lua
+\`\`\`lua
 -- Exemplo em Lua
 local function soma(a, b)
     return a + b
 end
 print(soma(2, 3))
-'''
+\`\`\`
 
-'''
+\`\`\`
 Bloco sem linguagem informada: sem syntax highlighting (return, const, def, true).
-'''
+\`\`\`
 `,
     });
 }
