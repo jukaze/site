@@ -1,0 +1,48 @@
+name: Deploy to Neocities
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-to-neocities
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Stage static site files
+        run: |
+          mkdir -p _site
+          rsync -av \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/.ai*' \
+            --exclude='/.env*' \
+            --exclude='/_site/' \
+            --exclude='/server.js' \
+            --exclude='.gitignore' \
+            --exclude='node_modules/' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='bun.lock' \
+            --exclude='yarn.lock' \
+            --exclude='pnpm-lock.yaml' \
+            --exclude='metadata.json' \
+            --exclude='README.md' \
+            --exclude='LICENSE' \
+            ./ _site/
+
+      - name: Deploy to Neocities
+        uses: bcomnes/deploy-to-neocities@v3
+        with:
+          api_key: ${{ secrets.NEOCITIES_API_TOKEN }}
+          dist_dir: _site
+          cleanup: false
