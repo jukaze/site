@@ -112,7 +112,43 @@ menuBtn.addEventListener("click", () => {
     setMenuOpen(!mainNav.classList.contains("open"));
 });
 
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
+    const copyBtn = event.target.closest(".copy-code-btn");
+    if (copyBtn) {
+        const codeBlock = copyBtn.closest(".code-block");
+        if (!codeBlock) return;
+
+        const code = Array.from(codeBlock.querySelectorAll(".line-code"))
+            .map((line) => line.textContent)
+            .join("\n");
+
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(code);
+            } else {
+                const textarea = document.createElement("textarea");
+                textarea.className = "copy-fallback";
+                textarea.value = code;
+                textarea.setAttribute("readonly", "");
+                document.body.append(textarea);
+                textarea.select();
+                document.execCommand("copy");
+                textarea.remove();
+            }
+            copyBtn.textContent = "Copiado!";
+            copyBtn.classList.add("copied");
+        } catch {
+            copyBtn.textContent = "Erro";
+        }
+
+        clearTimeout(copyBtn._copyTimer);
+        copyBtn._copyTimer = setTimeout(() => {
+            copyBtn.textContent = "Copiar";
+            copyBtn.classList.remove("copied");
+        }, 1800);
+        return;
+    }
+
     if (mainNav.classList.contains("open") && !event.target.closest(".app-bar")) {
         setMenuOpen(false);
     }

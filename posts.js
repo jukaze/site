@@ -240,7 +240,7 @@ E o que você faz se algum argumento estiver faltando?
 
 Uma das formas mais "fáceis" de ler é essa aqui:
 
-'''
+'''sh
 SEGUNDO_ARGUMENTO=$2
 
 if [ -z "$SEGUNDO_ARGUMENTO" ]; then
@@ -252,7 +252,7 @@ fi
 Mas convenhamos, quem é que vai fazer um treco desses? Seria bem mais fácil
 você ver algo tipo isso aqui:
 
-'''
+'''sh
 [ -z "$2" ] && echo "Faltou o segundo argumento mané!" && exit 1
 '''
 
@@ -261,7 +261,7 @@ isso se você estiver lidando com uma lista...
 
 Tipo, você pode criar uma variável $LISTA, e nela você tem vários nomes
 
-'''
+'''sh
 LISTA="linux windows macos freebsd"
 '''
 
@@ -273,7 +273,7 @@ Ah, e não é só usar esse número e acabou, porquê se não você vai estar se
 referindo aos argumentos que foram passados ao script, você tem que fazer
 assim:
 
-'''
+'''sh
 set -- $LISTA
 '''
 

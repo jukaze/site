@@ -462,6 +462,97 @@ pre code {
     color: var(--fg);
 }
 
+.code-block {
+    margin: 1rem 0;
+    border-radius: var(--radius);
+    background-color: var(--bg-deepest);
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.9rem;
+    background-color: var(--bg-deep);
+    border-bottom: 1px solid var(--border);
+}
+
+.code-lang {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--cyan);
+}
+
+.copy-code-btn {
+    padding: 0.25rem 0.65rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-surface);
+    color: var(--fg-soft);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.copy-code-btn:hover {
+    background-color: var(--bg-hover);
+    color: var(--fg);
+}
+
+.copy-code-btn.copied {
+    color: var(--green);
+    border-color: var(--green);
+}
+
+.code-block pre {
+    margin: 0;
+    padding: 0.75rem 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    overflow-x: auto;
+}
+
+.code-lines {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    min-width: max-content;
+}
+
+.code-line {
+    display: contents;
+}
+
+.line-num {
+    position: sticky;
+    left: 0;
+    padding: 0 0.85rem 0 0.9rem;
+    text-align: right;
+    color: var(--fg-muted);
+    background-color: var(--bg-deepest);
+    border-right: 1px solid var(--border);
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+    min-height: 1.5em;
+}
+
+.line-code {
+    padding: 0 1rem 0 0.85rem;
+    white-space: pre;
+    min-height: 1.5em;
+}
+
+.copy-fallback {
+    position: fixed;
+    opacity: 0;
+    pointer-events: none;
+}
+
 .tok-kw { color: var(--pink); }
 .tok-str { color: var(--yellow); }
 .tok-type { color: var(--cyan); }
