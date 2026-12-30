@@ -10,7 +10,7 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node --check server.js",
-    "lint": "node --check server.js && node --check index.js && node --check common.js && node --check blog.js && node --check pages.js && node --check posts.js && node --check teste.js"
+    "lint": "node --check server.js && node --check js/main.js && node --check js/core/dom.js && node --check js/core/highlight.js && node --check js/core/markup.js && node --check js/core/nav.js && node --check js/core/page.js && node --check js/core/router.js && node --check js/core/theme.js && node --check js/data/pages.js && node --check js/data/posts.js && node --check js/pages/blog.js && node --check js/pages/home.js && node --check js/pages/static.js && node --check js/pages/teste.js"
   },
   "dependencies": {
     "express": "^4.21.2"

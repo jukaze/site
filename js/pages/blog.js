@@ -1,9 +1,9 @@
 "use strict";
 
-import { createPage, slug, tag } from "./common.js";
-import posts from "./posts.js";
+import { slug, tag } from "../core/dom.js";
+import { createPage } from "../core/page.js";
 
-export function blog() {
+export function registerBlogPages(posts) {
     const listContainer = tag("div", { id: "post_list", class: "card-list" });
 
     for (const post of posts) {
@@ -48,5 +48,3 @@ export function blog() {
     heading.replaceWith(header);
     blogSection.querySelector(".page-content").append(listContainer);
 }
-
-export default blog;

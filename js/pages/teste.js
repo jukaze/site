@@ -1,8 +1,8 @@
 "use strict";
 
-import { createPage } from "./common.js";
+import { createPage } from "../core/page.js";
 
-export function teste() {
+export function registerTestPage() {
     createPage({
         route: "/teste",
         title: "Página de testes",
@@ -104,5 +104,3 @@ Bloco sem linguagem informada: sem syntax highlighting (return, const, def, true
 `,
     });
 }
-
-export default teste;
