@@ -1,4 +1,5 @@
 import express from "express";
+import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -18,6 +19,18 @@ app.use((req, res, next) => {
     return res.status(404).sendFile(path.join(__dirname, "not_found.html"));
   }
   next();
+});
+
+app.get("/posts/index.json", (req, res) => {
+  const postsDir = path.join(__dirname, "posts");
+  const files = fs.existsSync(postsDir)
+    ? fs
+        .readdirSync(postsDir)
+        .filter((file) => /^\d{4}-\d{2}-\d{2}\.md$/.test(file))
+        .sort()
+        .reverse()
+    : [];
+  res.json(files);
 });
 
 app.use(express.static(__dirname, { extensions: ["html"] }));

@@ -39,6 +39,7 @@ jobs:
             --exclude='README.md' \
             --exclude='LICENSE' \
             ./ _site/
+          node -e 'const fs = require("fs"); const dir = "_site/posts"; const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^\d{4}-\d{2}-\d{2}\.md$/.test(f)).sort().reverse() : []; fs.writeFileSync(`${dir}/index.json`, JSON.stringify(files, null, 2) + "\n");'
 
       - name: Deploy to Neocities
         uses: bcomnes/deploy-to-neocities@v3

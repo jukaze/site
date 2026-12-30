@@ -27,15 +27,19 @@ Este é o meu pequeno espaço no gingantesco mundo da internet
     homeSection.dataset.title = "Tukain";
 
     const postsEl = document.getElementById("posts");
-    for (const post of posts.slice(0, 3)) {
-        postsEl.append(
-            tag(
-                "a",
-                { class: "card-link", href: `#/blog/${slug(post.title)}` },
-                tag("span", { class: "card-title" }, post.title),
-                tag("span", { class: "post-date" }, post.date.replaceAll(".", "/")),
-            ),
-        );
+    if (posts.length === 0) {
+        postsEl.append(tag("p", {}, "Nenhum post encontrado."));
+    } else {
+        for (const post of posts.slice(0, 3)) {
+            postsEl.append(
+                tag(
+                    "a",
+                    { class: "card-link", href: `#/blog/${slug(post.title)}` },
+                    tag("span", { class: "card-title" }, post.title),
+                    tag("span", { class: "post-date" }, post.date.replaceAll(".", "/")),
+                ),
+            );
+        }
     }
 
     postsEl.append(
