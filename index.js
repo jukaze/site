@@ -41,8 +41,9 @@ Este é o meu pequeno espaço no gingantesco mundo da internet
 ### Últimos posts
 <div id="posts" class="card-list"></div>
 
-### Redes sociais
+### Onde você pode me encontrar
 => https://neocities.org/site/tukainpng Neocities
+=> https://github.com/jukaze Github
 => https://codeberg.org/tukain Codeberg
 => https://codefloe.com/tukain Codefloe
 `,
