@@ -133,7 +133,7 @@ Páginas lidas: 15/404
     {
         title: "Apps",
         content: `
-Estes são alguns PWAs que fiz na base do Vibe-coding.
+Estes são alguns Apps que fiz na base do Vibe-coding.
 
 => /apps/sos-anilhas Calculadora simétrica de anilhas
 => https://jukaze.github.io/tasks Gerenciador de afazeres com linguagem natural
@@ -141,12 +141,13 @@ Estes são alguns PWAs que fiz na base do Vibe-coding.
 => https://jukaze.github.io/notes Anotações simples
 
 ## Código-fonte
-O código-fonte deles está disponível no perfil do Github que criei para hospedá-los:
+O código-fonte deles está disponível no [perfil do Github](https://github.com/jukaze) que criei para hospedá-los,
+se quiser uma visão geral de tudo o que eu estou criando por lá, é só entrar aqui:
 
-=> https://github.com/jukaze
+=> https://jukaze.github.io
 
 ## Licenciamento
-Todos os PWAs listados aqui serão licensiados sob domínio público. Como eles
+Todos os Apps listados aqui serão licensiados sob domínio público. Como eles
 foram gerados por IA, acho justo não tomar autoria por nada que está presente
 no código-fonte destes apps, por mais que eu tenha feito/vou fazer algumas
 modificações neles eventualmente.
