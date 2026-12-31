@@ -135,7 +135,6 @@ Páginas lidas: 15/404
         content: `
 Estes são alguns Apps que fiz na base do Vibe-coding.
 
-=> /apps/sos-anilhas Calculadora simétrica de anilhas
 => https://jukaze.github.io/tasks Gerenciador de afazeres com linguagem natural
 => https://jukaze.github.io/finance Dashboard de finanças
 => https://jukaze.github.io/notes Anotações simples

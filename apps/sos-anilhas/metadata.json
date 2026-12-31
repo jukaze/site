@@ -1,6 +1,0 @@
-{
-  "name": "S.O.S. ANILHAS",
-  "description": "Calculadora visual e simétrica de montagem de anilhas para barras de 10, 15 e 20 kg em HTML, CSS e JavaScript puro.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
